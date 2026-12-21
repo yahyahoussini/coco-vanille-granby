@@ -38,7 +38,7 @@
     "@simplewebauthn/browser": "^14.0.0",
     "@simplewebauthn/server": "^14.0.3",
     "graphql": "^16.14.2",
-    "next": "^16.4.3",
+    "next": "^16.4.6",
     "payload": "^3.92.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
