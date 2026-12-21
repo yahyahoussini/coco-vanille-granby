@@ -8,11 +8,15 @@ import { OrderCard } from '@/components/studio/OrderCard'
 import { ActionForm } from '@/components/studio/ActionForm'
 import { Flash } from '@/components/studio/Flash'
 import { LiveRefresh } from '@/components/studio/LiveRefresh'
+import { glanceData } from '@/lib/studio/glance'
+import { BigNumbers, PrepList, RequestsWaiting, NextDays, Wants } from '@/components/studio/Glance'
 
 export const metadata = { title: 'Aujourd’hui · Coco Studio' }
 
-// Aujourd'hui (16 §3.1): status line → Boutique & heures, search, 3 quick actions, ≤ 3 « À faire » cards,
-// today's pickups by time with one forward button each.
+// Aujourd'hui (16 §3.1): status line → Boutique & heures, then « d'un coup d'œil » (Dec 2026, lib/studio/glance.js):
+// three big numbers, what to prepare by product, the custom cakes waiting for a price with the customer's drawing;
+// then search, 3 quick actions, ≤ 3 « À faire » cards, today's pickups by time with one forward button each, the
+// next 7 days and what people ask for most.
 export default async function Aujourdhui({ searchParams }) {
   const ctx = await studioPage('aujourdhui')
   const now = new Date()
@@ -26,6 +30,7 @@ export default async function Aujourdhui({ searchParams }) {
   const banners = shopBanners(shop, now)
   const open = orders.filter((o) => o.status !== 'picked_up')
   const done = orders.filter((o) => o.status === 'picked_up')
+  const glance = await glanceData(ctx, { today, todayOrders: orders, now })
 
   return (
     <>
@@ -55,6 +60,10 @@ export default async function Aujourdhui({ searchParams }) {
           )}
         </div>
       ))}
+
+      <BigNumbers summary={summary} pieces={glance.pieces} waiting={glance.waiting.length} oldest={glance.oldest} seesRequests={glance.seesRequests} tomorrow={glance.next[0]} />
+      <PrepList rows={glance.prep} />
+      {glance.seesRequests && <RequestsWaiting requests={glance.waiting} now={now} />}
 
       <form method="get" action="/commandes/" role="search" className="field" style={{ marginBlockStart: '0.75rem' }}>
         <label htmlFor="recherche" className="sr-only">
@@ -109,6 +118,9 @@ export default async function Aujourdhui({ searchParams }) {
           </details>
         )}
       </section>
+
+      <NextDays days={glance.next} />
+      <Wants top={glance.top} occasions={glance.occasions} seesRequests={glance.seesRequests} />
     </>
   )
 }
