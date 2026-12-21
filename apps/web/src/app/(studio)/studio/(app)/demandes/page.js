@@ -106,7 +106,7 @@ export default async function Demandes({ searchParams }) {
             </p>
             {r.status === 'quoted' ? (
               <p className="tag" data-tone="ok">
-                ✓ Soumission envoyée · {money(r.quote?.totalCents)} · expire {r.quote?.validUntil ? whenFr(r.quote.validUntil, now) : '—'} · place réservée provisoirement
+                ✓ Prix envoyé · {money(r.quote?.totalCents)} · expire {r.quote?.validUntil ? whenFr(r.quote.validUntil, now) : '—'} · place réservée provisoirement
               </p>
             ) : proposed ? (
               <p className="tag">Réponse envoyée · {proposed.note}</p>
@@ -114,7 +114,7 @@ export default async function Demandes({ searchParams }) {
             <div className="actions">
               {r.status === 'new' && !full && (
                 <Link className="btn btn-primary" href={`/demandes/${r.id}/`}>
-                  {reserve ? 'Confirmer le prix' : 'Chiffrer et envoyer'}
+                  {reserve ? 'Confirmer le prix' : 'Donner un prix'}
                 </Link>
               )}
               <div className="btn-row">

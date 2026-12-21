@@ -43,7 +43,7 @@ export default async function Semaine() {
       </div>
 
       <section aria-labelledby="chiffres">
-        <h2 id="chiffres">5 chiffres</h2>
+        <h2 id="chiffres">La semaine en 5 chiffres</h2>
         <ul className="numbers card">
           {numbers.map((n) => (
             <li key={n.key}>

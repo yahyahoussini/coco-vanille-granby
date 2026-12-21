@@ -296,7 +296,7 @@ export const shopActions = {
         before: { preorderOpensAt: season.preorderOpensAt, preorderClosesAt: season.preorderClosesAt, pickupDates: (season.pickupDates || []).map(({ date }) => ({ date })) },
         after: data,
         summary: sentence(ctx.user, ctx.device, 'a changé les dates des bûches', ctx.now),
-        message: 'Dates des bûches enregistrées · la page des bûches suit aussitôt. Relisez aussi leurs réponses dans Faits du site.',
+        message: 'Dates des bûches enregistrées · la page des bûches suit aussitôt. Relisez aussi leurs réponses dans Infos du site à compléter.',
       }
     },
     async undo(ctx, entry) {

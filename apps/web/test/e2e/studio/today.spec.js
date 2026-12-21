@@ -63,14 +63,14 @@ test('without JavaScript: the form posts, the screen comes back with the notice 
 
 test('phone order: products → day → window → customer → « Créer la commande »', async ({ page }) => {
   await login(page, LEA, 'tablette')
-  await page.getByRole('link', { name: /Tél\./ }).click()
+  await page.getByRole('link', { name: /Commande au téléphone/ }).click()
   await expect(page.locator('h1')).toHaveText('Commande téléphone')
   await page.getByRole('button', { name: /Un de plus : Paris-Brest/ }).click()
   await page.getByRole('button', { name: 'Choisir la cueillette' }).click()
   await page.getByRole('navigation', { name: 'Jour de cueillette' }).getByRole('link').first().click()
   await page.getByLabel('Prénom').fill('Gabriel')
   await page.getByLabel('Nom (facultatif)').fill('P. (démo)')
-  await page.getByLabel('Tél.').fill('514 555 0199')
+  await page.getByLabel('Téléphone', { exact: true }).fill('514 555 0199')
   await page.getByRole('button', { name: 'Créer la commande' }).click()
   await expect(page.locator('h1')).toHaveText(/Commande \d+/)
   await expect(page.locator('.st-snack, .notice')).toContainText('à payer au comptoir')

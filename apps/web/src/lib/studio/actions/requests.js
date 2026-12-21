@@ -87,15 +87,15 @@ export const requestActions = {
         before: snapshot(request),
         after: { status: 'quoted', totalCents: q.totalCents, depositCents: q.depositCents, validUntil: q.validUntil },
         summary: sentence(ctx.user, ctx.device, `a envoyé une soumission de ${money(totalCents)} (avant taxes) pour la demande ${request.id}`, ctx.now),
-        message: `Soumission envoyée · acompte ${money(q.depositCents)} · part dans 30 s · expire ${shortDay(String(q.validUntil).slice(0, 10))}`,
+        message: `Prix envoyé · acompte ${money(q.depositCents)} · part dans 30 s · expire ${shortDay(String(q.validUntil).slice(0, 10))}`,
         data: { redirect: '/demandes/' },
       }
     },
     async undo(ctx, entry) {
       const r = await ctx.payload.findByID({ collection: 'requests', id: entry.entityId, ...SYS })
       if (r.status !== 'quoted' || r.payment?.status === 'paid') refuse('undo_state', 'La demande a changé depuis.')
-      await restore(ctx, entry, 'Soumission annulée (« Annuler »)')
-      return { message: 'Soumission annulée · rien n’est parti.' }
+      await restore(ctx, entry, 'Envoi du prix annulé (« Annuler »)')
+      return { message: 'Envoi du prix annulé · rien n’est parti.' }
     },
   },
 

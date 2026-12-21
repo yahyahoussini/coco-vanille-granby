@@ -9,6 +9,7 @@ import { ActionForm } from '@/components/studio/ActionForm'
 import { Flash } from '@/components/studio/Flash'
 import { LiveRefresh } from '@/components/studio/LiveRefresh'
 import { glanceData } from '@/lib/studio/glance'
+import { Icon } from '@/components/site/Icon'
 import { BigNumbers, PrepList, RequestsWaiting, NextDays, Wants } from '@/components/studio/Glance'
 
 export const metadata = { title: 'Aujourd’hui · Coco Studio' }
@@ -74,13 +75,13 @@ export default async function Aujourdhui({ searchParams }) {
 
       <nav className="quick" aria-label="Actions rapides">
         <a className="btn" href="/vitrine/#disponible">
-          <span aria-hidden="true">⊘</span> Épuisé
+          <Icon name="ban" size={22} /> Épuisé
         </a>
         <a className="btn" href="/vitrine/#photo">
-          <span aria-hidden="true">◘</span> Photo vitrine
+          <Icon name="camera" size={22} /> Photo vitrine
         </a>
         <a className="btn" href="/commandes/telephone/">
-          <span aria-hidden="true">☏</span> Tél.
+          <Icon name="phone" size={22} /> Commande au téléphone
         </a>
       </nav>
 

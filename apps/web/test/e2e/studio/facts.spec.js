@@ -16,7 +16,7 @@ const cardOf = (page) => page.locator('article.fact-card', { hasText: 'Combien d
 test('the owner answers « places assises » once: Nous trouver says it in both languages, then the proposal comes back', async ({ page }) => {
   await login(page, OWNER, 'ordinateur')
   await page.goto('/plus/faits/')
-  await expect(page.locator('h1')).toHaveText('Faits du site')
+  await expect(page.locator('h1')).toHaveText('Infos du site à compléter')
   const card = cardOf(page)
   await expect(card.getByText('Nous trouver')).toBeVisible()
   if (!(await card.locator('details[open]').count())) await card.locator('summary').click()

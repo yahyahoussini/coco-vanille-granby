@@ -403,7 +403,7 @@ export default async function Boutique({ searchParams }) {
       </section>
 
       <section aria-labelledby="capacite">
-        <h2 id="capacite">Capacité, jour par jour</h2>
+        <h2 id="capacite">Combien de gâteaux par jour</h2>
         {!pools.length && <p className="card">{toGive('capacité de production par jour')}</p>}
         {pools.map((p) => (
           <div className="card" key={p.id}>
@@ -436,7 +436,7 @@ export default async function Boutique({ searchParams }) {
       </section>
 
       <section aria-labelledby="fiche">
-        <h2 id="fiche">Fiche (verrouillée)</h2>
+        <h2 id="fiche">Nom, adresse et téléphone (verrouillés)</h2>
         <div className="card">
           <p>
             <strong>{business.name}</strong>

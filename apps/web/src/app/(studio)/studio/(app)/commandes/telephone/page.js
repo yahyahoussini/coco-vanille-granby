@@ -136,7 +136,7 @@ export default async function Telephone({ searchParams }) {
               <input id="lastName" name="lastName" type="text" autoComplete="off" autoCorrect="off" spellCheck={false} />
             </div>
             <div className="field">
-              <label htmlFor="phone">Tél.</label>
+              <label htmlFor="phone">Téléphone</label>
               <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="off" required />
             </div>
             <div className="field">

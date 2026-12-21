@@ -2,8 +2,10 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { Icon } from '../site/Icon'
 
-const ICONS = { aujourdhui: '◉', commandes: '☰', vitrine: '▦', demandes: '✎', avis: '★', semaine: '▤', agence: '◇', plus: '⋯' }
+// Drawn icons (the site's own line icons), not typographic glyphs: easier to read at a glance.
+const ICONS = { aujourdhui: 'home', commandes: 'box', vitrine: 'store', demandes: 'cake', avis: 'star', semaine: 'calendar', agence: 'info', plus: 'lines' }
 
 // Bottom tab bar per role, 5 slots max, 64 px targets (16 §2.1, §3.0).
 export function TabBar({ tabs, badges = {} }) {
@@ -16,7 +18,9 @@ export function TabBar({ tabs, badges = {} }) {
         {tabs.map((t) => (
           <li key={t.key}>
             <Link href={t.href} aria-current={current(t.href) ? 'page' : undefined}>
-              <span aria-hidden="true">{ICONS[t.key] || '•'}</span>
+              <span aria-hidden="true" className="st-tab-icon">
+                <Icon name={ICONS[t.key] || 'lines'} size={24} />
+              </span>
               <span>
                 {t.label}
                 {badges[t.key] ? (

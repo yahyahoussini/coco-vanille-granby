@@ -5,7 +5,7 @@ import { Flash } from '@/components/studio/Flash'
 import { FACT_GROUPS, FACTS, factIdFor } from '@/lib/facts-catalog'
 import { proposalFor, NO_PROPOSAL, REPEATS_PRODUCTS } from '@/lib/facts-proposals'
 
-export const metadata = { title: 'Faits du site · Coco Studio' }
+export const metadata = { title: 'Infos du site à compléter · Coco Studio' }
 
 const BACK = '/plus/faits/'
 const SLOT = /\[\[FACT NEEDED: ([^\]]+)\]\]/g
@@ -80,7 +80,7 @@ export default async function Faits({ searchParams }) {
         <Link href="/plus/">‹ Plus</Link>
       </p>
       <div className="st-head">
-        <h1>Faits du site</h1>
+        <h1>Infos du site à compléter</h1>
       </div>
       <Flash ctx={ctx} searchParams={sp} back={BACK} />
       <section className="card facts-intro" aria-labelledby="faits-etat">

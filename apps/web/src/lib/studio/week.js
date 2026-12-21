@@ -32,8 +32,8 @@ export function fiveNumbers({ orders = [], prevOrders = [], requests = [], revie
     { key: 'orders', label: 'Commandes en ligne', value: `${online.length} · ${money(sum(online))}${signed(percentChange(online.length, prev.length))}` },
     { key: 'requests', label: 'Demandes', value: `${requests.length} ${requests.length > 1 ? 'reçues' : 'reçue'} · ${ok} chiffrée${ok > 1 ? 's' : ''}` },
     { key: 'reviews', label: 'Avis', value: reviews.length ? `${reviews.length} ${reviews.length > 1 ? 'nouveaux' : 'nouveau'} · ${avg.toFixed(1).replace('.', ',')} · ${fast}/${reviews.length} répondus en 24 h` : 'aucun nouvel avis' },
-    { key: 'calls', label: 'Appels + itinéraires (site)', value: 'pas encore relié (GA4)', muted: true },
-    { key: 'ai', label: 'Cité par l’IA', value: 'pas encore mesuré (rapports rank-first)', muted: true },
+    { key: 'calls', label: 'Appels + itinéraires (site)', value: 'pas encore mesuré', muted: true },
+    { key: 'ai', label: 'Cité par l’IA', value: 'pas encore mesuré', muted: true },
   ]
 }
 

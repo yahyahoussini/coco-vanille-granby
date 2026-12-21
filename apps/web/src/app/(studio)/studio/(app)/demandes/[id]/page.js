@@ -13,7 +13,7 @@ import { phoneDisplay } from '@/lib/ordering/customer'
 import { QuotePreview } from '@/components/studio/QuotePreview'
 import { Flash } from '@/components/studio/Flash'
 
-export const metadata = { title: 'Chiffrer une demande · Coco Studio' }
+export const metadata = { title: 'Donner un prix · Coco Studio' }
 
 // « Chiffrer » (16 §3.4, F6): total before taxes → deposit and balance → recap → « Envoyer le lien d'acompte ».
 // The deposit % has no default until the owner sets it (10 §1.2); the tax class comes from the accountant.
@@ -109,7 +109,7 @@ export default async function Chiffrer({ params, searchParams }) {
         <Link href="/demandes/">‹ Demandes</Link>
       </p>
       <div className="st-head">
-        <h1>Chiffrer</h1>
+        <h1>Donner un prix</h1>
         <span className="st-date">
           {r.occasion}
           {r.guests ? ` · ${r.guests} pers.` : ''} · {shortDay(day)}
