@@ -17,6 +17,7 @@ import { StockPhoto } from '../site/StockPhoto'
 import { PHOTOS } from '@/lib/photos'
 import { categoryHref, pageHref, orderAction, googleMapsUrl, mapsAction, phoneAction, streetFor, addressLine, ratingOf } from './shared'
 import { PostCard } from './journal'
+import { HeroBlobs, HeroFlavours } from '../site/HeroFlavours'
 import { CakeTurntable } from '../site/CakeTurntable'
 
 // The picture behind each card of « Ce que vous trouverez chez nous », by the card's icon (lib/i18n.js home.services).
@@ -139,6 +140,7 @@ export async function HomeTemplate(props) {
   return (
     <article className="page home">
       <header className="hero" data-stage="">
+        <HeroBlobs />
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <span className="eyebrow hero-eyebrow">
@@ -198,6 +200,7 @@ export async function HomeTemplate(props) {
             <div className="stage-arch" data-parallax="0.04">
               {PHOTOS.hero && <StockPhoto name="hero" locale={locale} priority decorative className="stage-photo" sizes="(min-width: 60rem) 28rem, (min-width: 48rem) 33rem, 92vw" />}
             </div>
+            <HeroFlavours />
             <Ornament name="palm" className="stage-palm" data-depth="0.45" />
             <div className="stage-badge" data-tilt="">
               <div className="stage-spin" data-scroll-progress="">

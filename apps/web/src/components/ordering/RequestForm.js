@@ -54,6 +54,8 @@ export function RequestForm({ locale = 'fr', business, draft, now = new Date() }
           <label htmlFor="f-site">Site web</label>
           <input id="f-site" name="site_web" type="text" tabIndex={-1} autoComplete="off" />
         </div>
+        {/* Empty unless l'atelier runs: it puts its question here and its buttons at the end (CakeAtelier.js). */}
+        <div className="wiz-slot" data-wiz-slot="head" />
 
         <fieldset className="form-group">
           <Legend icon="cake">{c.cake}</Legend>
@@ -126,6 +128,7 @@ export function RequestForm({ locale = 'fr', business, draft, now = new Date() }
             </p>
           )}
         </div>
+        <div className="wiz-slot" data-wiz-slot="nav" />
       </form>
     </section>
   )
