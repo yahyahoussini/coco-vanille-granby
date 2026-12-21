@@ -8,6 +8,7 @@ import { Icon } from '../site/Icon'
 import { orderingCopy } from './copy'
 import { Field, CheckboxField, ErrorSummary, describedBy } from './Field'
 import { MessagePreview } from './MessagePreview'
+import { CakeAtelier } from './CakeAtelier'
 
 const errorFor = (code, locale) => orderingCopy(locale).errors[code] || errorText(code, locale)
 
@@ -44,6 +45,7 @@ export function RequestForm({ locale = 'fr', business, draft, now = new Date() }
           <p>{c.intro}</p>
         </div>
       </div>
+      <CakeAtelier locale={locale} />
       <form className="order-form" method="post" action="/svc/demande/" encType="multipart/form-data" id="demande-form">
         <ErrorSummary id="demande-erreurs" title={c.errorsTitle} errors={errors} />
         {errors.length > 0 && <p className="field-hint form-hint-again">{c.photosAgain}</p>}

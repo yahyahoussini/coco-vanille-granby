@@ -2,11 +2,13 @@ import '@fontsource-variable/fraunces/soft.css'
 import '@fontsource-variable/inter'
 import { SITE_ORIGIN } from '@/lib/routes'
 import { FoldScript } from '@/components/site/FoldScript'
+import { PageVeil } from '@/components/site/PageVeil'
 import '@/styles/site.css'
 import '@/styles/content.css'
 import '@/styles/journal.css'
 import '@/styles/home.css'
 import '@/styles/catalogue.css'
+import '@/styles/motion.css'
 
 // Icons: the round logo (public/brand), one favicon link for Google and the tabs (audit: favicon link).
 export const metadata = {
@@ -28,7 +30,10 @@ export default function Layout({ children }) {
       <head>
         <FoldScript />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <PageVeil />
+      </body>
     </html>
   )
 }

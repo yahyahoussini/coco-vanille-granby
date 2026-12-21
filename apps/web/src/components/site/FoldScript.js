@@ -9,11 +9,18 @@
 //   scroll     the browser scrolled inside the clip (Ctrl+F, a search engine's text fragment): the block opens and the
 //              words stay where they are on screen. A scroll event does not bubble, hence the capture.
 //   focusin    the keyboard reached a link inside the clip: the block opens, nothing focused sits behind the fade.
+//   cv-intro   the logo intro of every arrival and reload (motion.css): a CSS animation on body::before/::after that
+//              ends by itself, never with reduced motion or under test automation; the page is already painted beneath.
 // A #anchor inside a block needs no script: site.css opens it (:has(:target)), and the measure then finds that it fits.
 // Allowed by the only script policy on the public host, the checkout's ('unsafe-inline', next.config.mjs). Plain old
 // JavaScript and no line comment inside: it is sent as it stands on every page.
 const SOURCE = `(function (d, w) {
   d.documentElement.classList.add('js');
+  var root = d.documentElement, calm = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calm && !w.navigator.webdriver) {
+    root.classList.add('cv-intro');
+    w.setTimeout(function () { root.classList.remove('cv-intro'); }, 1500);
+  }
   function button(box) { return box.querySelector('.read-more'); }
   function set(box, b, open) {
     box.toggleAttribute('data-open', open);

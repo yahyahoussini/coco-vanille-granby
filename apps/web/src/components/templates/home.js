@@ -17,6 +17,7 @@ import { StockPhoto } from '../site/StockPhoto'
 import { PHOTOS } from '@/lib/photos'
 import { categoryHref, pageHref, orderAction, googleMapsUrl, mapsAction, phoneAction, streetFor, addressLine, ratingOf } from './shared'
 import { PostCard } from './journal'
+import { CakeTurntable } from '../site/CakeTurntable'
 
 // The picture behind each card of « Ce que vous trouverez chez nous », by the card's icon (lib/i18n.js home.services).
 const SERVICE_PHOTO = { croissant: 'viennoiseries', cake: 'gateaux', coffee: 'cafe', palette: 'peinture' }
@@ -347,6 +348,8 @@ export async function HomeTemplate(props) {
           </nav>
         )}
       </div>
+
+      <CakeTurntable products={products} locale={locale} />
 
       {request && (
         <section className="cake-band" aria-labelledby="home-cakes">
