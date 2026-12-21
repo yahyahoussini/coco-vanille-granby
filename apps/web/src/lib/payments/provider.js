@@ -6,7 +6,7 @@
 // PAYMENT_PROVIDER=stripe|mock|none|counter forces one; PAYMENT_MOCK=off disables the mock everywhere.
 // That is the server's starting point. Since 2026-11-03 the owner connects Stripe and picks how customers pay in Studio
 // › Plus › Paiement (lib/payments/settings.js reads the row, resolveOptions below decides). Pure module.
-const PRODUCTION_ORIGIN = /^https:\/\/(www\.)?cocovanillegranby\.com\/?$/
+const PRODUCTION_ORIGIN = /^https:\/\/(www\.)?(cocovanille\.ca|cocovanillegranby\.com)\/?$/
 
 export function mockAllowed(env = process.env) {
   if (env.PAYMENT_MOCK === 'off') return false

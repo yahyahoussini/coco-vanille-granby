@@ -16,7 +16,7 @@ if (mode !== 'true' && mode !== 'clean') {
   console.error('src/seed/studio-demo.js runs only with SEED_DEMO=true (apply) or SEED_DEMO=clean (remove).')
   process.exit(1)
 }
-if (process.env.NODE_ENV === 'production' || /^https:\/\/(www\.)?cocovanillegranby\.com\/?$/.test(process.env.PUBLIC_ORIGIN || '')) {
+if (process.env.NODE_ENV === 'production' || /^https:\/\/(www\.)?(cocovanille\.ca|cocovanillegranby\.com)\/?$/.test(process.env.PUBLIC_ORIGIN || '')) {
   console.error('src/seed/studio-demo.js never runs against production.')
   process.exit(1)
 }

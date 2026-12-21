@@ -1,7 +1,7 @@
 // Pure helpers for scripts/gate.mjs (unit-tested in scripts/test/gate.test.js).
 import { MARKER_RE } from '../src/lib/facts.js'
 
-export const SITE = 'https://cocovanillegranby.com'
+export const SITE = 'https://cocovanille.ca'
 const MARKERS_G = new RegExp(MARKER_RE.source, 'g')
 
 // rank-first page types (tools/audit.mjs kind()): only the ones whose rules differ from "content".

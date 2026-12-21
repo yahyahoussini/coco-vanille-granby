@@ -6,7 +6,7 @@ import { pickupIcs } from '../ordering/ics.js'
 import { closingOf, dayOf, addDays, zonedTime } from '../studio/time.js'
 
 const SYS = { overrideAccess: true, depth: 0 }
-const origin = () => (process.env.PUBLIC_ORIGIN || 'https://cocovanillegranby.com').replace(/\/$/, '')
+const origin = () => (process.env.PUBLIC_ORIGIN || 'https://cocovanille.ca').replace(/\/$/, '')
 
 async function facts(payload, business) {
   const b = business || (await payload.findGlobal({ slug: 'business', locale: 'fr', ...SYS }))

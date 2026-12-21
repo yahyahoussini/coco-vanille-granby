@@ -102,7 +102,7 @@ describe('emails', () => {
 describe('calendar file (.ics)', () => {
   test('UTC window, UID, location, reminder, CRLF and folding', () => {
     const ics = pickupIcs(order('fr'), { location: 'Pâtisserie Coco Vanille, 3, rue Court, Granby (Québec) J2G 4Y6', url: 'https://cocovanillegranby.com/commander/merci/?commande=x', now: new Date('2026-12-01T15:00:00Z') })
-    assert.ok(ics.includes('UID:10428@cocovanillegranby.com\r\n'))
+    assert.ok(ics.includes('UID:10428@cocovanille.ca\r\n'))
     assert.ok(ics.includes('DTSTART:20261230T211500Z\r\n'))
     assert.ok(ics.includes('DTEND:20261230T213000Z\r\n'))
     assert.ok(ics.includes('TRIGGER:-PT1H'))

@@ -17,7 +17,7 @@ export function vapidKeys(env = process.env) {
 }
 
 // Push services ask for an https: or mailto: subject; a local run has neither.
-const subjectOf = (env) => (/^https:\/\//.test(env.PUBLIC_ORIGIN || '') ? env.PUBLIC_ORIGIN.replace(/\/$/, '') : 'https://cocovanillegranby.com')
+const subjectOf = (env) => (/^https:\/\//.test(env.PUBLIC_ORIGIN || '') ? env.PUBLIC_ORIGIN.replace(/\/$/, '') : 'https://cocovanille.ca')
 
 // One notice to every device that asked for it, or to one (`only`, an endpoint: the test button). Never throws: an alert
 // must not stop an order. A device the push service no longer knows is forgotten. → how many were sent.

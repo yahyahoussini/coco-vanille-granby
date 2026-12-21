@@ -97,4 +97,4 @@ export async function nextOrderNumber(payload) {
 // Stored pickup dates keep the local calendar day in their UTC date part (studio/time.js convention).
 export const storedDay = (iso) => `${iso}T12:00:00.000Z`
 
-export const publicOrigin = () => (process.env.PUBLIC_ORIGIN || 'https://cocovanillegranby.com').replace(/\/$/, '')
+export const publicOrigin = () => (process.env.PUBLIC_ORIGIN || 'https://cocovanille.ca').replace(/\/$/, '')

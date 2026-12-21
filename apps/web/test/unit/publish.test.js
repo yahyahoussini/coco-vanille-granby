@@ -80,10 +80,10 @@ describe('served pages (publish guard)', () => {
 
   test('hreflang names only the languages that answer, x-default with French', () => {
     const served = { fr: new Set(['carte']), en: new Set(), es: new Set() }
-    assert.deepEqual(servedAlternates('carte', served), { 'fr-CA': 'https://cocovanillegranby.com/carte/', 'x-default': 'https://cocovanillegranby.com/carte/' })
+    assert.deepEqual(servedAlternates('carte', served), { 'fr-CA': 'https://cocovanille.ca/carte/', 'x-default': 'https://cocovanille.ca/carte/' })
     const all = { fr: new Set(['carte']), en: new Set(['carte']), es: new Set(['carte']) }
     assert.deepEqual(servedAlternates('carte', all), alternatesFor('carte'))
-    assert.deepEqual(servedAlternates('carte', { fr: new Set(), en: new Set(['carte']) }), { 'en-CA': 'https://cocovanillegranby.com/en/menu/' })
+    assert.deepEqual(servedAlternates('carte', { fr: new Set(), en: new Set(['carte']) }), { 'en-CA': 'https://cocovanille.ca/en/menu/' })
   })
 })
 

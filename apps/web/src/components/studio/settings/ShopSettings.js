@@ -28,7 +28,7 @@ export async function ShopSettings({ ctx, back }) {
         <div className="field">
           <label htmlFor="lien-avis">Lien Google « Demander des avis » (cible du code QR /avis)</label>
           <input id="lien-avis" name="url" type="url" inputMode="url" defaultValue={business.google?.reviewLink || ''} placeholder="https://g.page/r/…/review" />
-          <span className="hint">Le lien imprimé (cocovanillegranby.com/avis) ne change jamais; seule sa cible change ici.</span>
+          <span className="hint">Le lien imprimé (cocovanille.ca/avis) ne change jamais; seule sa cible change ici.</span>
         </div>
         <button className="btn" type="submit">
           Enregistrer le lien

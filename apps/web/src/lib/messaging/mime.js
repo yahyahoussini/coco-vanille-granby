@@ -5,7 +5,7 @@ const b64 = (s) => Buffer.from(s, 'utf8').toString('base64').replace(/.{76}(?=.)
 export const encodeWord = (s) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s, 'utf8').toString('base64')}?=`)
 export const address = (name, email) => (name ? `${encodeWord(name)} <${email}>` : email)
 
-export function buildMime({ from, to, replyTo, subject, text, html, attachments = [], now = new Date(), domain = 'cocovanillegranby.com' }) {
+export function buildMime({ from, to, replyTo, subject, text, html, attachments = [], now = new Date(), domain = 'cocovanille.ca' }) {
   const mixed = `mixed_${randomBytes(8).toString('hex')}`
   const alt = `alt_${randomBytes(8).toString('hex')}`
   const lines = [

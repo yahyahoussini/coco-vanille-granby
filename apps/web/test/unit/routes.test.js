@@ -173,7 +173,7 @@ describe('alternatesFor (hreflang)', () => {
   test('urls are absolute https on the canonical apex host', () => {
     for (const page of PAGES) {
       for (const url of Object.values(alternatesFor(page.key))) {
-        assert.ok(url.startsWith('https://cocovanillegranby.com/'), url)
+        assert.ok(url.startsWith('https://cocovanille.ca/'), url)
       }
     }
   })

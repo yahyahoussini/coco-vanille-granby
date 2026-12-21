@@ -38,7 +38,7 @@ const SYS = { overrideAccess: true, depth: 0 }
 const one = (v) => (Array.isArray(v) ? v[0] : v)
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 const TOKEN = /^[\w-]{10,64}$/
-const origin = () => (process.env.PUBLIC_ORIGIN || 'https://cocovanillegranby.com').replace(/\/$/, '')
+const origin = () => (process.env.PUBLIC_ORIGIN || 'https://cocovanille.ca').replace(/\/$/, '')
 const optionalLabel = (locale) => ({ fr: '(facultatif)', en: '(optional)', es: '(opcional)' })[locale] || '(facultatif)'
 const TAGS = { fr: 'fr-CA', en: 'en-CA', es: 'es' }
 

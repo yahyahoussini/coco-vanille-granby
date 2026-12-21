@@ -30,7 +30,7 @@ test('gatePages: every indexable FR/EN registry page, no utility page, ES only w
 
 test('siteConfig: what audit.mjs and links.mjs read', () => {
   const cfg = siteConfig(PAGES)
-  assert.equal(cfg.site, 'https://cocovanillegranby.com')
+  assert.equal(cfg.site, 'https://cocovanille.ca')
   assert.deepEqual(cfg.languages, { default: 'fr', others: ['en'], hreflang: { fr: 'fr-CA', en: 'en-CA' } })
   const carte = cfg.pages.find((p) => p.path === '/carte/')
   assert.deepEqual(carte.alt, { en: '/en/menu/' })
@@ -42,8 +42,8 @@ test('siteConfig: what audit.mjs and links.mjs read', () => {
 test('normalizeHref matches links.mjs', () => {
   assert.equal(normalizeHref('/carte'), '/carte/')
   assert.equal(normalizeHref('/carte/?utm=x#top'), '/carte/')
-  assert.equal(normalizeHref('https://cocovanillegranby.com/en/menu/'), '/en/menu/')
-  assert.equal(normalizeHref('https://cocovanillegranby.com'), '/')
+  assert.equal(normalizeHref('https://cocovanille.ca/en/menu/'), '/en/menu/')
+  assert.equal(normalizeHref('https://cocovanille.ca'), '/')
   assert.equal(normalizeHref('/media/photo.avif'), '/media/photo.avif')
   assert.equal(normalizeHref('tel:+14503727177'), null)
   assert.equal(normalizeHref('https://www.facebook.com/PatisserieCocoVanille/'), null)
@@ -53,7 +53,7 @@ test('normalizeHref matches links.mjs', () => {
 test('internalLinks and sitemapPaths', () => {
   const html = '<a href="/carte/">Carte</a> <a class="x" href="/faq">FAQ</a> <a href="tel:+1">t</a> <a href="/carte/#a">again</a>'
   assert.deepEqual(internalLinks(html), ['/carte/', '/faq/'])
-  const xml = '<urlset><url><loc>https://cocovanillegranby.com/</loc></url><url><loc>https://cocovanillegranby.com/en/menu/</loc></url></urlset>'
+  const xml = '<urlset><url><loc>https://cocovanille.ca/</loc></url><url><loc>https://cocovanille.ca/en/menu/</loc></url></urlset>'
   assert.deepEqual(sitemapPaths(xml), ['/', '/en/menu/'])
 })
 
@@ -70,7 +70,7 @@ test('classifyAudit: only marker-explained FAILs pass', () => {
       { path: '/', fails: ['no Organization/LocalBusiness node in JSON-LD (embed the site graph on every page; an empty @graph is a placeholder)'] },
       { path: '/faq/', fails: ['no Organization/LocalBusiness node in JSON-LD (embed the site graph on every page; an empty @graph is a placeholder)'] },
     ],
-    site: { fails: ['sitemap lists a URL that does not exist on disk: https://cocovanillegranby.com/x/'] },
+    site: { fails: ['sitemap lists a URL that does not exist on disk: https://cocovanille.ca/x/'] },
   }
   const html = { '/prix/': GUARDED, '/carte/': '<meta name="robots" content="noindex"/><h1>Carte</h1>', '/': BAKERY, '/faq/': '<script type="application/ld+json">{"@type":"WebPage"}</script>' }
   const { marker, real } = classifyAudit(report, html)
@@ -95,7 +95,7 @@ test('classifyAudit: head-copy FAILs count as marker-explained only while the pa
 
 test('tools/audit.mjs takes a schema.org Bakery (FoodEstablishment) node as the business node', () => {
   const root = mkdtempSync(join(tmpdir(), 'coco-audit-'))
-  const page = (ld) => `<!doctype html><html lang="fr-CA"><head><meta charset="utf-8"><title>Carte · Pâtisserie Coco Vanille</title><meta name="description" content="La carte."><link rel="canonical" href="https://cocovanillegranby.com/carte/"></head><body><main><h1>Carte</h1><p>Pâtisserie Coco Vanille à Granby.</p></main><script type="application/ld+json">${ld}</script></body></html>`
+  const page = (ld) => `<!doctype html><html lang="fr-CA"><head><meta charset="utf-8"><title>Carte · Pâtisserie Coco Vanille</title><meta name="description" content="La carte."><link rel="canonical" href="https://cocovanille.ca/carte/"></head><body><main><h1>Carte</h1><p>Pâtisserie Coco Vanille à Granby.</p></main><script type="application/ld+json">${ld}</script></body></html>`
   const write = (path, html) => {
     mkdirSync(join(root, 'site', path), { recursive: true })
     writeFileSync(join(root, 'site', path, 'index.html'), html)
@@ -103,7 +103,7 @@ test('tools/audit.mjs takes a schema.org Bakery (FoodEstablishment) node as the 
   write('carte', page(BAKERY.replace(/^<script[^>]*>|<\/script>$/g, '')))
   write('faq', page('{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"FAQ"}]}'))
   write('array-type', page('{"@context":"https://schema.org","@graph":[{"@type":["Bakery","FoodEstablishment"],"name":"x","address":{"@type":"PostalAddress"}}]}'))
-  writeFileSync(join(root, 'site.config.json'), JSON.stringify({ site: 'https://cocovanillegranby.com', languages: { default: 'fr', others: [] }, pages: [] }))
+  writeFileSync(join(root, 'site.config.json'), JSON.stringify({ site: 'https://cocovanille.ca', languages: { default: 'fr', others: [] }, pages: [] }))
   const audit = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../tools/audit.mjs')
   spawnSync(process.execPath, [audit, join(root, 'site'), '--config', join(root, 'site.config.json'), '--json', join(root, 'audit.json'), '--quiet'], { encoding: 'utf8' })
   const report = JSON.parse(readFileSync(join(root, 'audit.json'), 'utf8'))

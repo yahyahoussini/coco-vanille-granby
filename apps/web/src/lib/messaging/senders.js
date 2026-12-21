@@ -8,7 +8,7 @@ import { appendFile } from 'node:fs/promises'
 import { signRequest } from './sigv4.js'
 import { buildMime, address } from './mime.js'
 
-export const DEFAULT_FROM = { name: 'Pâtisserie Coco Vanille', email: 'commandes@cocovanillegranby.com' }
+export const DEFAULT_FROM = { name: 'Pâtisserie Coco Vanille', email: 'commandes@cocovanille.ca' }
 
 export function mailFrom(env = process.env) {
   const raw = env.MAIL_FROM || ''

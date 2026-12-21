@@ -16,7 +16,7 @@ if (mode !== 'true' && mode !== 'clean') {
   process.exit(1)
 }
 
-if (process.env.NODE_ENV === 'production' || /^https:\/\/(www\.)?cocovanillegranby\.com\/?$/.test(process.env.PUBLIC_ORIGIN || '')) {
+if (process.env.NODE_ENV === 'production' || /^https:\/\/(www\.)?(cocovanille\.ca|cocovanillegranby\.com)\/?$/.test(process.env.PUBLIC_ORIGIN || '')) {
   console.error('src/seed/demo.js never runs against production.')
   process.exit(1)
 }

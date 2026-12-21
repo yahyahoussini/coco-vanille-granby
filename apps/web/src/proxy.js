@@ -6,7 +6,7 @@ import { indexNowHost, indexNowKey } from './lib/indexnow.js'
 //  admin.cocovanillegranby.com → Studio at "/", Payload « Avancé » at /admin, REST at /api; never indexed.
 //  cocovanillegranby.com       → public site only; /admin, /api, /studio return 404; trailing slash enforced.
 const list = (v, d) => (v || d).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
-const ADMIN_HOSTS = list(process.env.ADMIN_HOSTS, 'admin.localhost,admin.cocovanillegranby.com')
+const ADMIN_HOSTS = list(process.env.ADMIN_HOSTS, 'admin.localhost,admin.cocovanille.ca')
 const ROLE = process.env.APP_ROLE || 'all' // web | studio | all
 const NOINDEX = 'noindex, nofollow, noarchive'
 

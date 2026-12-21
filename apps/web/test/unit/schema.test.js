@@ -49,7 +49,7 @@ describe('bakeryNode', () => {
     const node = bakeryNode(business, { hours: [] }, 'fr')
     assert.equal(node['@type'], 'Bakery')
     assert.equal(node['@id'], `${SITE_ORIGIN}/#bakery`)
-    assert.equal(BAKERY_ID, 'https://cocovanillegranby.com/#bakery')
+    assert.equal(BAKERY_ID, 'https://cocovanille.ca/#bakery')
   })
 
   test('emits no missing value once cleaned by graph()', () => {

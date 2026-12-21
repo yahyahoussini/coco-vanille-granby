@@ -41,7 +41,7 @@ export async function clearHere({ all = false, paths = [] }) {
   for (const p of paths) revalidatePath(p)
 }
 
-export const revalidateUrl = (env = process.env) => env.REVALIDATE_URL || `${(env.PUBLIC_ORIGIN || 'https://cocovanillegranby.com').replace(/\/$/, '')}/svc/revalidate/`
+export const revalidateUrl = (env = process.env) => env.REVALIDATE_URL || `${(env.PUBLIC_ORIGIN || 'https://cocovanille.ca').replace(/\/$/, '')}/svc/revalidate/`
 
 export async function postRevalidate(job, { env = process.env, fetchImpl = fetch } = {}) {
   if (!env.REVALIDATE_SECRET) return { ok: false, skipped: 'REVALIDATE_SECRET not set' }

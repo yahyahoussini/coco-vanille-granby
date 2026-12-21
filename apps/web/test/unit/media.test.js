@@ -16,7 +16,7 @@ describe('public media URLs', () => {
   test('a size when it exists, the original otherwise; never the /api URL', () => {
     assert.deepEqual(mediaFile(photo, 'card'), { path: '/media/vitrine-31-oct-640x800.avif', width: 640, height: 800 })
     assert.deepEqual(mediaFile(photo, 'hero'), { path: '/media/vitrine-31-oct.avif', width: 1600, height: 1200 })
-    assert.equal(mediaUrl(photo, 'card'), 'https://cocovanillegranby.com/media/vitrine-31-oct-640x800.avif')
+    assert.equal(mediaUrl(photo, 'card'), 'https://cocovanille.ca/media/vitrine-31-oct-640x800.avif')
   })
 
   test('file names are URL-encoded; no file, no URL', () => {

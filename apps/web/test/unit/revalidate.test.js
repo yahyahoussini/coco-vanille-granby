@@ -80,7 +80,7 @@ describe('how the refresh travels', () => {
 
   test('REVALIDATE_URL overrides the public origin', () => {
     assert.equal(revalidateUrl({ REVALIDATE_URL: 'http://127.0.0.1:3001/svc/revalidate/' }), 'http://127.0.0.1:3001/svc/revalidate/')
-    assert.equal(revalidateUrl({}), 'https://cocovanillegranby.com/svc/revalidate/')
+    assert.equal(revalidateUrl({}), 'https://cocovanille.ca/svc/revalidate/')
   })
 })
 

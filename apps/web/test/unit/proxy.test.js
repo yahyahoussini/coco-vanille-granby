@@ -25,7 +25,7 @@ const passes = (res) => res.headers.get('x-middleware-next') === '1'
 
 describe('/svc/health/ answers on every host and role (17 §12.2)', () => {
   for (const role of ['web', 'studio', 'all']) {
-    for (const host of ['cocovanillegranby.com', 'admin.cocovanillegranby.com', '127.0.0.1:3000']) {
+    for (const host of ['cocovanille.ca', 'admin.cocovanille.ca', '127.0.0.1:3000']) {
       test(`${role} · ${host}`, async () => {
         const proxy = await proxyFor(role)
         for (const path of ['/svc/health/', '/svc/health']) {
@@ -39,7 +39,7 @@ describe('/svc/health/ answers on every host and role (17 §12.2)', () => {
   }
 
   test('on the admin host it keeps the noindex and no-store headers', async () => {
-    const res = call(await proxyFor('studio'), 'admin.cocovanillegranby.com', '/svc/health/')
+    const res = call(await proxyFor('studio'), 'admin.cocovanille.ca', '/svc/health/')
     assert.match(res.headers.get('x-robots-tag'), /noindex/)
     assert.match(res.headers.get('cache-control'), /no-store/)
   })
@@ -47,21 +47,21 @@ describe('/svc/health/ answers on every host and role (17 §12.2)', () => {
 
 describe('host and role isolation', () => {
   test('a web process sends the admin host to 404', async () => {
-    const res = call(await proxyFor('web'), 'admin.cocovanillegranby.com', '/')
+    const res = call(await proxyFor('web'), 'admin.cocovanille.ca', '/')
     assert.equal(res.status, 404)
     assert.match(rewrite(res), /\/page-introuvable\/?$/)
   })
 
   test('a studio process sends the public host to 404', async () => {
-    const res = call(await proxyFor('studio'), 'cocovanillegranby.com', '/carte/')
+    const res = call(await proxyFor('studio'), 'cocovanille.ca', '/carte/')
     assert.equal(res.status, 404)
   })
 
   test('the admin host rewrites screens into the Studio tree, but not /admin or /api', async () => {
     const proxy = await proxyFor('all')
-    assert.match(rewrite(call(proxy, 'admin.cocovanillegranby.com', '/commandes/')), /\/studio\/commandes\/?$/)
-    assert.match(rewrite(call(proxy, 'admin.cocovanillegranby.com', '/svc/evenements/')), /\/studio\/svc\/evenements\/?$/)
-    assert.ok(passes(call(proxy, 'admin.cocovanillegranby.com', '/api/users/me')))
+    assert.match(rewrite(call(proxy, 'admin.cocovanille.ca', '/commandes/')), /\/studio\/commandes\/?$/)
+    assert.match(rewrite(call(proxy, 'admin.cocovanille.ca', '/svc/evenements/')), /\/studio\/svc\/evenements\/?$/)
+    assert.ok(passes(call(proxy, 'admin.cocovanille.ca', '/api/users/me')))
   })
 
   test('unknown public URLs get the 404 page of their language, with status 404', async () => {
@@ -74,21 +74,21 @@ describe('host and role isolation', () => {
       ['/page-introuvable/', /\/page-introuvable\/?$/], // never a 200 at its own URL
     ]
     for (const [path, target] of cases) {
-      const res = call(proxy, 'cocovanillegranby.com', path)
+      const res = call(proxy, 'cocovanille.ca', path)
       assert.equal(res.status, 404, path)
       assert.match(rewrite(res), target, path)
     }
     for (const path of ['/', '/carte/', '/en/menu/', '/gateaux/gateau-aux-framboises/', '/en/cakes/raspberry-cake/', '/boite/abc_DEF-123/', '/commander/merci/', '/avis/', '/svc/commande/', '/og/carte.png', '/media/x.avif', '/sitemap.xml']) {
-      const res = call(proxy, 'cocovanillegranby.com', path)
+      const res = call(proxy, 'cocovanille.ca', path)
       assert.ok(passes(res), path)
     }
   })
 
   test('the public host: private paths 404, trailing slash enforced', async () => {
     const proxy = await proxyFor('all')
-    for (const path of ['/admin', '/api/users', '/studio/']) assert.equal(call(proxy, 'cocovanillegranby.com', path).status, 404, path)
-    const res = call(proxy, 'cocovanillegranby.com', '/carte')
+    for (const path of ['/admin', '/api/users', '/studio/']) assert.equal(call(proxy, 'cocovanille.ca', path).status, 404, path)
+    const res = call(proxy, 'cocovanille.ca', '/carte')
     assert.equal(res.status, 301)
-    assert.equal(res.headers.get('location'), 'http://cocovanillegranby.com/carte/')
+    assert.equal(res.headers.get('location'), 'http://cocovanille.ca/carte/')
   })
 })

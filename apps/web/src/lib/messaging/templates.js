@@ -21,7 +21,7 @@ const localWhen = (date, l) => {
 }
 
 // Facts shared by every template, from the business global (never invented: missing → left out).
-export function senderFacts(business = {}, { origin = 'https://cocovanillegranby.com' } = {}) {
+export function senderFacts(business = {}, { origin = 'https://cocovanille.ca' } = {}) {
   const a = business.address || {}
   const streetFr = a.street || ''
   const streetEn = streetFr.replace(/^(\d+),\s*/, '$1 ')

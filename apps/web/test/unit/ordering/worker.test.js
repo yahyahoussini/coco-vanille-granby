@@ -185,7 +185,7 @@ describe('senders', () => {
     assert.equal(emailSender({ AWS_ACCESS_KEY_ID: 'a', AWS_SECRET_ACCESS_KEY: 'b' }).name, 'log')
     assert.equal(emailSender({ EMAIL_PROVIDER: 'ses', AWS_ACCESS_KEY_ID: 'a', AWS_SECRET_ACCESS_KEY: 'b' }).name, 'ses')
     assert.deepEqual(mailFrom({ MAIL_FROM: 'Coco Vanille <commandes@example.test>' }), { name: 'Coco Vanille', email: 'commandes@example.test' })
-    assert.equal(mailFrom({}).email, 'commandes@cocovanillegranby.com')
+    assert.equal(mailFrom({}).email, 'commandes@cocovanille.ca')
   })
 
   test('MIME: encoded subject, text + HTML, calendar attachment', () => {

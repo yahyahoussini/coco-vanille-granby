@@ -41,7 +41,7 @@ export function pickupIcs(order, { location = '', url = '', now = new Date(), ex
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${order.number}@cocovanillegranby.com`,
+    `UID:${order.number}@cocovanille.ca`,
     `DTSTAMP:${stamp(now)}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,

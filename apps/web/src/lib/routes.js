@@ -3,7 +3,7 @@
 // es pages exist only when ENABLE_ES=true (someone serves customers in Spanish, M10).
 // The address this deployment answers on (PUBLIC_ORIGIN, infra/scripts/make-env.sh): canonical URLs, JSON-LD and the
 // sitemap never point at a domain that is not live.
-export const SITE_ORIGIN = (process.env.PUBLIC_ORIGIN || 'https://cocovanillegranby.com').replace(/\/$/, '')
+export const SITE_ORIGIN = (process.env.PUBLIC_ORIGIN || 'https://cocovanille.ca').replace(/\/$/, '')
 export const LOCALES = ['fr', 'en', 'es']
 export const HTML_LANG = { fr: 'fr-CA', en: 'en-CA', es: 'es' }
 
