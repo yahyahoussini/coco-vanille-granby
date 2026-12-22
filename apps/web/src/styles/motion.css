@@ -34,16 +34,17 @@ html.cv-enter body::after {
     0 0 0 10.5px var(--caramel),
     var(--shadow-lift);
 }
-/* Arrival: the badge turns in, the caramel ring opens around it, then the paper lifts like a cake dome. */
+/* Arrival: the badge turns in, the caramel ring opens around it, then the paper lifts like a cake dome. One second
+   in all, and the page is under the dome for only the first 0.4 s: the title and « Commander » rise as it opens. */
 html.cv-intro body::before {
-  animation: cv-dome 1.45s var(--ease-whip) both;
+  animation: cv-dome 1s var(--ease-whip) both;
 }
 html.cv-intro body::after {
-  animation: cv-badge-in 1.45s var(--ease-whip) both;
+  animation: cv-badge-in 1s var(--ease-whip) both;
 }
 @keyframes cv-dome {
   0%,
-  52% {
+  40% {
     clip-path: circle(150% at 50% 50%);
   }
   100% {
@@ -336,14 +337,35 @@ html.cv-enter body::after {
   }
 }
 @media (max-width: 51.99rem) {
-  /* On a phone the sketch shrinks so the question is in view; the slip keeps its last three lines. */
+  /* On a phone the sketch shrinks so the question and its buttons share the screen with it; the slip keeps only its
+     newest line (the whole slip comes back on the last step), and « Continuer » stays in reach above the tab bar. */
   .atelier-stage svg {
-    max-height: 32vh;
+    max-height: 22vh;
     width: auto;
     margin-inline: auto;
   }
-  .atelier-stage .atelier-ticket-line:not(:nth-last-child(-n + 3)) {
+  .atelier-stage .atelier-ticket-line:not(:last-child) {
     display: none;
+  }
+  .atelier-candles {
+    gap: 0.45rem;
+  }
+  .atelier-play {
+    min-height: 0;
+  }
+  .atelier-play .atelier-nav,
+  .order-request[data-wiz]:not([data-wiz='send']) .atelier-nav {
+    position: sticky;
+    inset-block-end: calc(var(--bar-space) - 1rem);
+    z-index: 3;
+    margin-inline: calc(var(--card-pad) * -1);
+    padding: 0.75rem var(--card-pad);
+    background: var(--paper-raised);
+    border-block-start: 1px solid var(--line);
+  }
+  .atelier-play .atelier-nav .btn-primary,
+  .order-request[data-wiz] .atelier-nav .btn-primary {
+    flex: 1 1 auto;
   }
 }
 .atelier {
@@ -480,7 +502,7 @@ html.cv-enter body::after {
 .atelier-tile:active {
   transform: var(--press);
 }
-.atelier-tile[aria-pressed='true'] {
+.atelier-tile[aria-checked='true'] {
   border-color: var(--ink);
   background: var(--paper-blush);
   box-shadow: inset 0 0 0 1px var(--ink);
@@ -496,12 +518,36 @@ html.cv-enter body::after {
   align-items: center;
   gap: var(--space-2);
 }
-.atelier-count output {
+.atelier-count-n {
   font-family: var(--font-display);
   font-size: var(--step-4);
   line-height: 1;
-  min-width: 2.5ch;
+  inline-size: 3.6ch;
+  min-block-size: var(--target);
   text-align: center;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-block-end: 2px dashed var(--line);
+  border-radius: 0;
+  padding: 0;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.atelier-count-n::-webkit-inner-spin-button,
+.atelier-count-n::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.atelier-count-n:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-block-end-color: var(--ink);
+}
+.atelier-sub {
+  margin-block: var(--space-2) var(--space-1);
+  font-weight: 600;
+  color: var(--ink);
 }
 .atelier-count button {
   width: var(--target);
@@ -539,6 +585,58 @@ html.cv-enter body::after {
   margin-top: auto;
   padding-top: var(--space-3);
   flex-wrap: wrap;
+  align-items: center;
+}
+/* « Continuer » before a choice: it stays pressable and says, in one line, what is missing. */
+.atelier-nav .btn[aria-disabled='true'] {
+  opacity: 0.55;
+}
+.atelier-why {
+  flex-basis: 100%;
+  order: 3;
+  margin: 0;
+  min-block-size: 1.2em;
+  font-size: var(--text-meta);
+  font-weight: 600;
+  color: var(--ink-link);
+}
+.atelier-why:empty {
+  min-block-size: 0;
+}
+.atelier-why[data-nudge] {
+  animation: cv-nudge 0.38s var(--ease-soft);
+}
+@keyframes cv-nudge {
+  30% {
+    translate: -6px 0;
+  }
+  65% {
+    translate: 5px 0;
+  }
+}
+/* The way back to the plain form: a real link-looking button, 48 px tall, on its own line. */
+.atelier-plain {
+  order: 4;
+  flex-basis: 100%;
+  justify-content: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-link);
+  font: 600 var(--step--1) / 1.2 var(--font-ui);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.atelier-plain:hover {
+  text-decoration-thickness: 2px;
+}
+.atelier h3,
+.atelier-wiz-head h3 {
+  scroll-margin-block-start: calc(var(--sticky-top, 4rem) + 1rem);
 }
 .atelier-done {
   text-align: center;
@@ -728,9 +826,6 @@ html.cv-enter body::after {
     opacity: 0;
     transform: scale(0.92);
   }
-}
-.atelier-count output {
-  animation: cv-pop 0.3s var(--ease-whip);
 }
 
 /* ---------- 4b. Le bon de commande: the slip that fills in, line by line, in the order of the questions ---------- */
@@ -1033,7 +1128,7 @@ html.cv-enter body::after {
 @keyframes cv-eyebrow {
   from {
     translate: -14px 0;
-    letter-spacing: 0.18em;
+    opacity: 0.4;
   }
 }
 @keyframes cv-row {
@@ -1145,7 +1240,7 @@ html.cv-enter body::after {
   filter: drop-shadow(0 6px 6px rgb(59 36 28 / 0.18));
 }
 @media (max-width: 47.99rem) {
-  .flavour:nth-child(n + 6) {
+  .flavour:nth-child(n + 4) {
     display: none;
   }
   .flavour {
@@ -1164,30 +1259,31 @@ html.cv-enter body::after {
     animation: cv-bob var(--dur, 5s) ease-in-out infinite alternate;
     animation-delay: calc(var(--i, 0) * -0.7s);
   }
-  /* The title arrives line by line, after the logo has opened the page. Never fully hidden: it starts at 35 %. */
+  /* The title arrives line by line as the dome opens (0.4 s). Never hidden: the words start at 35 %, and the
+     actions only rise into place, at full strength from the first frame (a pale « Commander » reads as switched off). */
   .hero h1,
   .hero-eyebrow,
-  .hero-actions,
   .hero-chips {
-    animation: cv-line-up 0.8s var(--ease-whip) both;
-    animation-delay: 0.85s;
+    animation: cv-line-up 0.7s var(--ease-whip) both;
+    animation-delay: 0.42s;
   }
   .hero-eyebrow {
-    animation-delay: 0.7s;
+    animation-delay: 0.34s;
   }
   .hero .h1-accent {
-    animation: cv-accent-up 0.9s var(--ease-whip) both;
-    animation-delay: 1s;
+    animation: cv-accent-up 0.8s var(--ease-whip) both;
+    animation-delay: 0.5s;
   }
   .hero-actions {
-    animation-delay: 1.15s;
+    animation: cv-rise-in 0.7s var(--ease-whip) both;
+    animation-delay: 0.5s;
   }
   .hero-chips {
-    animation-delay: 1.25s;
+    animation-delay: 0.58s;
   }
   .flavour {
     animation: cv-flavour-in 0.9s var(--ease-whip) both;
-    animation-delay: calc(1s + var(--i, 0) * 70ms);
+    animation-delay: calc(0.55s + var(--i, 0) * 70ms);
   }
 }
 @supports (animation-timeline: scroll()) {
@@ -1197,7 +1293,7 @@ html.cv-enter body::after {
       animation:
         cv-flavour-in 0.9s var(--ease-whip) both,
         cv-scatter linear both;
-      animation-delay: calc(1s + var(--i, 0) * 70ms), 0s;
+      animation-delay: calc(0.55s + var(--i, 0) * 70ms), 0s;
       animation-timeline: auto, scroll(root block);
       animation-range: normal, 0 80vh;
     }
@@ -1210,15 +1306,10 @@ html.cv-enter body::after {
 }
 @keyframes cv-blob {
   0% {
-    border-radius: 58% 42% 36% 64% / 52% 38% 62% 48%;
     transform: rotate(0deg) scale(1);
   }
-  50% {
-    border-radius: 40% 60% 58% 42% / 44% 62% 38% 56%;
-  }
   100% {
-    border-radius: 62% 38% 46% 54% / 36% 56% 44% 64%;
-    transform: rotate(8deg) scale(1.05);
+    transform: rotate(14deg) scale(1.06);
   }
 }
 @keyframes cv-bob {
@@ -1233,6 +1324,11 @@ html.cv-enter body::after {
   from {
     opacity: 0.35;
     transform: translateY(0.6em);
+  }
+}
+@keyframes cv-rise-in {
+  from {
+    transform: translateY(0.75rem);
   }
 }
 @keyframes cv-accent-up {
@@ -1285,7 +1381,7 @@ html.cv-enter body::after {
   .atelier-screen,
   .atelier-candle.is-now,
   .atelier-chosen,
-  .atelier-count output,
+  .atelier-why[data-nudge],
   .atelier-ticket-line,
   .atelier-pins img,
   .sk-tag,

@@ -19,7 +19,7 @@ const SOURCE = `(function (d, w) {
   var root = d.documentElement, calm = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!calm && !w.navigator.webdriver) {
     root.classList.add('cv-intro');
-    w.setTimeout(function () { root.classList.remove('cv-intro'); }, 1500);
+    w.setTimeout(function () { root.classList.remove('cv-intro'); }, 1050);
   }
   function button(box) { return box.querySelector('.read-more'); }
   function set(box, b, open) {

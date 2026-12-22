@@ -1,17 +1,16 @@
-// The home hero's moving background (decorative, aria-hidden, no script): two soft blobs of the shop's papers whose
-// edges breathe, and pieces of what goes into the cakes (raspberries, a strawberry, cream, chocolate, a vanilla pod,
+// The home hero's moving background (decorative, aria-hidden, no script): two soft blobs of the shop's papers that
+// slowly turn, and pieces of what goes into the cakes (raspberries, a strawberry, cream, chocolate, a vanilla pod,
 // coconut, gold pearls) floating around the stage, then scattering as the page scrolls. Drawn here in the site's own
 // inks; styles and motion in motion.css (« 6. The hero »). Without CSS animations they simply sit still.
 
+// Five pieces, placed where the stage leaves air: never over the logo seal, the two labels or the palm and vanilla
+// drawings (the hero read as crowded with eight). A phone shows the first three, peeking in from the photo's edges.
 const PIECES = [
-  ['raspberry', { '--x': '4%', '--y': '14%', '--s': 1, '--r': '-12deg', '--sx': '-60px', '--sy': '-90px', '--dur': '5.2s' }],
-  ['cream', { '--x': '78%', '--y': '4%', '--s': 1.1, '--r': '8deg', '--sx': '70px', '--sy': '-120px', '--dur': '6.1s' }],
-  ['chocolate', { '--x': '90%', '--y': '46%', '--s': 1, '--r': '24deg', '--sx': '110px', '--sy': '-30px', '--dur': '4.6s' }],
-  ['strawberry', { '--x': '-2%', '--y': '62%', '--s': 1.15, '--r': '-20deg', '--sx': '-110px', '--sy': '40px', '--dur': '5.6s' }],
-  ['pearl', { '--x': '62%', '--y': '88%', '--s': 0.8, '--r': '0deg', '--sx': '40px', '--sy': '120px', '--dur': '3.8s' }],
-  ['vanilla', { '--x': '24%', '--y': '92%', '--s': 1, '--r': '-34deg', '--sx': '-50px', '--sy': '140px', '--dur': '6.4s' }],
-  ['coconut', { '--x': '30%', '--y': '-2%', '--s': 0.9, '--r': '16deg', '--sx': '-30px', '--sy': '-150px', '--dur': '5s' }],
-  ['raspberry', { '--x': '96%', '--y': '80%', '--s': 0.75, '--r': '30deg', '--sx': '90px', '--sy': '100px', '--dur': '4.2s' }],
+  ['raspberry', { '--x': '46%', '--y': '-4%', '--s': 1, '--r': '-12deg', '--sx': '-40px', '--sy': '-120px', '--dur': '5.2s' }],
+  ['chocolate', { '--x': '97%', '--y': '32%', '--s': 1, '--r': '24deg', '--sx': '110px', '--sy': '-30px', '--dur': '4.6s' }],
+  ['cream', { '--x': '-6%', '--y': '36%', '--s': 1.05, '--r': '8deg', '--sx': '-110px', '--sy': '-60px', '--dur': '6.1s' }],
+  ['pearl', { '--x': '63%', '--y': '94%', '--s': 0.8, '--r': '0deg', '--sx': '40px', '--sy': '120px', '--dur': '3.8s' }],
+  ['strawberry', { '--x': '56%', '--y': '20%', '--s': 0.85, '--r': '-20deg', '--sx': '60px', '--sy': '-90px', '--dur': '5.6s' }],
 ]
 
 function Piece({ kind }) {

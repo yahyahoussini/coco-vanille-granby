@@ -66,6 +66,8 @@ export function CakeAtelier({ locale = 'fr' }) {
   const [bounds, setBounds] = useState({ min: '', max: '', hint: '', allergyHint: '' })
   const [fv, setFv] = useState(readForm(null))
   const [pins, setPins] = useState([])
+  const [returnTo, setReturnTo] = useState(null)
+  const [nudge, setNudge] = useState(0)
   const [s, setS] = useState({ occasion: '', otherOpen: false, date: '', guests: 10, shape: 'rond', flavour: '', decor: 'framboises', cream: c.creams[0][0], message: '', allergy: null })
   const root = useRef(null)
   const heading = useRef(null)
@@ -106,12 +108,13 @@ export function CakeAtelier({ locale = 'fr' }) {
     // Enter in a typed step goes to the next question instead of sending a half-filled request.
     const onKey = (e) => {
       const t = e.target
+      if (!state.current.live) return
       if (e.key !== 'Enter' || t.tagName !== 'INPUT' || ['checkbox', 'file', 'submit', 'button'].includes(t.type)) return
       if (state.current.id === 'send') return
       e.preventDefault()
       state.current.next?.()
     }
-    const onSubmit = (e) => state.current.submit?.(e)
+    const onSubmit = (e) => state.current.live && state.current.submit?.(e)
     const onShow = (e) => e.persisted && state.current.unsend?.()
     f.addEventListener('input', onInput)
     f.addEventListener('change', onInput)
@@ -143,17 +146,21 @@ export function CakeAtelier({ locale = 'fr' }) {
     write('cakeMessage', s.message)
     const allergy = field('hasAllergy')
     if (allergy && s.allergy !== null) allergy.checked = s.allergy
-    const details = field('details')
-    if (details) {
-      const line = c.detailsLine({ shape: c.shapeWord[s.shape], decor: (c.decors.find((d) => d[0] === s.decor) || ['', ''])[1].toLowerCase(), cream: (c.creams.find((x) => x[0] === s.cream) || ['', ''])[1].toLowerCase() })
-      const rest = details.value
-        .split('\n')
-        .filter((l) => !ATELIER_LINE.test(l))
-        .join('\n')
-        .trim()
-      details.value = [line, rest].filter(Boolean).join('\n')
-    }
   }, [live, s])
+
+  // The drawing's line (shape, decoration, cream) goes into « details » only as the request leaves, so the idea box
+  // holds the person's own words alone while they type; Studio reads the line back as a small drawing.
+  const drawing = () => c.detailsLine({ shape: c.shapeWord[s.shape], decor: (c.decors.find((d) => d[0] === s.decor) || ['', ''])[1].toLowerCase(), cream: (c.creams.find((x) => x[0] === s.cream) || ['', ''])[1].toLowerCase() })
+  const ownWords = (text) =>
+    String(text || '')
+      .split('\n')
+      .filter((l) => !ATELIER_LINE.test(l))
+      .join('\n')
+      .trim()
+  const putDrawing = (on) => {
+    const details = field('details')
+    if (details) details.value = [on ? drawing() : '', ownWords(details.value)].filter(Boolean).join('\n')
+  }
 
   // Which part shows: the atelier's own screen, or one group of the form's fields (with the sketch beside it).
   useEffect(() => {
@@ -172,9 +179,10 @@ export function CakeAtelier({ locale = 'fr' }) {
     if (!live || !heading.current) return
     const first = typed && step.id !== 'send' && window.matchMedia('(pointer: fine)').matches ? field(step.fields[0]) : null
     ;(first && first.type !== 'file' ? first : heading.current).focus({ preventScroll: true })
-    if (idx > 0) {
-      const top = (typed ? form() : root.current)?.getBoundingClientRect().top ?? 0
-      if (top < 0 || top > window.innerHeight * 0.6) (typed ? section().querySelector('.atelier-stage') : root.current)?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
+    // The question is what must be in view after a step changes (on a phone the sketch sits above it).
+    if (idx > 0 || returnTo !== null) {
+      const top = heading.current.getBoundingClientRect().top
+      if (top < 0 || top > window.innerHeight * 0.45) heading.current.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
     }
   }, [idx, live])
 
@@ -199,14 +207,22 @@ export function CakeAtelier({ locale = 'fr' }) {
     return true
   }
 
+  // From the last step's slip, a line changed brings the person straight back to the slip, not through every step.
+  const sendAt = FLOW.findIndex((x) => x.id === 'send')
   const goTo = (n, el) => {
     burst(el)
+    setNudge(0)
     setDir(n < idx ? 'back' : 'fwd')
     setIdx(Math.max(0, Math.min(total - 1, n)))
   }
   const next = (el) => {
     if (!check(idx, true)) return
     if (idx === FLOW.findIndex((x) => x.id === 'message')) setRain((r) => r + 1)
+    if (returnTo !== null) {
+      setReturnTo(null)
+      goTo(returnTo, el)
+      return
+    }
     goTo(idx + 1, el)
   }
   const submit = (e) => {
@@ -217,6 +233,7 @@ export function CakeAtelier({ locale = 'fr' }) {
       window.setTimeout(() => check(i, true), 60)
       return
     }
+    putDrawing(true)
     burst(e.submitter)
     try {
       navigator.vibrate?.([10, 40, 10])
@@ -226,9 +243,10 @@ export function CakeAtelier({ locale = 'fr' }) {
   }
   const unsend = () => {
     delete section()?.dataset.sending
+    putDrawing(false)
     setSending(false)
   }
-  state.current = { id: step.id, next: () => next(), submit, unsend }
+  state.current = { live, id: step.id, next: () => next(), submit, unsend }
 
   // Before it turns on (and after « Je préfère le formulaire »), only an empty anchor, so it can find its form.
   if (!live) return <span ref={root} hidden />
@@ -238,7 +256,9 @@ export function CakeAtelier({ locale = 'fr' }) {
     set(patch)
     burst(el)
   }
+  // The plain form keeps every answer, the drawing's line included (written into « details », where it can be read).
   const plain = () => {
+    putDrawing(true)
     const sec = section()
     if (sec) for (const k of ['atelier', 'step', 'wiz']) delete sec.dataset[k]
     sec?.querySelectorAll('.is-wiz-on').forEach((el) => el.classList.remove('is-wiz-on'))
@@ -265,6 +285,7 @@ export function CakeAtelier({ locale = 'fr' }) {
   const lines = FLOW.filter((x, i) => x.id !== 'send' && (i < idx || step.id === 'send') && lineValue[x.id]).map((x) => ({ key: x.id, step: at(x.id), label: c.ticket[x.id], value: lineValue[x.id] }))
 
   const q = c.questions[step.id]
+  const ready = check(idx, false)
   const lit = sending ? total : idx
   const level = c.level(idx + 1, total, c.chapters[step.chapter])
   const head = (
@@ -274,22 +295,36 @@ export function CakeAtelier({ locale = 'fr' }) {
         {q.q}
       </h3>
       {q.hint ? <p className="atelier-note">{q.hint}</p> : null}
-      {step.id === 'send' ? <AtelierTicket title={c.ticketTitle} lines={lines} onEdit={(i) => goTo(i)} /> : null}
+      {step.id === 'send' ? (
+        <AtelierTicket
+          title={c.ticketTitle}
+          lines={lines}
+          onEdit={(i) => {
+            setReturnTo(sendAt)
+            goTo(i)
+          }}
+        />
+      ) : null}
     </div>
   )
   const nav = (
     <div className="atelier-nav" key={`nav-${idx}`}>
-      {idx > 0 && (
+      {idx > 0 && returnTo === null && (
         <button type="button" className="btn btn-quiet" onClick={(e) => goTo(idx - 1, e.currentTarget)}>
           {c.back}
         </button>
       )}
       {step.id !== 'send' && (
-        <button type="button" className="btn btn-primary" disabled={!typed && !check(idx, false)} onClick={(e) => next(e.currentTarget)}>
-          {c.next}
+        <button type="button" className="btn btn-primary" aria-disabled={!typed && !ready ? 'true' : undefined} aria-describedby={!typed && !ready ? 'atelier-why' : undefined} onClick={(e) => (typed || ready ? next(e.currentTarget) : setNudge((n) => n + 1))}>
+          {returnTo !== null ? c.toSlip : c.next}
         </button>
       )}
-      <button type="button" className="btn-text" onClick={plain}>
+      {!typed && !ready && (
+        <p className="atelier-why" id="atelier-why" role="status" data-nudge={nudge > 0 ? '' : undefined}>
+          {nudge > 0 ? c.why[step.id] || c.why.any : ''}
+        </p>
+      )}
+      <button type="button" className="atelier-plain" onClick={plain}>
         {c.plainForm}
       </button>
     </div>
@@ -325,7 +360,7 @@ export function CakeAtelier({ locale = 'fr' }) {
         )}
       </div>
 
-      <div className="atelier-play" aria-live="polite">
+      <div className="atelier-play">
         {!typed && (
           <>
             <div className="atelier-screen" data-dir={dir} key={idx}>
@@ -340,7 +375,7 @@ export function CakeAtelier({ locale = 'fr' }) {
           </>
         )}
       </div>
-      {typed && slots.head && createPortal(<div aria-live="polite">{head}</div>, slots.head)}
+      {typed && slots.head && createPortal(head, slots.head)}
       {typed && slots.nav && createPortal(nav, slots.nav)}
     </div>
   )

@@ -10,19 +10,19 @@ import { customerName } from '@/lib/studio/format'
 
 const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`
 
-export function BigNumbers({ summary, pieces, waiting, oldest, seesRequests, tomorrow }) {
+export function BigNumbers({ summary, pieces, waiting, oldest, overdue, seesRequests, tomorrow }) {
   const left = pieces.total - pieces.done
   return (
     <ul className="gl-numbers" aria-label="D’un coup d’œil">
       <li>
-        <a className="gl-number" href="#cueillettes">
+        <a className="gl-number" href="#cueillettes" data-tone={summary.late ? 'bad' : undefined}>
           <span className="gl-figure">{summary.total}</span>
           <span className="gl-label">{summary.total > 1 ? 'cueillettes aujourd’hui' : 'cueillette aujourd’hui'}</span>
           <span className="gl-sub">{summary.late ? `${summary.late} en retard` : summary.ready ? `${summary.ready} prêtes` : summary.done ? `${summary.done} récupérées` : ' '}</span>
         </a>
       </li>
       <li>
-        <a className="gl-number" href="#a-preparer" data-tone={left > 0 ? 'warn' : pieces.total ? 'ok' : undefined}>
+        <a className="gl-number" href="#a-preparer" data-tone={left > 0 && summary.late ? 'warn' : left <= 0 && pieces.total ? 'ok' : undefined}>
           <span className="gl-figure">
             {pieces.done}
             <small>/{pieces.total}</small>
@@ -33,7 +33,7 @@ export function BigNumbers({ summary, pieces, waiting, oldest, seesRequests, tom
       </li>
       {seesRequests ? (
         <li>
-          <a className="gl-number" href="#gateaux-a-repondre" data-tone={waiting > 0 ? 'bad' : undefined}>
+          <a className="gl-number" href="#gateaux-a-repondre" data-tone={waiting > 0 ? (overdue ? 'bad' : 'warn') : undefined}>
             <span className="gl-figure">{waiting}</span>
             <span className="gl-label">{waiting > 1 ? 'gâteaux sur mesure à répondre' : 'gâteau sur mesure à répondre'}</span>
             <span className="gl-sub">{oldest ? `la plus ancienne ${oldest}` : 'aucune en attente'}</span>
@@ -85,11 +85,15 @@ export function PrepList({ rows }) {
   )
 }
 
-export function RequestsWaiting({ requests, now }) {
+// The three nearest pickups only (a long list pushed the day's pickups out of sight); the rest are one tap away.
+const SHOWN = 3
+
+export function RequestsWaiting({ requests: all, total = all.length, now }) {
   const c = atelierCopy('fr')
+  const requests = all.slice(0, SHOWN)
   return (
     <section aria-labelledby="gateaux-a-repondre" className="gl-section">
-      <h2 id="gateaux-a-repondre">Gâteaux sur mesure à répondre {requests.length > 0 && <span className="badge">{requests.length}</span>}</h2>
+      <h2 id="gateaux-a-repondre">Gâteaux sur mesure à répondre {total > 0 && <span className="badge">{total}</span>}</h2>
       {!requests.length ? (
         <p className="empty">Aucune demande de gâteau en attente.</p>
       ) : (
@@ -130,8 +134,18 @@ export function RequestsWaiting({ requests, now }) {
                     {flavour ? ` · ${flavour}` : ''}
                     {r.cakeMessage ? ` · « ${r.cakeMessage} »` : ''}
                   </p>
+                  {sk ? (
+                    <p className="meta">
+                      {c.shapeWord[sk.shape]} · {(c.decors.find((d) => d[0] === sk.decor) || ['', ''])[1]} · crème {((c.creams.find((x) => x[0] === sk.cream) || ['', ''])[1] || '').toLowerCase()}
+                    </p>
+                  ) : null}
                   {rest ? <p className="meta gl-clip">{rest}</p> : null}
                   <p className="gl-request-tags">
+                    {r.soon ? (
+                      <span className="tag" data-tone="warn">
+                        Bientôt
+                      </span>
+                    ) : null}
                     {r.hasAllergy ? (
                       <span className="tag" data-tone="bad">
                         ⚠ Allergie : appeler
@@ -156,6 +170,13 @@ export function RequestsWaiting({ requests, now }) {
           })}
         </ul>
       )}
+      {total > requests.length ? (
+        <p className="gl-more">
+          <a className="btn" href="/demandes/">
+            Voir les {total} demandes
+          </a>
+        </p>
+      ) : null}
     </section>
   )
 }

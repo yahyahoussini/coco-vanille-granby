@@ -517,6 +517,23 @@
   }
 }
 
+/* Short phones (an SE, or any phone with its browser bars showing): a lower photo card, so the title and both actions
+   fit above the tab bar on the first screen. */
+@media (max-width: 47.99rem) and (max-height: 740px) {
+  .hero-stage {
+    aspect-ratio: 5 / 2;
+  }
+
+  .home h1 {
+    font-size: 2.125rem;
+    margin-block: 0.5rem 0.625rem;
+  }
+
+  .hero-actions .btn {
+    min-block-size: var(--target);
+  }
+}
+
 /* ---------- Home: intro, services, vitrine, categories ---------- */
 
 /* The hero's foot is right above: no full section gap under it. */

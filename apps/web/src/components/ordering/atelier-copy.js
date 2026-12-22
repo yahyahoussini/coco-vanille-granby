@@ -33,7 +33,7 @@ const FR = {
   people: (n) => `${n} personnes`,
   questions: {
     occasion: { q: 'C’est pour quelle occasion?' },
-    date: { q: 'Pour quel jour?', hint: 'Choisissez un jour proposé ou une autre date.' },
+    date: { q: 'Quel jour venez-vous chercher le gâteau?', hint: 'Le jour de la cueillette à la boutique, souvent la veille de la fête. Choisissez un jour proposé ou une autre date.' },
     guests: { q: 'Pour combien de personnes?' },
     shape: { q: 'Quelle forme?' },
     flavour: { q: 'Quelle saveur à l’intérieur?' },
@@ -52,9 +52,9 @@ const FR = {
   occasions: [
     ['Anniversaire', 'bougies, chiffre'],
     ['Baptême', 'tons doux'],
-    ['Mariage', 'deux étages'],
+    ['Fête d’enfant', 'thème, personnage'],
+    ['Shower de bébé', 'tons pastel'],
     ['Fête au bureau', 'format rectangle'],
-    ['Finissants', 'année, chapeau'],
   ],
   sizes: (g) => (g <= 8 ? 'Rond de 15 cm (6 po) · 6 à 8 parts' : g <= 12 ? 'Rond de 20 cm (8 po) · 10 à 12 parts' : g <= 20 ? 'Rond de 25 cm (10 po) · 16 à 20 parts' : 'Grand rectangle ou deux étages'),
   shapes: [
@@ -83,12 +83,13 @@ const FR = {
     ['#e3c39d', 'Caramel'],
   ],
   messageLabel: 'Message sur le gâteau',
+  creamLabel: 'La couleur de la crème',
   shapeWord: { rond: 'rond', rect: 'rectangle', deux: 'deux étages' },
-  detailsLine: (s) => `Mon dessin dans l’atelier : forme ${s.shape}, décor ${s.decor}, crème ${s.cream}.`,
+  detailsLine: (s) => `Mon dessin dans l’atelier. Forme : ${s.shape}, décor : ${s.decor}, crème : ${s.cream}.`,
   ticketTitle: 'Votre bon de commande',
   ticket: {
     occasion: 'Occasion',
-    date: 'Jour',
+    date: 'Cueillette',
     guests: 'Personnes',
     shape: 'Forme',
     flavour: 'Saveur',
@@ -104,6 +105,10 @@ const FR = {
   nothing: 'rien de plus',
   allergyShort: { yes: 'oui, à voir au téléphone', no: 'aucune' },
   sending: 'Votre demande part vers la boutique…',
+  toSlip: 'Retour au bon',
+  why: { occasion: 'Choisissez une occasion pour continuer.', date: 'Choisissez le jour de la cueillette pour continuer.', allergy: 'Répondez oui ou non pour continuer.', any: 'Faites un choix pour continuer.' },
+  fewer: 'Une personne de moins',
+  more: 'Une personne de plus',
 }
 
 const EN = {
@@ -120,7 +125,7 @@ const EN = {
   people: (n) => `${n} people`,
   questions: {
     occasion: { q: 'What is the occasion?' },
-    date: { q: 'For which day?', hint: 'Pick one of these days or another date.' },
+    date: { q: 'Which day do you pick up the cake?', hint: 'The day you collect it at the shop, often the day before the party. Pick one of these days or another date.' },
     guests: { q: 'How many people?' },
     shape: { q: 'Which shape?' },
     flavour: { q: 'Which flavour inside?' },
@@ -139,9 +144,9 @@ const EN = {
   occasions: [
     ['Birthday', 'candles, number'],
     ['Baptism', 'soft colours'],
-    ['Wedding', 'two tiers'],
+    ['Kids’ party', 'theme, character'],
+    ['Baby shower', 'pastel colours'],
     ['Office party', 'sheet cake'],
-    ['Graduation', 'year, cap'],
   ],
   sizes: (g) => (g <= 8 ? 'Round 6 in (15 cm) · 6 to 8 slices' : g <= 12 ? 'Round 8 in (20 cm) · 10 to 12 slices' : g <= 20 ? 'Round 10 in (25 cm) · 16 to 20 slices' : 'Large sheet or two tiers'),
   shapes: [
@@ -170,12 +175,13 @@ const EN = {
     ['#e3c39d', 'Caramel'],
   ],
   messageLabel: 'Message on the cake',
+  creamLabel: 'The cream colour',
   shapeWord: { rond: 'round', rect: 'sheet', deux: 'two tiers' },
-  detailsLine: (s) => `My drawing in the workshop: shape ${s.shape}, decoration ${s.decor}, cream ${s.cream}.`,
+  detailsLine: (s) => `My drawing in the workshop. Shape: ${s.shape}, decoration: ${s.decor}, cream: ${s.cream}.`,
   ticketTitle: 'Your order slip',
   ticket: {
     occasion: 'Occasion',
-    date: 'Day',
+    date: 'Pickup',
     guests: 'People',
     shape: 'Shape',
     flavour: 'Flavour',
@@ -191,6 +197,10 @@ const EN = {
   nothing: 'nothing more',
   allergyShort: { yes: 'yes, to discuss by phone', no: 'none' },
   sending: 'Your request is on its way to the shop…',
+  toSlip: 'Back to the slip',
+  why: { occasion: 'Choose an occasion to go on.', date: 'Choose the pickup day to go on.', allergy: 'Answer yes or no to go on.', any: 'Make a choice to go on.' },
+  fewer: 'One person less',
+  more: 'One person more',
 }
 
 export const ATELIER_COPY = { fr: FR, en: EN, es: EN }

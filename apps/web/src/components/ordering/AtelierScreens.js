@@ -1,7 +1,8 @@
 // The answers « l'atelier » (CakeAtelier.js) collects itself, one screen each: occasion, day, people, shape, flavour,
 // decoration, message, allergy. Every answer is written into the real RequestForm by CakeAtelier; nothing here posts.
 
-export const clampGuests = (n) => Math.max(1, Math.min(80, Math.round(Number(n) || 10)))
+// Up to the request form's own limit (lib/ordering/requests.js REQUEST_LIMITS.guestsMax).
+export const clampGuests = (n) => Math.max(1, Math.min(500, Math.round(Number(n) || 10)))
 
 const isoDay = (iso) => new Date(`${iso}T12:00:00Z`)
 const plusDays = (iso, n) => {
@@ -38,13 +39,27 @@ const enterNext = (next) => (e) => {
   }
 }
 
-function Tiles({ children }) {
-  return <div className="atelier-tiles">{children}</div>
+// One choice in a group: read as radio buttons (one checked), the arrow keys move between them.
+function Tiles({ label, children }) {
+  const onKeyDown = (e) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]
+    if (!step) return
+    const all = [...e.currentTarget.querySelectorAll('[role="radio"]')]
+    const at = all.indexOf(document.activeElement)
+    if (at < 0) return
+    e.preventDefault()
+    all[(at + step + all.length) % all.length].focus()
+  }
+  return (
+    <div className="atelier-tiles" role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
+      {children}
+    </div>
+  )
 }
 
 function Tile({ pressed, onPick, children }) {
   return (
-    <button type="button" className="atelier-tile" aria-pressed={pressed} onClick={(e) => onPick(e.currentTarget)}>
+    <button type="button" className="atelier-tile" role="radio" aria-checked={Boolean(pressed)} onClick={(e) => onPick(e.currentTarget)}>
       {children}
     </button>
   )
@@ -53,7 +68,7 @@ function Tile({ pressed, onPick, children }) {
 export function DesignStep({ id, s, c, set, pick, next, locale, bounds, question }) {
   if (id === 'occasion')
     return (
-      <Tiles>
+      <Tiles label={question}>
         {c.occasions.map(([name, hint]) => (
           <Tile key={name} pressed={s.occasion === name && !s.otherOpen} onPick={(el) => pick({ occasion: name, otherOpen: false }, el)}>
             {name}
@@ -78,7 +93,7 @@ export function DesignStep({ id, s, c, set, pick, next, locale, bounds, question
     const other = s.date && !days.includes(s.date)
     return (
       <div>
-        <Tiles>
+        <Tiles label={question}>
           {days.map((iso) => (
             <Tile key={iso} pressed={s.date === iso} onPick={(el) => pick({ date: iso }, el)}>
               <span className="atelier-day">{dayLabel(iso, locale)}</span>
@@ -100,28 +115,32 @@ export function DesignStep({ id, s, c, set, pick, next, locale, bounds, question
     )
   }
 
-  if (id === 'guests')
+  if (id === 'guests') {
+    // The three controls share one rule: from about 25 people a round cake becomes two tiers (still changeable).
+    const setGuests = (n) => {
+      const g = clampGuests(n)
+      set({ guests: g, shape: g >= 25 && s.shape === 'rond' ? 'deux' : s.shape })
+    }
     return (
       <div>
         <div className="atelier-count">
-          <button type="button" aria-label="−1" onClick={() => set({ guests: clampGuests(s.guests - 1) })}>
+          <button type="button" aria-label={c.fewer} onClick={() => setGuests(s.guests - 1)}>
             −
           </button>
-          <output aria-live="polite" key={s.guests}>
-            {s.guests}
-          </output>
-          <button type="button" aria-label="+1" onClick={() => set({ guests: clampGuests(s.guests + 1) })}>
+          <input className="atelier-count-n" type="number" inputMode="numeric" min="1" max="500" value={s.guests} aria-label={question} onChange={(e) => e.target.value && setGuests(e.target.value)} />
+          <button type="button" aria-label={c.more} onClick={() => setGuests(s.guests + 1)}>
             +
           </button>
         </div>
-        <input className="atelier-range" type="range" min="4" max="60" value={Math.min(60, s.guests)} aria-label={question} onChange={(e) => set({ guests: clampGuests(e.target.value), shape: Number(e.target.value) >= 25 && s.shape === 'rond' ? 'deux' : s.shape })} />
+        <input className="atelier-range" type="range" min="4" max="60" value={Math.min(60, s.guests)} aria-hidden="true" tabIndex={-1} onChange={(e) => setGuests(e.target.value)} />
         <p className="atelier-note">{c.sizes(s.guests)}</p>
       </div>
     )
+  }
 
   if (id === 'shape')
     return (
-      <Tiles>
+      <Tiles label={question}>
         {c.shapes.map(([key, name, hint]) => (
           <Tile key={key} pressed={s.shape === key} onPick={(el) => pick({ shape: key }, el)}>
             {name}
@@ -133,7 +152,7 @@ export function DesignStep({ id, s, c, set, pick, next, locale, bounds, question
 
   if (id === 'flavour')
     return (
-      <Tiles>
+      <Tiles label={question}>
         {c.flavours.map(([key, name, color]) => (
           <Tile key={key} pressed={s.flavour === key} onPick={(el) => pick({ flavour: key }, el)}>
             <span className="atelier-swatch" style={{ background: color }} aria-hidden="true" />
@@ -146,15 +165,16 @@ export function DesignStep({ id, s, c, set, pick, next, locale, bounds, question
   if (id === 'decor')
     return (
       <>
-        <Tiles>
+        <Tiles label={question}>
           {c.decors.map(([key, name]) => (
             <Tile key={key} pressed={s.decor === key} onPick={(el) => pick({ decor: key }, el)}>
               {name}
             </Tile>
           ))}
         </Tiles>
-        <div style={{ marginTop: '0.8rem' }}>
-          <Tiles>
+        <p className="atelier-note atelier-sub">{c.creamLabel}</p>
+        <div>
+          <Tiles label={c.creamLabel}>
             {c.creams.map(([hex, name]) => (
               <Tile key={hex} pressed={s.cream === hex} onPick={(el) => pick({ cream: hex }, el)}>
                 <span className="atelier-swatch" style={{ background: hex }} aria-hidden="true" />
@@ -177,7 +197,7 @@ export function DesignStep({ id, s, c, set, pick, next, locale, bounds, question
   if (id === 'allergy')
     return (
       <div>
-        <Tiles>
+        <Tiles label={question}>
           <Tile pressed={s.allergy === false} onPick={(el) => pick({ allergy: false }, el)}>
             {c.allergyNo[0]}
             <small>{c.allergyNo[1]}</small>

@@ -4,9 +4,11 @@
 import { addDays, dayBounds, dayOf } from './time.js'
 import { ordersBetween } from './orders.js'
 import { canSee, redactRequest } from './roles.js'
+import { ANSWER_HOURS } from '../ordering/requests.js'
 
 const LIVE = ['paid', 'ready', 'not_picked_up', 'picked_up']
-const DONE = ['ready', 'picked_up']
+// Made already: ready, picked up, or made and never picked up (« Non récupérée » is not something left to bake).
+const DONE = ['ready', 'picked_up', 'not_picked_up']
 const label = (i) => `${i.title}${i.variantLabel ? ` · ${i.variantLabel}` : ''}`
 
 // À préparer: one line per product and format, with how many are already made (orders marked ready or picked up).
@@ -119,7 +121,7 @@ const CREAMS = {
   caramel: '#e3c39d',
 }
 export function sketchOf(details = '') {
-  const m = String(details || '').match(/(?:forme|shape) ([^,]+), (?:décor|decoration) ([^,]+), (?:crème|cream) ([^.\n]+)/i)
+  const m = String(details || '').match(/(?:forme|shape)\s*:?\s*([^,]+), (?:décor|decoration)\s*:?\s*([^,]+), (?:crème|cream)\s*:?\s*([^.\n]+)/i)
   if (!m) return null
   const shape = SHAPES[m[1].trim().toLowerCase()]
   const decor = DECORS[m[2].trim().toLowerCase()]
@@ -133,6 +135,18 @@ export const detailsRest = (details = '') =>
     .filter((l) => !/^(Mon dessin dans l’atelier|My drawing in the workshop)/.test(l))
     .join(' ')
     .trim()
+
+// The custom cakes waiting for a price, the nearest pickup day first (then the oldest request): a cake for tomorrow
+// must not sit behind one for next month. `soon` marks a pickup within 3 days.
+export function waitingOrder(requests = [], today = '') {
+  const soonUntil = today ? addDays(today, 3) : ''
+  return [...requests]
+    .sort((a, b) => String(dayOf(a.eventDate) || '9999').localeCompare(String(dayOf(b.eventDate) || '9999')) || String(a.createdAt).localeCompare(String(b.createdAt)))
+    .map((r) => ({ ...r, soon: Boolean(soonUntil && r.eventDate && dayOf(r.eventDate) <= soonUntil) }))
+}
+
+// The longest wait among them, in hours (the colour of the number turns red past the promised answer time).
+export const longestWait = (requests = [], now = new Date()) => requests.reduce((h, r) => Math.max(h, (new Date(now) - new Date(r.createdAt)) / 3600000), 0)
 
 // Hours since a request came in, for « reçue il y a 3 h ».
 export function ageText(createdAt, now = new Date()) {
@@ -160,12 +174,12 @@ export async function glanceData(ctx, { today, todayOrders, now = new Date() }) 
             collection: 'requests',
             where: { status: { equals: 'new' } },
             sort: 'createdAt',
-            limit: 20,
+            limit: 50,
             depth: 0,
             ...ctx.as,
           })
-          .then((r) => r.docs.map((d) => redactRequest(d, ctx.user)))
-      : [],
+          .then((r) => ({ docs: r.docs.map((d) => redactRequest(d, ctx.user)), total: r.totalDocs ?? r.docs.length }))
+      : { docs: [], total: 0 },
     seesRequests
       ? ctx.payload
           .find({
@@ -187,8 +201,10 @@ export async function glanceData(ctx, { today, todayOrders, now = new Date() }) 
     seesRequests,
     prep,
     pieces: piecesOf(prep),
-    waiting: open,
-    oldest: open[0] ? ageText(open[0].createdAt, now) : null,
+    waiting: waitingOrder(open.docs, today),
+    waitingTotal: open.total,
+    oldest: open.docs[0] ? ageText(open.docs[0].createdAt, now) : null,
+    overdue: longestWait(open.docs, now) >= ANSWER_HOURS,
     top: topProducts(month),
     occasions: occasionsOf(recent),
     next: nextDays(upcoming, addDays(today, 1), 7),

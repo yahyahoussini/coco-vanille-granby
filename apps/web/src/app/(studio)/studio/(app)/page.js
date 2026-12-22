@@ -62,16 +62,9 @@ export default async function Aujourdhui({ searchParams }) {
         </div>
       ))}
 
-      <BigNumbers summary={summary} pieces={glance.pieces} waiting={glance.waiting.length} oldest={glance.oldest} seesRequests={glance.seesRequests} tomorrow={glance.next[0]} />
-      <PrepList rows={glance.prep} />
-      {glance.seesRequests && <RequestsWaiting requests={glance.waiting} now={now} />}
-
-      <form method="get" action="/commandes/" role="search" className="field" style={{ marginBlockStart: '0.75rem' }}>
-        <label htmlFor="recherche" className="sr-only">
-          Rechercher une commande
-        </label>
-        <input id="recherche" name="q" type="search" placeholder="Rechercher une commande, un nom, un téléphone…" autoComplete="off" enterKeyHint="search" />
-      </form>
+      {/* The order of a counter's morning: the three numbers, the quick buttons, what is late or to do, today's pickups,
+          then what to bake, the custom cakes waiting for a price, and the week ahead. */}
+      <BigNumbers summary={summary} pieces={glance.pieces} waiting={glance.waitingTotal} oldest={glance.oldest} overdue={glance.overdue} seesRequests={glance.seesRequests} tomorrow={glance.next[0]} />
 
       <nav className="quick" aria-label="Actions rapides">
         <a className="btn" href="/vitrine/#disponible">
@@ -84,6 +77,13 @@ export default async function Aujourdhui({ searchParams }) {
           <Icon name="phone" size={22} /> Commande au téléphone
         </a>
       </nav>
+
+      <form method="get" action="/commandes/" role="search" className="field" style={{ marginBlockStart: '0.75rem' }}>
+        <label htmlFor="recherche" className="sr-only">
+          Rechercher une commande
+        </label>
+        <input id="recherche" name="q" type="search" placeholder="Rechercher une commande, un nom, un téléphone…" autoComplete="off" enterKeyHint="search" />
+      </form>
 
       {cards.length > 0 && (
         <section aria-labelledby="a-faire">
@@ -119,6 +119,9 @@ export default async function Aujourdhui({ searchParams }) {
           </details>
         )}
       </section>
+
+      <PrepList rows={glance.prep} />
+      {glance.seesRequests && <RequestsWaiting requests={glance.waiting} total={glance.waitingTotal} now={now} />}
 
       <NextDays days={glance.next} />
       <Wants top={glance.top} occasions={glance.occasions} seesRequests={glance.seesRequests} />
