@@ -120,10 +120,14 @@ test.describe('page contract', () => {
       expect(d.lang, '<html lang>').toBe(HTML_LANG[p.locale])
       expect(d.canonical, 'one self-referencing canonical').toEqual([p.canonical])
 
-      // hreflang: exactly the registry's set (only equivalents that exist + x-default → fr), self included.
+      // hreflang: exactly the registry's set (only equivalents that exist + x-default → fr), self included. Under strict, less
+      // a language the site does not answer yet (no English post: no English Journal index, 404).
+      const { locs } = await sitemap()
+      const expected = Object.entries(alternatesFor(p.key)).filter(([, href]) => !STRICT || locs.includes(href))
+      for (const [, href] of Object.entries(alternatesFor(p.key)).filter(([, u]) => STRICT && !locs.includes(u))) expect((await raw(local(href))).status, `${href} is not in the sitemap`).toBe(404)
       const got = Object.fromEntries(d.alternates.map((a) => [a.hreflang, a.href]))
       expect(Object.keys(got).length, 'no duplicate hreflang values').toBe(d.alternates.length)
-      expect(got).toEqual(alternatesFor(p.key))
+      expect(got).toEqual(Object.fromEntries(expected))
       expect(got['x-default'], 'x-default').toBe(`${SITE_ORIGIN}${PAGES.find((x) => x.key === p.key).paths.fr}`)
       expect(Object.values(got)).toContain(p.canonical)
       for (const href of new Set(Object.values(got))) {

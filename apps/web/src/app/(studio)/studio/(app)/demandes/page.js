@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { studioPage } from '@/lib/studio/guard'
 import { capacityOn } from '@/lib/ordering'
+import { photosNotKept } from '@/lib/ordering/requests'
 import { senderFacts } from '@/lib/messaging/templates'
 import { localParts, addDays, shortDay, longDay, dayOf, dayBounds } from '@/lib/studio/time'
 import { answerTimer, customerName, money, whenFr } from '@/lib/studio/format'
@@ -90,6 +91,7 @@ export default async function Demandes({ searchParams }) {
             {r.cakeMessage && <p>Message : « {r.cakeMessage} »</p>}
             {r.details && <p className="meta">{r.details}</p>}
             <Photos photos={r.photos || []} />
+            {photosNotKept(r) && <p className="tag" data-tone="warn">{photosNotKept(r)}</p>}
             {r.hasAllergy && (
               <div className="st-banner" data-tone="warn">
                 <span>

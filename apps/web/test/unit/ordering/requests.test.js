@@ -1,7 +1,8 @@
 // Custom-cake request form: validation, private photos, answerBy = +24 h, "request received" queued.
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { cleanRequest, checkPhotos, submitRequest } from '../../../src/lib/ordering/requests.js'
+import sharp from 'sharp'
+import { cleanRequest, checkPhotos, submitRequest, photosNotKept } from '../../../src/lib/ordering/requests.js'
 import { notifyRequestReceived } from '../../../src/lib/messaging/notify.js'
 import { normalizePhone } from '../../../src/lib/ordering/customer.js'
 import { fakePayload } from './fake-payload.js'
@@ -61,6 +62,31 @@ describe('request form', () => {
     assert.equal(message.template, 'request_received')
     assert.equal(message.status, 'queued')
     assert.match(message.body, /nous vous appellerons/)
+  })
+
+  test('a photo the server cannot keep never costs the request; an unreadable image goes back to the customer', async () => {
+    const jpeg = await sharp({ create: { width: 12, height: 12, channels: 3, background: '#f4dfe3' } }).jpeg().toBuffer()
+    const photo = { type: 'image/jpeg', size: jpeg.length, name: 'x', arrayBuffer: async () => jpeg }
+    // The live server's folder was read-only: every request with a photo was refused (2026-12-23).
+    const readOnly = () => {
+      const payload = fakePayload({ globals: { business: {} } })
+      const create = payload.create.bind(payload)
+      payload.create = async (args) => {
+        if (args.collection === 'request-photos') throw new Error('EROFS: read-only file system')
+        return create(args)
+      }
+      return payload
+    }
+    const { request, errors } = await submitRequest(readOnly(), { input: input(), files: [photo, photo], now: NOW })
+    assert.deepEqual(errors, [])
+    assert.deepEqual(request.photos, [])
+    assert.equal(photosNotKept(request), 'Photos non reçues (2) : les demander au client')
+    assert.equal(request.timeline[0].note, 'Allergie signalée : appeler le client')
+    const broken = await submitRequest(readOnly(), { input: input(), files: [file('image/jpeg', 64)], now: NOW })
+    assert.equal(broken.request, null)
+    assert.equal(broken.errors[0].code, 'photo_unreadable')
+    const kept = await submitRequest(fakePayload({ globals: { business: {} } }), { input: input(), files: [photo], now: NOW })
+    assert.equal(photosNotKept(kept.request), null)
   })
 
   test('without email the confirmation is a one-segment SMS', async () => {

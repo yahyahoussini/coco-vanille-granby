@@ -97,6 +97,8 @@ compose --profile "$target" up -d --no-deps --force-recreate "web-$target" "stud
 
 step "Waiting for health (Docker health checks + /svc/health/ with the database)"
 wait_healthy "$target" || die "${target} is not healthy"
+# A folder that is there but read-only refused every cake request with a photo (2026-12-23).
+compose exec -T "web-$target" test -w /app/media/demandes || die "web-${target} cannot write customers' photos (media/demandes): owner uid 1000, mounted without :ro"
 
 step "Warming the page cache before any visitor or crawler sees ${target}"
 # The image holds pages prerendered at build time, from an empty database: hidden from search engines, some without

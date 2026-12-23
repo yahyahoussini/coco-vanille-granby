@@ -50,6 +50,14 @@ export function checkPhotos(files = []) {
   return { photos: list.slice(0, REQUEST_LIMITS.photos), errors: errors.slice(0, 1) }
 }
 
+const readableImage = async (data) => {
+  const { default: sharp } = await import('sharp')
+  return sharp(data).metadata().then(() => true, () => false)
+}
+
+// The timeline line that says photos were sent but not kept (read in Studio and on the thanks page), or null.
+export const photosNotKept = (request) => (request?.timeline || []).find((x) => /^Photos? non reçues?/.test(x?.note || ''))?.note || null
+
 // Creates the request (and its private photos). → { request, errors }
 export async function submitRequest(payload, { input = {}, files = [], locale = 'fr', attribution = null, now = new Date() } = {}) {
   const { values, errors } = cleanRequest(input, { now, locale })
@@ -58,9 +66,10 @@ export async function submitRequest(payload, { input = {}, files = [], locale = 
   if (errors.length) return { request: null, errors, values }
 
   const photoIds = []
+  let lost = 0
   for (const [i, f] of photos.entries()) {
+    const data = Buffer.from(await f.arrayBuffer())
     try {
-      const data = Buffer.from(await f.arrayBuffer())
       const ext = f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : 'jpg'
       const doc = await payload.create({
         collection: 'request-photos',
@@ -71,7 +80,10 @@ export async function submitRequest(payload, { input = {}, files = [], locale = 
       })
       photoIds.push(doc.id)
     } catch {
-      return { request: null, errors: [{ code: 'photo_unreadable', field: 'photos' }], values }
+      // An image nobody can read is the customer's to change. A photo the server could not keep (folder read-only, disk
+      // full) never costs the shop a request: it is saved without the photo, and the team asks for it.
+      if (!(await readableImage(data))) return { request: null, errors: [{ code: 'photo_unreadable', field: 'photos' }], values }
+      lost += 1
     }
   }
 
@@ -92,7 +104,10 @@ export async function submitRequest(payload, { input = {}, files = [], locale = 
       answerBy: new Date(new Date(now).getTime() + ANSWER_HOURS * 3600 * 1000).toISOString(),
       accessToken: newToken(9),
       attribution,
-      timeline: [{ at: new Date(now).toISOString(), status: 'new', by: null, source: 'web', note: values.hasAllergy ? 'Allergie signalée : appeler le client' : null }],
+      timeline: [
+        { at: new Date(now).toISOString(), status: 'new', by: null, source: 'web', note: values.hasAllergy ? 'Allergie signalée : appeler le client' : null },
+        ...(lost ? [{ at: new Date(now).toISOString(), status: 'new', by: null, source: 'web', note: lost === 1 ? 'Photo non reçue : la demander au client' : `Photos non reçues (${lost}) : les demander au client` }] : []),
+      ],
     },
     overrideAccess: true,
     depth: 0,

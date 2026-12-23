@@ -13,6 +13,7 @@ import { senderFacts } from '@/lib/messaging/templates'
 import { liveChannels } from '@/lib/messaging/senders'
 import { totalsRows } from '@/lib/ordering/totals'
 import { termsPath, Q } from '@/lib/ordering/paths'
+import { photosNotKept } from '@/lib/ordering/requests'
 import { AnswerBlock, Sections, Faq, MetaLine, Unbroken } from '../site/Contract'
 import { Icon } from '../site/Icon'
 import { orderingCopy } from '../ordering/copy'
@@ -86,6 +87,7 @@ function RequestThanks({ request, locale, business }) {
       <h1>{s.pageTitles.requestThanks}</h1>
       <p className="answer">{t.requestText(answer)}</p>
       {request.hasAllergy && <p className="notice">{t.requestAllergy}</p>}
+      {photosNotKept(request) && <p className="notice">{t.requestPhotos}</p>}
       <section aria-labelledby="demande-resume" className="order-summary summary-card">
         <h2 id="demande-resume">{locale === 'fr' ? 'Qu’avez-vous demandé?' : locale === 'es' ? '¿Qué solicitó?' : 'What did you ask for?'}</h2>
         <dl className="summary-list">
