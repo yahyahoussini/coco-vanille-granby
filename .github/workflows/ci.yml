@@ -1,4 +1,4 @@
-# CI · every pull request and every push to main (plan v1 §12, research/19 §1.2). Red = no merge.
+# CI · every pull request and every push to the main line (plan v1 §12, research/19 §1.2). Red = no merge.
 # app:   Postgres → npm ci → migrate (empty database) → seed → build → unit tests → server (APP_ROLE=all)
 #        → Playwright (public) → demo seeds → Playwright (ordering flow, admin) → demo data removed
 #        → rank-first gate (audit + links; only [[FACT NEEDED]] markers may fail) → reports
@@ -8,7 +8,8 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # The repository's default branch is still the one it was created with.
+    branches: [main, ccr-218439f9-negjxl]
   workflow_dispatch:
 
 concurrency:
@@ -162,6 +163,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq nginx
           sudo env NGINX_BIN=/usr/sbin/nginx bash infra/scripts/nginx-test.sh
+          # The variant the VPS runs: behind OpenLiteSpeed, on 127.0.0.1 (setup-panel-host.sh).
+          sudo env NGINX_BIN=/usr/sbin/nginx RENDER_FLAGS="--shared --no-staging --public-host cocovanille.ca --admin-host admin.cocovanille.ca --edge 3080:3081:192.0.2.1" bash infra/scripts/nginx-test.sh
 
       - name: docker compose config
         run: |

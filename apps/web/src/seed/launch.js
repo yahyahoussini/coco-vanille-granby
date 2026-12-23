@@ -10,6 +10,8 @@ import { frTypo } from '../lib/typo.js'
 import { PROPOSALS } from '../lib/facts-proposals.js'
 import { NEW_PRODUCTS, EXISTING_PRODUCTS, OLD_TAILS } from './catalogue-data.js'
 import { OFFERS, SHOP_PRODUCTS, ORDERING, POOLS, SEASON } from './launch-data.js'
+import { CLASSIC_CAKES, PARIS_BREST, PASTRIES, pastryRecord } from './price-list-2026-12-07.js'
+import { OUT_OF_SEASON } from './tidy-2026-12-23.js'
 
 const payload = await getPayload({ config })
 const SYS = { overrideAccess: true, depth: 0 }
@@ -62,6 +64,17 @@ for (const p of SHOP_PRODUCTS) {
   const english = await payload.findByID({ collection: 'products', id: doc.id, locale: 'en', fallbackLocale: false, ...SYS })
   if (!english.title) await payload.update({ collection: 'products', id: doc.id, locale: 'en', data: { title: p.en, slug: p.enSlug, summary: summaryOf(p, 'en'), variants: (doc.variants || []).map((row) => ({ ...row, label: 'Each' })), _status: 'published' }, ...SYS })
 }
+// The pastries and the platter of the owner's price list, with their own prices (a site already live got them from the
+// migration 20261223_120000): at the counter until the owner picks their tax class.
+for (const p of PASTRIES) {
+  if (await find('products', { slug: { equals: p.slug } }, { locale: 'fr' })) continue
+  const { fr, en: { label, ...en } } = pastryRecord(p, categories.get('patisseries'))
+  const doc = await payload.create({ collection: 'products', locale: 'fr', data: { ...fr, summary: frTypo(fr.summary) }, ...SYS })
+  await payload.update({ collection: 'products', id: doc.id, locale: 'en', data: { ...en, variants: doc.variants.map((row) => ({ ...row, label })), _status: 'published' }, ...SYS })
+  made++
+}
+// Prices the owner gave (their list of 2026-12-07): not « prix à vérifier », unlike the others.
+const OWNER_PRICED = new Set([...CLASSIC_CAKES, PARIS_BREST.slug])
 
 const allOffers = { ...OFFERS, ...Object.fromEntries(SHOP_PRODUCTS.map((p) => [p.slug, p.offer])) }
 let priced = 0
@@ -82,7 +95,7 @@ for (const [slug, offer] of Object.entries(allOffers)) {
     collection: 'products',
     id: found.id,
     locale: 'fr',
-    data: { ...facts, variants: variants.map(({ en, ...v }) => v), priceOnRequest: false, priceEstimated: true, onlineOrderable: true, ...(seasonKey ? { season: season.id } : {}), _status: 'published' },
+    data: { ...facts, variants: variants.map(({ en, ...v }) => v), priceOnRequest: false, priceEstimated: !OWNER_PRICED.has(slug), onlineOrderable: true, ...(seasonKey ? { season: season.id } : {}), ...(OUT_OF_SEASON.includes(slug) ? { availability: 'discontinued' } : {}), _status: 'published' },
     ...SYS,
   })
   await payload.update({

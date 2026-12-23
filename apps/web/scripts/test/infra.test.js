@@ -163,7 +163,7 @@ const envKeys = (file) => new Set([...readFileSync(file, 'utf8').matchAll(/^([A-
 // Set by the platform, the image or Compose, never by hand.
 const PLATFORM = new Set(['NODE_ENV'])
 // Development and CI only: not on a server.
-const DEV_ONLY = new Set(['SEED_DEV_USER', 'MESSAGE_LOG_FILE', 'WORKER_ONCE', 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', 'SES_REGION', 'AWS_SESSION_TOKEN', 'APP_VERSION', 'GIT_SHA', 'PORT', 'DATABASE_URI', 'PAYLOAD_CONFIG_PATH'])
+const DEV_ONLY = new Set(['STRIPE_API_BASE', 'SEED_DEV_USER', 'MESSAGE_LOG_FILE', 'WORKER_ONCE', 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', 'SES_REGION', 'AWS_SESSION_TOKEN', 'APP_VERSION', 'GIT_SHA', 'PORT', 'DATABASE_URI', 'PAYLOAD_CONFIG_PATH'])
 
 test('both .env.example files document every variable the app reads', () => {
   const used = appEnvVars()

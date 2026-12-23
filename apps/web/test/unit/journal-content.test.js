@@ -58,13 +58,13 @@ describe('journal-posts.json', () => {
     }
   })
 
-  test('sources: https, an ISO date no later than the post', () => {
+  test('sources: https, an ISO date no later than the post, or than its correction', () => {
     for (const p of posts) {
       assert.ok(p.sources.length >= 1, p.key)
       for (const s of p.sources) {
         assert.match(s.url, /^https:\/\/\S+$/, `${p.key}: ${s.url}`)
         assert.match(s.date, /^\d{4}-\d{2}-\d{2}$/, `${p.key}: ${s.date}`)
-        assert.ok(s.date <= p.publishedAt, `${p.key}: source dated ${s.date} after ${p.publishedAt}`)
+        assert.ok(s.date <= (p.updatedAt || p.publishedAt), `${p.key}: source dated ${s.date} after ${p.updatedAt || p.publishedAt}`)
       }
     }
   })

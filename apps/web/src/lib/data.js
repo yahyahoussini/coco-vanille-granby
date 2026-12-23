@@ -11,6 +11,7 @@ import { paymentOptions } from '@/lib/payments/settings'
 import { factIdFor } from '@/lib/facts-catalog'
 import { servedByLocale, productReady } from '@/lib/publish'
 import { servedPosts, withJournal } from '@/lib/journal'
+import { onMenu } from '@/components/site/offer'
 
 export const payloadClient = cache(async () => getPayload({ config }))
 
@@ -22,6 +23,13 @@ export const getBusiness = cache(async (locale = 'fr') => {
 export const getShop = cache(async (locale = 'fr') => {
   const payload = await payloadClient()
   return payload.findGlobal({ slug: 'shop', locale, depth: 0 })
+})
+
+// The codes that prove to Google, Pinterest, Meta and Bing that the site is the shop's (Studio › Plus). A missing table
+// (a database not yet migrated) means no code.
+export const getSiteCodes = cache(async () => {
+  const payload = await payloadClient()
+  return payload.findGlobal({ slug: 'site-codes', depth: 0 }).catch(() => ({}))
 })
 
 // The owner's answers (Studio › « Faits du site »), read once per render. A missing table (a database not yet
@@ -108,16 +116,19 @@ export const getCategories = cache(async (locale = 'fr') => {
 
 // Under strict, an English or Spanish product page also needs its French version ready (lib/publish.js):
 // each product carries `frenchReady` so cards and tables never link to a page that would answer 404.
-export const getProducts = cache(async ({ locale = 'fr', productionCategory, categoryId } = {}) => {
+// Out of season, a product leaves the menu, the order page and the price list on its own (onMenu); `offSeason` keeps it
+// (allergens: someone may still have it at home).
+export const getProducts = cache(async ({ locale = 'fr', productionCategory, categoryId, offSeason = false } = {}) => {
   const payload = await payloadClient()
   const where = { _status: { equals: 'published' }, availability: { not_equals: 'discontinued' } }
   if (productionCategory) where.productionCategory = { equals: productionCategory }
   if (categoryId) where.category = { equals: categoryId }
-  const res = await payload.find({ collection: 'products', where, locale, limit: 200, depth: 1, sort: 'title' })
-  if (locale === 'fr' || publishGuard() !== 'strict' || !res.docs.length) return res.docs
-  const fr = await payload.find({ collection: 'products', where: { id: { in: res.docs.map((d) => d.id) } }, locale: 'fr', limit: 200, depth: 0 })
+  const found = (await payload.find({ collection: 'products', where, locale, limit: 200, depth: 1, sort: 'title' })).docs
+  const docs = offSeason ? found : found.filter((d) => onMenu(d))
+  if (locale === 'fr' || publishGuard() !== 'strict' || !docs.length) return docs
+  const fr = await payload.find({ collection: 'products', where: { id: { in: docs.map((d) => d.id) } }, locale: 'fr', limit: 200, depth: 0 })
   const ready = new Set(fr.docs.filter(productReady).map((d) => d.id))
-  return res.docs.map((d) => ({ ...d, frenchReady: ready.has(d.id) }))
+  return docs.map((d) => ({ ...d, frenchReady: ready.has(d.id) }))
 })
 
 // A product taken off the menu (« Retiré ») has no page, like in the listings and the sitemap: 404.

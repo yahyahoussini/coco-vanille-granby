@@ -68,6 +68,15 @@ export const PASTRIES = [
   },
 ]
 
+// One of them as the site stores it, French and English: the same for a site already live (migration) and a fresh install.
+export function pastryRecord(p, category) {
+  const { en, ...format } = { ...(p.variant || { label: 'À l’unité', en: 'Each', portionsMin: 1, portionsMax: 1 }), priceCents: p.priceCents }
+  return {
+    fr: { title: p.title, slug: p.slug, summary: p.fr, category, productionCategory: 'patisseries', variants: [format], taxClass: 'pending', leadTimeHours: 48, availability: 'instock', onlineOrderable: false, priceEstimated: false, priceOnRequest: false, _status: 'published' },
+    en: { title: p.en, slug: p.enSlug, summary: p.enText, label: en },
+  }
+}
+
 // The Paris-Brest already on the site: one individual price (« Paris Brest: 5,50$ »); the « à partager » format was an
 // estimate and is not in the owner's list.
 export const PARIS_BREST = { slug: 'paris-brest', variants: [{ label: 'Individuel', en: 'Individual', portionsMin: 1, portionsMax: 1, priceCents: 550, unitWeightGrams: 120 }] }

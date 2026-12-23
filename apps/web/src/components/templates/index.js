@@ -188,7 +188,7 @@ async function AllergensTemplate(props) {
   const { locale, business } = props
   const s = t(locale)
   const k = catalogueCopy(locale)
-  const [allergens, products] = await Promise.all([getAllergens(locale), getProducts({ locale })])
+  const [allergens, products] = await Promise.all([getAllergens(locale), getProducts({ locale, offSeason: true })])
   const checked = products.filter((p) => p.allergensVerified?.at)
   const unchecked = products.filter((p) => !p.allergensVerified?.at)
   const legend = allergens.length > 0 && <p className="small allergen-legend">{allergens.map((a) => a.label).join(' · ')}</p>
@@ -363,7 +363,7 @@ async function SeasonalTemplate(props) {
     ? (await payload.find({ collection: 'products', where: { season: { equals: season.id }, _status: { equals: 'published' } }, locale, limit: 50, depth: 1, sort: 'title' })).docs
     : []
   const st = seasonState(season, { products })
-  const label = st.state === 'over' ? se.over(monthYear(st.back, locale)) : se[st.state]
+  const label = st.state === 'over' ? se.over(monthYear(st.back, locale)) : st.closed ? se.closed : se[st.state]
   const date = (d) => <time dateTime={d.toISOString()}>{longDate(d.toISOString(), locale)}</time>
   return (
     <ContentTemplate {...props} className="seasonal" primary={st.state === 'open' && orderAction(locale, props.served) ? { ...orderAction(locale, props.served), label: t(locale).actions.preorder } : orderAction(locale, props.served)}>

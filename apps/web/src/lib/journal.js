@@ -23,7 +23,6 @@ export const POST_PHOTO_KEYS = [
 ]
 export const RESERVED_SLUGS = ['page', 'categorie', 'category', 'flux', 'feed', 'tout-sur-la-vanille'] // last one: abandoned in docs/17 §6
 export const PAGE_SIZE = 12
-export const CATEGORY_MIN_POSTS = 6 // archive pages only from this count (not built in v1)
 export const RELEASE_TIME = '06:00' // Granby time (America/Toronto), the hour a dated post goes public
 export const RELATED_EXCLUDED = ['home', 'journal']
 // Sources a post may list (the collection's maxRows and the Studio editor's rows).
@@ -268,13 +267,15 @@ export function checkPost(doc = {}, locale = 'fr', { others = [], pages = [], se
   if (related) e('E9', related)
   const day = dayOfPost(doc.publishedAt)
   if (!day) e('E9', 'Date de publication invalide.')
+  // A source is read by the day the post says: its publication, or its « Mis à jour » when it changed since.
+  const lastDay = day ? dayOfPost(dateModifiedOf(doc)) : null
   const sources = doc.sources || []
   if (!sources.length) e('E9', 'Au moins une source.')
   if (sources.length > MAX_SOURCES) e('E9', `${sources.length} sources (${MAX_SOURCES} au plus).`)
   for (const s of sources) {
     if (!/^https:\/\/[^\s]+$/.test(s?.url || '')) e('E9', `Source « ${s?.label || '…'} » : adresse https:// complète.`)
     if (!DAY_RE.test(s?.date || '')) e('E9', `Source « ${s?.label || '…'} » : date AAAA-MM-JJ.`)
-    else if (day && s.date > day) e('E9', `Source « ${s?.label || '…'} » : datée après la publication.`)
+    else if (day && s.date > lastDay) e('E9', `Source « ${s?.label || '…'} » : datée après la publication. Si le billet a déjà paru, cochez « Changement important ».`)
     if (!text(s?.label)) e('E9', 'Une source sans nom.')
   }
 

@@ -135,7 +135,7 @@ export async function HomeTemplate(props) {
   ].filter((l) => l.href)
   const street = streetFor(business?.address || {}, locale)
   // The logo: a small seal on the phone's photo card, the large stage logo from 48rem (or with no photo).
-  const sealSizes = `(min-width: 60rem) 26rem, (min-width: 48rem) 72vw, ${PHOTOS.hero ? '96px' : '60vw'}`
+  const sealSizes = PHOTOS.hero ? '(min-width: 60rem) 13rem, (min-width: 48rem) 27vw, 96px' : '(min-width: 60rem) 26rem, (min-width: 48rem) 72vw, 60vw'
 
   return (
     <article className="page home">
@@ -207,8 +207,8 @@ export async function HomeTemplate(props) {
                 <RingText text={h.ring} />
               </div>
               <picture>
-                <source type="image/avif" srcSet="/brand/logo-badge-384.avif 384w, /brand/logo-badge-768.avif 768w" sizes={sealSizes} />
-                <img className="stage-logo" src="/brand/logo-badge-384.webp" srcSet="/brand/logo-badge-384.webp 384w, /brand/logo-badge-768.webp 768w" sizes={sealSizes} width="384" height="384" alt="" fetchPriority={PHOTOS.hero ? 'auto' : 'high'} decoding="async" />
+                <source type="image/avif" srcSet="/brand/logo-badge-192.avif 192w, /brand/logo-badge-384.avif 384w, /brand/logo-badge-768.avif 768w" sizes={sealSizes} />
+                <img className="stage-logo" src="/brand/logo-badge-384.webp" srcSet="/brand/logo-badge-192.webp 192w, /brand/logo-badge-384.webp 384w, /brand/logo-badge-768.webp 768w" sizes={sealSizes} width="384" height="384" alt="" fetchPriority={PHOTOS.hero ? 'auto' : 'high'} decoding="async" />
               </picture>
             </div>
             <Ornament name="vanilla" className="stage-vanilla" data-depth="0.9" />
@@ -258,7 +258,7 @@ export async function HomeTemplate(props) {
           <ul className="services-grid" data-reveal-stagger="">
             {h.services.map((sv) => (
               <li key={sv.title} className={`service${PHOTOS[SERVICE_PHOTO[sv.icon]] ? ' has-photo' : ''}`} data-reveal="">
-                <StockPhoto name={SERVICE_PHOTO[sv.icon]} locale={locale} decorative className="service-bg" sizes="(min-width: 60rem) 18rem, (min-width: 48rem) 45vw, 92vw" />
+                <StockPhoto name={SERVICE_PHOTO[sv.icon]} locale={locale} decorative className="service-bg" sizes="(min-width: 60rem) 18rem, (min-width: 48rem) 45vw, 62vw" />
                 <span className="icon-badge">
                   <Icon name={sv.icon} size={26} />
                 </span>

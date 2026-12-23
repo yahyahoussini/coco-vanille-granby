@@ -162,13 +162,7 @@ export function shopStatus(shop = {}, now = new Date()) {
   return { state: 'after', next }
 }
 
-// Opening time of a given day ('HH:MM') or null.
-export function openingOf(shop, iso) {
-  const { intervals } = hoursFor(shop, iso)
-  if (!intervals.length) return null
-  return [...intervals].sort((a, b) => toMinutes(a.opens) - toMinutes(b.opens))[0].opens
-}
-
+// Closing time of a given day ('HH:MM') or null.
 export function closingOf(shop, iso) {
   const { intervals } = hoursFor(shop, iso)
   if (!intervals.length) return null

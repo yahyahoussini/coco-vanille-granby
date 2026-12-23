@@ -97,7 +97,12 @@ export function matchSizes(products = [], guests) {
 const toDate = (v) => (v ? new Date(v) : null)
 const valid = (d) => d instanceof Date && !Number.isNaN(d.getTime())
 
-// Seasonal page state machine (08 P3): soon → open → full → over (« De retour en … »). Never a 404.
+// The day of an instant in Granby, 2026-12-24.
+const dayInGranby = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(d)
+
+// Seasonal page state machine (08 P3): soon → open → full → over (« De retour en … »). Never a 404. « full » covers the
+// days between the end of pre-orders and the last pickup too: `closed` tells that case from a sold-out season. A pickup
+// day counts until midnight.
 export function seasonState(season, { now = new Date(), products = [] } = {}) {
   if (!season) return { state: 'unknown' }
   const opens = toDate(season.preorderOpensAt)
@@ -106,8 +111,8 @@ export function seasonState(season, { now = new Date(), products = [] } = {}) {
   const lastPickup = pickups.at(-1) || null
   const base = { opens, closes, pickups, lastPickup }
   if (!valid(opens) || !valid(closes)) return { ...base, state: 'unknown' }
-  const end = lastPickup && lastPickup > closes ? lastPickup : closes
-  if (now > end) {
+  const closed = now > closes
+  if (closed && !(lastPickup && dayInGranby(now) <= dayInGranby(lastPickup))) {
     const back = new Date(opens)
     back.setFullYear(back.getFullYear() + 1)
     return { ...base, state: 'over', back }
@@ -115,8 +120,16 @@ export function seasonState(season, { now = new Date(), products = [] } = {}) {
   if (now < opens) return { ...base, state: 'soon' }
   const seasonal = products.filter((p) => p.availability !== 'discontinued')
   const soldOut = seasonal.length > 0 && seasonal.every((p) => p.availability === 'soldout')
-  if (now > closes || soldOut) return { ...base, state: 'full' }
+  if (closed || soldOut) return { ...base, state: 'full', closed }
   return { ...base, state: 'open' }
+}
+
+// A seasonal product is on the menu from the day its pre-orders open to the last pickup day; the rest of the year only
+// its season's own page shows it (« De retour en … »), and it comes back by itself once the shop sets the new dates
+// (Studio › Boutique & heures). No season, or a season without dates: always on the menu.
+export function onMenu(product, now = new Date()) {
+  const season = product?.season && typeof product.season === 'object' ? product.season : null
+  return !season || !['soon', 'over'].includes(seasonState(season, { now }).state)
 }
 
 // « novembre 2027 » / "November 2027"

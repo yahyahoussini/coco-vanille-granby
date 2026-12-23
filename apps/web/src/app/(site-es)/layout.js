@@ -2,6 +2,7 @@ import '@fontsource-variable/fraunces/soft.css'
 import '@fontsource-variable/inter'
 import { SITE_ORIGIN } from '@/lib/routes'
 import { FoldScript } from '@/components/site/FoldScript'
+import { SiteCodes } from '@/components/site/SiteCodes'
 import { PageVeil } from '@/components/site/PageVeil'
 import '@/styles/site.css'
 import '@/styles/content.css'
@@ -29,6 +30,7 @@ export default function Layout({ children }) {
     <html lang="es" suppressHydrationWarning>
       <head>
         <FoldScript />
+        <SiteCodes />
       </head>
       <body>
         {children}

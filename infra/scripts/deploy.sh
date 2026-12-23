@@ -3,7 +3,7 @@
 #   bash /opt/coco/releases/<sha>/scripts/deploy.sh <production|staging> <image-tag>
 # CI (deploy-staging.yml, deploy-prod.yml) ships infra/ to /opt/coco/releases/<sha>/ first.
 # Steps: checks → pull → Postgres → pre-migration dump → migrate → start the idle colour on its own
-# ports → wait for /svc/health/ → warm every sitemap URL → switch the nginx upstream include → reload
+# ports → wait for /svc/health/ → clear its page cache, warm every sitemap URL → switch the nginx upstream include → reload
 # → worker on the new tag → previous colour kept for a quick rollback (rollback.sh), then stopped.
 # Any failure before the switch leaves the live colour untouched. Safe to re-run with the same tag.
 # Tunables (env): HEALTH_TIMEOUT=180 · ISR_REVALIDATE_SECONDS=300 · KEEP_PREVIOUS_MINUTES=10 · SKIP_BACKUP=0
@@ -32,6 +32,8 @@ image="$(env_get IMAGE ghcr.io/yahyahoussini/coco-vanille-granby)"
 public_host="$(env_get PUBLIC_HOST)"
 [ -n "$public_host" ] || die "PUBLIC_HOST is not set in $dir/.env"
 mkdir -p "$dir/media" "$dir/backups" "$dir/reports"
+# Docker would create a missing bind folder as root, and customers' photos would then fail to save.
+[ -d "$dir/media/demandes" ] || die "$dir/media/demandes is missing: as root, install -d -m 750 -o 1000 -g $(id -gn) $dir/media/demandes"
 touch "$dir/state.env"
 info "image ${image}:${TAG} · release ${release}"
 
@@ -97,17 +99,32 @@ step "Waiting for health (Docker health checks + /svc/health/ with the database)
 wait_healthy "$target" || die "${target} is not healthy"
 
 step "Warming the page cache before any visitor or crawler sees ${target}"
-# The image holds pages prerendered at build time (CI seed data). Under ISR a page older than its
-# revalidate period is re-rendered on the next request: wait until the build is that old, request
-# every URL once (re-render from this environment's database), then check every URL answers 200.
-created="$(docker image inspect -f '{{.Created}}' "${image}:${TAG}")"
-age=$(($(date +%s) - $(date -d "$created" +%s)))
-if [ "$age" -lt "$ISR_REVALIDATE_SECONDS" ]; then
-  wait_for=$((ISR_REVALIDATE_SECONDS - age + 5))
-  info "build-time pages are ${age} s old; waiting ${wait_for} s so the warm-up re-renders them"
-  sleep "$wait_for"
+# The image holds pages prerendered at build time, from an empty database: hidden from search engines, some without
+# their text. Under ISR the first visitor after the switch would still get that copy (the new one is rendered behind
+# it). So the new colour clears its own page cache first (/svc/revalidate/, on its own port): every page is rendered
+# again from this environment's database the next time it is asked for, which is the warm-up below.
+clear_page_cache() {
+  local secret answer
+  secret="$(env_get REVALIDATE_SECRET)"
+  [ -n "$secret" ] || return 1
+  # The secret goes through stdin, never on a command line (ps).
+  answer="$(printf 'x-revalidate-secret: %s\n' "$secret" | curl -s --max-time 30 -H @- -H "Host: ${public_host}" -H 'X-Forwarded-Proto: https' \
+    -H 'Content-Type: application/json' -d '{"all":true,"paths":["/sitemap.xml","/llms.txt","/robots.txt"]}' "http://127.0.0.1:${web_port}/svc/revalidate/" || true)"
+  case "$answer" in *'"ok":true'*) return 0 ;; *) return 1 ;; esac
+}
+if clear_page_cache; then
+  info "page cache of ${target} cleared: every page renders from the live database"
+else
+  # No secret in .env (or no answer): wait until the build is older than the revalidate period, then ask twice.
+  created="$(docker image inspect -f '{{.Created}}' "${image}:${TAG}")"
+  age=$(($(date +%s) - $(date -d "$created" +%s)))
+  if [ "$age" -lt "$ISR_REVALIDATE_SECONDS" ]; then
+    wait_for=$((ISR_REVALIDATE_SECONDS - age + 5))
+    warn "could not clear the page cache of ${target}; build-time pages are ${age} s old, waiting ${wait_for} s so the warm-up re-renders them"
+    sleep "$wait_for"
+  fi
 fi
-http_status "$web_port" "$public_host" /sitemap.xml >/dev/null
+for path in /sitemap.xml /llms.txt /robots.txt; do http_status "$web_port" "$public_host" "$path" >/dev/null; done
 sleep 3
 sitemap="$(curl -s --max-time 30 -H "Host: ${public_host}" -H 'X-Forwarded-Proto: https' "http://127.0.0.1:${web_port}/sitemap.xml" || true)"
 # Under PUBLISH_GUARD=strict the sitemap lists only the pages whose facts are all in (none at all while the
@@ -153,22 +170,31 @@ for path in "${linked[@]}"; do
 done
 info "${#linked[@]} pages reached from the home pages, ${missing} not answering 200"
 sleep 5
+# What a visitor and Google would get: 200, and never a page the sitemap lists that asks not to be indexed (that is
+# the build-time copy). A few tries, since a page may still be rendering behind an older copy.
+page_state() {
+  local body code
+  body="$(curl -s --max-time 30 -w '\n%{http_code}' -H "Host: ${public_host}" -H 'X-Forwarded-Proto: https' -A 'coco-deploy/1' "http://127.0.0.1:${web_port}$1" || true)"
+  code="${body##*$'\n'}"
+  if [ "$code" = 200 ] && grep -qiE '<meta name="robots" content="[^"]*noindex' <<<"$body"; then code=noindex; fi
+  printf '%s' "$code"
+}
 failed=()
 for path in "${paths[@]}"; do
-  code="$(http_status "$web_port" "$public_host" "$path")"
+  code="$(page_state "$path")"
   tries=1
   while [ "$code" != 200 ] && [ "$tries" -lt 4 ]; do
     sleep 3
-    code="$(http_status "$web_port" "$public_host" "$path")"
+    code="$(page_state "$path")"
     tries=$((tries + 1))
   done
   if [ "$code" != 200 ]; then failed+=("${code} ${path}"); fi
 done
 if [ "${#failed[@]}" -gt 0 ]; then
   printf '    %s\n' "${failed[@]}" >&2
-  die "${#failed[@]} URL(s) do not answer 200 on ${target}: not switching"
+  die "${#failed[@]} URL(s) do not answer 200, or ask search engines to leave, on ${target}: not switching"
 fi
-info "all ${#paths[@]} URLs answer 200"
+info "all ${#paths[@]} URLs answer 200 and may be indexed"
 
 step "Switching nginx to ${target}"
 switch_upstream "$target"

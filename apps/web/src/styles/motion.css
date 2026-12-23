@@ -638,20 +638,6 @@ html.cv-enter body::after {
 .atelier-wiz-head h3 {
   scroll-margin-block-start: calc(var(--sticky-top, 4rem) + 1rem);
 }
-.atelier-done {
-  text-align: center;
-}
-.atelier-done p {
-  color: var(--ink-soft);
-}
-.atelier-recap {
-  text-align: left;
-  background: var(--paper-blush);
-  border: 1.5px dashed var(--caramel);
-  border-radius: var(--radius);
-  padding: var(--space-2);
-  margin-block: var(--space-2);
-}
 /* The drawing: each choice re-draws its part with a small, satisfying motion. */
 .sk-line {
   fill: none;
@@ -721,9 +707,6 @@ html.cv-enter body::after {
   fill: none;
   stroke: var(--caramel);
   stroke-width: 1.5;
-}
-.sk-bounce {
-  animation: cv-bounce 0.5s var(--ease-whip);
 }
 @keyframes cv-bounce {
   40% {
@@ -1392,7 +1375,6 @@ html.cv-enter body::after {
   .order-request[data-wiz] .order-form .is-wiz-on,
   .sk-drop,
   .sk-msg,
-  .sk-bounce,
   .atelier-candle.is-lit::after,
   .atelier-sprinkles,
   .atelier-burst i {

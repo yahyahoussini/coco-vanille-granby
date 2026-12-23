@@ -139,20 +139,6 @@ ul.product-grid {
   transition: scale var(--dur-3) var(--ease-whip);
 }
 
-.card-media-emblem {
-  inline-size: clamp(3.75rem, 42%, 5.5rem);
-  block-size: auto;
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  color: var(--family-ink, var(--ink-accent));
-}
-
-.card-media-emblem .icon {
-  inline-size: 52%;
-  block-size: auto;
-}
-
 .product-card.is-soldout .card-media > * {
   opacity: 0.6;
   filter: saturate(0.4);
@@ -571,10 +557,6 @@ ul.product-grid {
     inline-size: 100%;
     aspect-ratio: 1;
     align-self: stretch;
-  }
-
-  .product-grid--list .card-media-emblem {
-    inline-size: 62%;
   }
 
   .product-grid--list .product-card-title,
@@ -1148,15 +1130,6 @@ html:has(.cat-nav) {
   inset: 0;
   inline-size: 100%;
   block-size: 100%;
-}
-
-.product-media-emblem {
-  display: grid;
-  place-items: center;
-  inline-size: 7.5rem;
-  block-size: 7.5rem;
-  margin-block-start: 12%;
-  color: var(--family-ink, var(--ink-accent));
 }
 
 /* A photo on a phone: a calm rounded frame, a little wider than tall (the arch returns from 56rem). */
@@ -2295,12 +2268,6 @@ table.price-table .price-name a {
 
   .product-media.has-photo:not(.is-illustration) {
     aspect-ratio: 4 / 5;
-  }
-
-  .product-media-emblem {
-    inline-size: 9.5rem;
-    block-size: 9.5rem;
-    margin-block-start: 14%;
   }
 }
 

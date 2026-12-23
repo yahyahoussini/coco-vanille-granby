@@ -93,8 +93,6 @@ export async function subscribe(payload, fn) {
   return () => state.listeners.delete(fn)
 }
 
-export const liveMode = () => state.mode
-
 // A hint sent by app code rather than the orders trigger (a visitor's « Écrivez-nous » message, a reply): NOTIFY
 // on the same channel reaches the studio process from the public one. Without Postgres (tests), this process only.
 export async function notifyLive(payload, msg) {

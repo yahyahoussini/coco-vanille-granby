@@ -6,6 +6,9 @@
 // Files: public/photos/<key>-<width>.avif and .webp, metadata stripped; hero and products 4:5, the others 4:3.
 // Pure module (no imports) so node --test can load it.
 
+// The pictures of the home page's cards: 640 px for a phone at 2x to 2.6x, where 800 was more than it can show.
+const CARD_WIDTHS = [480, 640, 800, 1200]
+
 export const PHOTOS = {
   hero: {
     widths: [640, 960, 1280],
@@ -24,7 +27,7 @@ export const PHOTOS = {
     },
   },
   viennoiseries: {
-    widths: [480, 800, 1200],
+    widths: CARD_WIDTHS,
     width: 1200,
     height: 900,
     alt: {
@@ -40,7 +43,7 @@ export const PHOTOS = {
     },
   },
   pains: {
-    widths: [480, 800, 1200],
+    widths: CARD_WIDTHS,
     width: 1200,
     height: 900,
     alt: {
@@ -56,7 +59,7 @@ export const PHOTOS = {
     },
   },
   patisseries: {
-    widths: [480, 800, 1200],
+    widths: CARD_WIDTHS,
     width: 1200,
     height: 900,
     alt: {
@@ -72,7 +75,7 @@ export const PHOTOS = {
     },
   },
   gateaux: {
-    widths: [480, 800, 1200],
+    widths: CARD_WIDTHS,
     width: 1200,
     height: 900,
     alt: {
@@ -88,7 +91,7 @@ export const PHOTOS = {
     },
   },
   cafe: {
-    widths: [480, 800, 1200],
+    widths: CARD_WIDTHS,
     width: 1200,
     height: 900,
     alt: {
@@ -171,6 +174,7 @@ export const PHOTOS = {
   peinture: wide(
     { fr: 'Boîtier de peintures de couleur et deux pinceaux sur une table blanche', en: 'A tray of coloured paints and two brushes on a white table', es: 'Una caja de pinturas de colores y dos pinceles sobre una mesa blanca' },
     { author: 'Megan Lee', profile: 'https://unsplash.com/@meganlee007', source: 'https://unsplash.com/photos/a-tray-of-paint-and-a-brush-on-a-table-fmfO0rdP2g8' },
+    CARD_WIDTHS,
   ),
   // The Zoo de Granby itself (Wikimedia Commons, September 2023): CC BY-SA 4.0 asks for the author, the licence and
   // the change (cropped and resized), all in the page caption; the changed photo stays under CC BY-SA 4.0.
@@ -219,8 +223,8 @@ export const PHOTOS = {
 function product(alt, credit) {
   return { widths: [400, 640, 960], width: 960, height: 1200, alt, credit: { ...credit, license: 'Unsplash License' } }
 }
-function wide(alt, credit) {
-  return { widths: [480, 800, 1200], width: 1200, height: 900, alt, credit: { ...credit, license: 'Unsplash License' } }
+function wide(alt, credit, widths = [480, 800, 1200]) {
+  return { widths, width: 1200, height: 900, alt, credit: { ...credit, license: 'Unsplash License' } }
 }
 
 // Which illustration a product shows while it has no photo of its own: its own picture when there is one (by its

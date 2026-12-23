@@ -22,6 +22,7 @@ const GROUPS = [
       ['produits', '/plus/produits/', 'Produits', 'Ajouter, formats, prix, photos, allergènes, taxes'],
       ['faits', '/plus/faits/', 'Infos du site à compléter', 'Les réponses du site à vérifier, par sujet'],
       ['journal', '/plus/journal/', 'Journal', 'Billets du site : écrire, traduire, programmer'],
+      ['plateformes', '/plus/plateformes/', 'Google, Pinterest et Meta', 'Leur prouver que le site est à vous : coller un code'],
     ],
   ],
   [

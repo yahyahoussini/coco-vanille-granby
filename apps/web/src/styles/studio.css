@@ -70,7 +70,6 @@ body.studio {
   border-radius: 6px;
 }
 
-.studio .st-dark :focus-visible,
 .st-tabs :focus-visible,
 .st-snack :focus-visible {
   outline-color: var(--s-focus-on-dark);
@@ -478,17 +477,6 @@ body.studio {
 
 .facts-group {
   margin-block: 1.5rem;
-}
-
-.facts-group-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.facts-group-head h2 {
-  margin: 0;
 }
 
 details.fact > summary {

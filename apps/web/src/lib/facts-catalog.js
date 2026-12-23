@@ -46,8 +46,8 @@ export const FACTS = [
 
   // Gâteaux
   { id: 'liste-gateaux', group: 'gateaux', q: 'Quels gâteaux, saveurs et décors offrez-vous?', fr: ['liste des gâteaux, saveurs et décors'], en: ['list of cakes, flavours and decorations'] },
-  { id: 'portions-format', group: 'gateaux', q: 'Combien de portions par format de gâteau?', hint: 'ex. 6 po : 8 à 10 portions; 8 po : 12 à 16', fr: ['portions par format de gâteau'], en: ['servings per cake size'] },
-  { id: 'prix-format', group: 'gateaux', q: 'Le prix des gâteaux par format', hint: 'ex. 6 po : 42 $; 8 po : 58 $', fr: ['prix des gâteaux par format'], en: ['cake prices per size'] },
+  { id: 'portions-format', group: 'gateaux', q: 'Combien de portions par format de gâteau?', hint: 'ex. pour 6, 8, 10 ou 12 personnes', fr: ['portions par format de gâteau'], en: ['servings per cake size'] },
+  { id: 'prix-format', group: 'gateaux', q: 'Le prix des gâteaux par format', hint: 'ex. 32 $ pour 6 personnes, 42 $ pour 8', fr: ['prix des gâteaux par format'], en: ['cake prices per size'] },
   { id: 'grille-prix', group: 'gateaux', q: 'Votre grille de prix par format, avec sa date', fr: ['grille de prix par format, datée'], en: ['price grid per size, dated'] },
   { id: 'prix-plus-petit', group: 'gateaux', q: 'Le prix du plus petit format', fr: ['prix du plus petit format'], en: ['price of the smallest size'] },
   { id: 'portions-plus-petit', group: 'gateaux', q: 'Les portions du plus petit format', fr: ['portions du plus petit format'], en: ['servings of the smallest size'] },

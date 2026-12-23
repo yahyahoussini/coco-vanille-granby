@@ -1,7 +1,8 @@
-import { anyone, isOwner, isOwnerOrManager, hasRole, withStepUp } from '../lib/access.js'
+import { anyone, isOwner, isOwnerOrManager, isOwnerOrAgency, hasRole, withStepUp } from '../lib/access.js'
 import { withRevalidation } from '../lib/revalidate.js'
 import { auditHooks } from '../lib/studio/audit.js'
 import { DAY, LANGUAGES, TECHNICAL } from '../collections/avance.js'
+import { SITE_CODES } from '../lib/site-codes.js'
 
 const weekdays = [
   { value: 'Monday', label: 'lundi' },
@@ -215,5 +216,16 @@ export const PaymentSettings = {
   ],
 }
 
-export const globals = [Business, Shop, PaymentSettings].map((g) => withRevalidation(g, { global: true }))
+// The codes that prove to Google, Pinterest, Meta and Bing that the site is the shop's: on every public page, written by
+// Studio › Plus › Google, Pinterest et Meta (lib/studio/actions/site-codes.js), which checks what was pasted.
+export const SiteCodes = {
+  slug: 'site-codes',
+  label: 'Google, Pinterest et Meta',
+  admin: { group: 'Boutique', hidden: true },
+  access: { read: isOwnerOrAgency, update: () => false },
+  hooks: auditHooks('site-codes', { global: true }),
+  fields: SITE_CODES.map(({ key, label }) => ({ name: key, type: 'text', label })),
+}
+
+export const globals = [Business, Shop, PaymentSettings, SiteCodes].map((g) => withRevalidation(g, { global: true }))
 export { isOwner }

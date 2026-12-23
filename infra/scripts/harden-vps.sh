@@ -174,6 +174,8 @@ for env in production staging; do
   install -d -m 750 -o "$DEPLOY_USER" -g "$DEPLOY_USER" "/opt/coco/$env" "/opt/coco/$env/backups" "/opt/coco/$env/reports"
   # Uploads: written by the containers (uid 1000), read by nginx.
   install -d -m 755 -o 1000 -g 1000 "/opt/coco/$env/media"
+  # Customers' request photos: written by the public process, never served by nginx (Loi 25).
+  install -d -m 750 -o 1000 -g "$DEPLOY_USER" "/opt/coco/$env/media/demandes"
 done
 install -d -m 755 -o "$DEPLOY_USER" -g "$DEPLOY_USER" /opt/coco /opt/coco/releases
 chmod 711 /opt/coco/production /opt/coco/staging

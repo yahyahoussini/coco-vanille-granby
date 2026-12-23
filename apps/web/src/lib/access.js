@@ -7,12 +7,10 @@ export const ROLES = ['proprietaire', 'gerant', 'comptoir', 'agence', 'traductio
 
 export const hasRole = (user, ...roles) => Boolean(user && roles.includes(user.role))
 
-export const isStaff = ({ req: { user } }) => hasRole(user, 'proprietaire', 'gerant', 'comptoir')
 export const isOwner = ({ req: { user } }) => hasRole(user, 'proprietaire')
 export const isOwnerOrManager = ({ req: { user } }) => hasRole(user, 'proprietaire', 'gerant')
 export const isOwnerOrAgency = ({ req: { user } }) => hasRole(user, 'proprietaire', 'agence')
 export const isTeam = ({ req: { user } }) => hasRole(user, 'proprietaire', 'gerant', 'comptoir', 'agence', 'traduction')
-export const isLoggedIn = ({ req: { user } }) => Boolean(user)
 // Roles that may open « Avancé » (Users.access.admin). Comptoir works in Studio only.
 export const isEditor = ({ req: { user } }) => hasRole(user, 'proprietaire', 'gerant', 'agence', 'traduction')
 export const anyone = () => true

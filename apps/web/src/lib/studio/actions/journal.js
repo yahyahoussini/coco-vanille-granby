@@ -85,12 +85,13 @@ export const journalActions = {
       if (prev?.releasedAt && shared.publishedAt !== day) refuse('date_locked', 'Ce billet a déjà paru : sa date ne change plus. Cochez « Changement important » pour dater la mise à jour.', 409)
       const data = { ...shared, publishedAt: releaseInstant(day).toISOString(), ...fr }
       if (prev?.state === 'published') {
-        const { errors } = await checks(ctx, { ...prev, ...data, id: prev.id }, 'fr')
-        if (errors.length) failChecks('invalid', errors)
+        // Dated first: a source read today is right for a post updated today.
         if (major) {
           data.contentUpdatedAt = ctx.now.toISOString()
           if (prev.stateEn === 'published') data.enReviewNeeded = true
         }
+        const { errors } = await checks(ctx, { ...prev, ...data, id: prev.id }, 'fr')
+        if (errors.length) failChecks('invalid', errors)
       }
       const doc = prev
         ? await ctx.payload.update({ collection: 'posts', id: prev.id, locale: 'fr', data, ...ctx.write, depth: 0 })

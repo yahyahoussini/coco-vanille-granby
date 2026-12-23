@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { money, clock, keepTogether, t as interfaceCopy } from '@/lib/i18n'
 import { payloadClient, getProducts } from '@/lib/data'
 import { dayOf, localParts } from '@/lib/studio/time'
+import { seasonRule } from '@/lib/ordering/lines'
 import { offerStates } from '@/lib/ordering/create-order'
 import { longDayLabel, windowLabel } from '@/lib/ordering/labels'
 import { senderFacts } from '@/lib/messaging/templates'
@@ -34,7 +35,8 @@ async function OrderTemplate({ locale, business, shop, doc }) {
   let products = []
   let states = new Map()
   if (enabled) {
-    products = (await getProducts({ locale })).filter((p) => p.onlineOrderable && p.availability !== 'discontinued')
+    // Pre-orders over (or not yet open): nobody can order it here, so it is not in the list. Its page and the season's say when.
+    products = (await getProducts({ locale })).filter((p) => p.onlineOrderable && p.availability !== 'discontinued' && seasonRule(p)?.open !== false)
     states = await offerStates(await payloadClient(), products, { locale })
   }
   return (

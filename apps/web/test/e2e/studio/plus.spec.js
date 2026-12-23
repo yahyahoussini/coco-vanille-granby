@@ -1,7 +1,8 @@
 // Cette semaine, Plus › Produits (price behind a step-up, human allergen check), Noter une question, Agence.
 // Needs the demo seeds (see auth.spec.js).
 import { test, expect } from '@playwright/test'
-import { OWNER, MARC, AGENCY, LEA, login, sql, hydrated } from './support.js'
+import { PUBLIC_URL } from '../support/site.js'
+import { OWNER, MARC, AGENCY, LEA, login, sql, hydrated, stepUp } from './support.js'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -26,6 +27,27 @@ test('Cette semaine: 5 numbers, at most 3 cards, the Système tile', async ({ pa
   // The owner's words: no tool names, no presence score yet, no email that does not leave.
   const screen = await page.locator('main').innerText()
   for (const word of ['GA4', 'rank-first', 'Score de présence', 'courriel du lundi']) expect(screen).not.toContain(word)
+})
+
+test('Google, Pinterest et Meta: a pasted tag goes on the pages, a wrong one is refused, « Annuler » takes it back', async ({ page, request }) => {
+  const [before] = await sql('select google, pinterest, meta, bing from site_codes limit 1')
+  const tag = async () => (/<meta name="p:domain_verify" content="([^"]*)"/.exec(await (await request.get(`${PUBLIC_URL}/`)).text()) || [])[1] || null
+  await login(page, OWNER)
+  await stepUp(page)
+  await page.goto('/plus/plateformes/')
+  await hydrated(page)
+  const box = page.getByLabel('Pinterest')
+  await box.fill('pinterest-site-verification=0123456789abcdef')
+  await page.getByRole('button', { name: 'Enregistrer les codes' }).click()
+  await expect(page.locator('body')).toContainText('dans les réglages du domaine')
+  const code = 'e2e0123456789abcdef0123456789abc'
+  await box.fill(`<meta name="p:domain_verify" content="${code}"/>`)
+  await page.getByRole('button', { name: 'Enregistrer les codes' }).click()
+  await expect(page.locator('.st-snack')).toContainText('le code est sur toutes les pages du site')
+  await expect.poll(tag, { timeout: 20_000 }).toBe(code)
+  await page.locator('.st-snack').getByRole('button', { name: 'Annuler' }).click()
+  await expect.poll(async () => (await sql('select pinterest from site_codes limit 1'))[0].pinterest).toBe(before?.pinterest ?? null)
+  await expect.poll(tag, { timeout: 20_000 }).toBe(before?.pinterest ?? null)
 })
 
 // The Paris-Brest's price in the database, and a price that is not it: a test that types the same price proves nothing.

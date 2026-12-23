@@ -216,12 +216,6 @@ export async function setConversationState(payload, id, { status, unreadForShop 
   })
 }
 
-// Studio badge and « À faire »: conversations with something the shop has not read, most recent first.
-export async function shopInbox(payload, { limit = 3 } = {}) {
-  const res = await payload.find({ collection: COLLECTION, where: { unreadForShop: { greater_than: 0 } }, sort: '-lastMessageAt', limit, ...SYS })
-  return { count: res.totalDocs ?? res.docs.length, latest: res.docs }
-}
-
 // Nightly (worker): conversations whose last message is older than 90 days are deleted with their messages.
 export async function purgeConversations(payload, { now = new Date(), limit = 500 } = {}) {
   const cutoff = iso(retentionCutoff(now))

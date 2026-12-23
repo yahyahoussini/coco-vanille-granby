@@ -1,7 +1,7 @@
 // Pure template logic: portions, price per serving, calculator matching, seasonal state, hours summary.
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { servings, portionsText, inchesText, perPortionText, fromPriceCents, firstSentence, leadTimeText, parseGuests, matchSizes, seasonState, monthYear, offerBadge } from '../../src/components/site/offer.js'
+import { servings, portionsText, inchesText, perPortionText, fromPriceCents, firstSentence, leadTimeText, parseGuests, matchSizes, onMenu, seasonState, monthYear, offerBadge } from '../../src/components/site/offer.js'
 import { productOfferState } from '../../src/lib/ordering/availability.js'
 import { productNode } from '../../src/lib/schema.js'
 import { shop, pools, cake, local } from './ordering/fixtures.js'
@@ -108,6 +108,23 @@ describe('seasonal state machine', () => {
     const over = seasonState(season, at('2026-12-26T12:00:00Z'))
     assert.equal(over.state, 'over')
     assert.equal(monthYear(over.back, 'fr'), 'novembre 2027')
+  })
+
+  test('pre-orders over is not sold out, and the last pickup day counts until midnight in Granby', () => {
+    assert.equal(seasonState(season, at('2026-12-21T12:00:00Z')).closed, true)
+    const soldOut = seasonState(season, { ...at('2026-11-15T12:00:00Z'), products: [{ availability: 'soldout' }] })
+    assert.deepEqual([soldOut.state, soldOut.closed], ['full', false])
+    assert.equal(seasonState(season, at('2026-12-25T04:30:00Z')).state, 'full') // December 24, 23 h 30
+    assert.equal(seasonState(season, at('2026-12-25T05:30:00Z')).state, 'over') // December 25, 0 h 30
+  })
+
+  test('on the menu from the day pre-orders open to the last pickup day, then off by itself; no season: always', () => {
+    const on = (iso, s) => onMenu({ season: s }, new Date(iso))
+    assert.deepEqual(['2026-10-26T12:00:00Z', '2026-11-15T12:00:00Z', '2026-12-21T12:00:00Z', '2026-12-24T23:00:00Z', '2026-12-26T12:00:00Z'].map((iso) => on(iso, season)), [false, true, true, true, false])
+    // The shop's dates for the next year bring it back.
+    const next = { preorderOpensAt: '2027-11-02T05:00:00.000Z', preorderClosesAt: '2027-12-18T04:59:59.000Z', pickupDates: [{ date: '2027-12-23T05:00:00.000Z' }] }
+    assert.deepEqual([on('2027-10-01T12:00:00Z', next), on('2027-11-20T12:00:00Z', next)], [false, true])
+    for (const s of [null, undefined, 3, { pickupDates: [] }]) assert.equal(on('2026-07-01T12:00:00Z', s), true)
   })
 
   test('every season product sold out while open → Complet', () => {

@@ -1,6 +1,6 @@
 // « Écrivez-nous »: what a visitor may send to /svc/clavardage/ (pure, node --test). Lengths are counted after
 // cleaning, as the textarea's maxLength counts them. Nothing here touches the database.
-import { normalizePhone, phoneDisplay } from '../ordering/customer.js'
+import { normalizePhone } from '../ordering/customer.js'
 
 export const LIMITS = { text: 1000, name: 60, contact: 120, perDay: 30, body: 8000 }
 
@@ -33,7 +33,6 @@ export function parseContact(raw) {
 }
 
 export const contactKind = (value) => (!value ? null : String(value).includes('@') ? 'email' : 'phone')
-export const contactDisplay = (value) => (contactKind(value) === 'phone' ? phoneDisplay(value) : value || '')
 
 // The page the visitor wrote from: a path on this site, without its query string or fragment (a thank-you
 // page's query carries the order's access token, which must never be stored).

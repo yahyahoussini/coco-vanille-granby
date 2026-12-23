@@ -17,7 +17,8 @@
 # --edge <public-port>:<admin-port>:<server-ip>   behind another web server on this machine (setup-panel-host.sh):
 #               only the two site blocks, on 127.0.0.1 without TLS; plain HTTP is redirected from the header the web
 #               server in front sets; the server's own address may call /svc/revalidate (the containers reach the
-#               public host through it).
+#               public host through it). Any other name the web server in front still sends here (www., a temporary
+#               address used before the domain) is redirected to the site's own name, in one hop.
 # Output names do not depend on the hosts (coco-public.conf, coco-admin.conf, coco-staging.conf and
 # 00-coco-default.conf; zz-coco-*.conf with --shared), so switching to the final domain rewrites the same files.
 set -euo pipefail
@@ -80,14 +81,18 @@ if [ -n "$edge" ]; then
   for name in public admin; do
     file="$out/zz-coco-$name.conf"
     port="$edge_public"
-    if [ "$name" = admin ]; then port="$edge_admin"; fi
+    host="$public"
+    if [ "$name" = admin ]; then
+      port="$edge_admin"
+      host="$admin"
+    fi
     # Whole server blocks out: the HTTP redirects and www (the web server in front owns those).
     awk '/^server \{/ { block = $0 "\n"; inside = 1; next }
       inside { block = block $0 "\n"; if ($0 ~ /^\}/) { inside = 0; if (block !~ /listen 80;/ && block !~ /server_name www\./) printf "%s", block } ; next }
       { print }' "$file" >"$file.tmp"
     sed -e "s/^\(\s*\)listen 443 ssl;/\1listen 127.0.0.1:${port};/" -e '/coco-tls\.conf/d' \
       -e "s/^\(\s*\)allow 127\.0\.0\.1;/&\n\1allow ${edge_ip};/" \
-      -e "s/^\(\s*\)server_name .*;/&\n\1if (\$http_x_forwarded_proto != \"https\") {\n\1  return 301 https:\/\/\$host\$request_uri;\n\1}/" "$file.tmp" >"$file"
+      -e "s/^\(\s*\)server_name .*;/&\n\1if (\$host != \"${host}\") {\n\1  return 301 https:\/\/${host}\$request_uri;\n\1}\n\1if (\$http_x_forwarded_proto != \"https\") {\n\1  return 301 https:\/\/${host}\$request_uri;\n\1}/" "$file.tmp" >"$file"
     rm -f "$file.tmp"
   done
 fi

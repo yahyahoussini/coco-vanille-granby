@@ -3,7 +3,6 @@
 import { dayBounds, dayOf, localParts, toMinutes, zonedTime, addDays } from './time.js'
 import { redactOrder } from './roles.js'
 
-export const OPEN_STATUSES = ['paid', 'ready', 'not_picked_up']
 export const LIST_STATUSES = ['pending_payment', 'paid', 'ready', 'not_picked_up', 'picked_up']
 const MINUTE = 60 * 1000
 
@@ -49,8 +48,6 @@ export function forwardAction(order) {
 
 // « 1 × Paris-Brest, 6 × Croissant aux amandes »
 export const itemsLine = (order) => (order.items || []).map((i) => `${i.qty} × ${i.title}${i.variantLabel ? ` (${i.variantLabel})` : ''}`).join(', ')
-
-export const hasMessage = (order) => (order.items || []).some((i) => i.message)
 
 // ---------- reads ----------
 export async function ordersOn(ctx, iso, { statuses = LIST_STATUSES } = {}) {

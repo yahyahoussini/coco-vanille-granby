@@ -428,15 +428,6 @@ address {
   color: var(--paper-raised);
 }
 
-.btn-soft {
-  background: var(--caramel);
-  color: var(--ink);
-}
-
-.btn-soft::before {
-  background: var(--paper-caramel);
-}
-
 .btn-light {
   background: var(--paper-raised);
   color: var(--ink);

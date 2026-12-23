@@ -16,7 +16,8 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
 
 // The exact key set at every level: [required, optional].
 export const SHAPE = {
-  post: [['key', 'category', 'publishedAt', 'photo', 'related', 'sources', 'fr'], ['en']],
+  // updatedAt: the day of a later correction (« Mis à jour le … »), absent on a post that never changed.
+  post: [['key', 'category', 'publishedAt', 'photo', 'related', 'sources', 'fr'], ['updatedAt', 'en']],
   copy: [['slug', 'title', 'description', 'h1', 'answer', 'sections', 'faq', 'changeNote'], []],
   section: [['heading', 'answer'], ['body', 'list']],
   item: [['item'], []],
@@ -68,7 +69,7 @@ export function journalPosts({ start = null, posts = readJournalFile() } = {}) {
 }
 
 // A post read in one language, as lib/journal.js checkPost reads a stored one.
-export const asDoc = (p, locale) => ({ id: p.key, key: p.key, state: 'published', category: p.category, publishedAt: p.publishedAt, photo: p.photo, related: p.related, sources: p.sources, ...(p[locale] || {}) })
+export const asDoc = (p, locale) => ({ id: p.key, key: p.key, state: 'published', category: p.category, publishedAt: p.publishedAt, contentUpdatedAt: p.updatedAt || null, photo: p.photo, related: p.related, sources: p.sources, ...(p[locale] || {}) })
 
 const pagesIn = (locale) => pageCopy.filter((pg) => pg.locales[locale]).map((pg) => ({ key: pg.key, title: pg.locales[locale].title, description: pg.locales[locale].description }))
 
@@ -84,6 +85,7 @@ export function journalProblems({ start = null, posts = readJournalFile() } = {}
   posts.forEach((p, i) => {
     if (!DAY_RE.test(p.publishedAt || '') || weekdayOf(p.publishedAt) !== 'Monday') errors.push(`${p.key} : ${p.publishedAt} n’est pas un lundi`)
     if (p.publishedAt < FIRST_DAY || p.publishedAt > LAST_DAY) errors.push(`${p.key} : ${p.publishedAt} hors de ${FIRST_DAY} … ${LAST_DAY}`)
+    if (p.updatedAt !== undefined && (!DAY_RE.test(p.updatedAt) || p.updatedAt <= p.publishedAt)) errors.push(`${p.key} : mis à jour le ${p.updatedAt}, un jour AAAA-MM-JJ après la publication`)
     if (i > 0 && p.publishedAt !== addDays(posts[i - 1].publishedAt, 7)) errors.push(`${p.key} : 7 jours après le billet précédent, dans l’ordre du fichier`)
   })
   const ready = journalPosts({ start: errors.length ? null : start, posts })

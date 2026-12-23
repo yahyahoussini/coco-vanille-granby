@@ -24,7 +24,7 @@ export const PROPOSALS = {
   'prix-viennoiseries': { fr: 'à titre indicatif, 3,25 $ le croissant, 3,95 $ la chocolatine et 4,25 $ le croissant aux amandes, avant taxes', en: 'as a guide, $3.25 for a croissant, $3.95 for a chocolatine and $4.25 for an almond croissant, before taxes' },
   'prix-pains': { fr: 'à titre indicatif, 3,75 $ la baguette et 6,75 $ le pain de campagne, avant taxes', en: 'as a guide, $3.75 for a baguette and $6.75 for a country loaf, before taxes' },
   'prix-patisseries': { fr: 'de 4,95 $ à 7,25 $ la pâtisserie individuelle, avant taxes', en: '$4.95 to $7.25 for an individual pastry, before taxes' },
-  'produits-saisonniers': { fr: 'les bûches de Noël, en précommande jusqu’au 18 décembre', en: 'Yule logs, open for pre-order until December 18' },
+  'produits-saisonniers': { fr: 'les bûches de Noël, sur précommande à l’approche des Fêtes', en: 'Yule logs, by pre-order in the weeks before Christmas' },
   'prix-en-ligne': { fr: 'Oui : le prix est le même sur le site et au comptoir.', en: 'Yes: the price is the same on the website and at the counter.' },
   boissons: { fr: 'café à environ 2,75 $, latte à environ 4,75 $, et une dizaine de places assises', en: 'coffee at about $2.75, latte at about $4.75, and about ten seats' },
   marocain: { fr: 'selon la fournée, surtout la fin de semaine, à environ 2,50 $ l’unité', en: 'depending on the batch, mostly on weekends, at about $2.50 each' },
@@ -42,9 +42,9 @@ export const PROPOSALS = {
   'grille-prix': { fr: 'le tableau ci-dessous, à titre indicatif', en: 'the table below, as a guide' },
   'prix-plus-petit': { fr: '32 $', en: '$32' },
   'portions-plus-petit': { fr: '6', en: '6' },
-  'plus-grand': { fr: 'le 10 po, pour 16 à 20 portions; un gâteau à deux étages sert de 25 à 40 personnes', en: 'the 10-inch, for 16 to 20 servings; a two-tier cake serves 25 to 40 people' },
-  'format-20': { fr: 'le 10 po, qui donne de 16 à 20 portions', en: 'the 10-inch, which gives 16 to 20 servings' },
-  'format-prix-20': { fr: 'le 10 po, à environ 95 $ avant taxes', en: 'the 10-inch, at about $95 before taxes' },
+  'plus-grand': { fr: 'le gâteau à deux étages, de 25 à 40 portions; sans étage, la demi-plaque, de 20 à 25 portions', en: 'the two-tier cake, 25 to 40 servings; without tiers, the half sheet, 20 to 25 servings' },
+  'format-20': { fr: 'le gâteau décoré de 10 po, qui donne de 16 à 20 portions, ou la demi-plaque, de 20 à 25 portions', en: 'the 10-inch decorated cake, which gives 16 to 20 servings, or the half sheet, 20 to 25 servings' },
+  'format-prix-20': { fr: 'le gâteau décoré de 10 po, à titre indicatif 125 $ avant taxes; la demi-plaque, de 20 à 25 portions, est à 110 $', en: 'the 10-inch decorated cake, as a guide $125 before taxes; the half sheet, 20 to 25 servings, is $110' },
   'taille-portion': { fr: 'environ 5 cm de large', en: 'about 5 cm (2 inches) wide' },
   'portions-8po': { fr: 'la boutique compte de 10 à 12 portions', en: 'the shop counts 10 to 12 servings' },
   supplements: { fr: 'comptez environ 20 $ à 30 $ de plus qu’un gâteau classique pour un décor thématique', en: 'allow about $20 to $30 more than a classic cake for a themed decoration' },
@@ -61,8 +61,8 @@ export const PROPOSALS = {
   'delai-perso-min': { fr: '7 jours', en: '7 days' },
   lendemain: { fr: 'oui par téléphone, pour un gâteau classique commandé avant 14 h la veille, selon les places libres; en ligne, comptez 48 h', en: 'yes by phone, for a classic cake ordered before 2 p.m. the day before, depending on the spots left; online, allow 48 hours' },
   'lendemain-heure': { fr: '14 h la veille', en: '2 p.m. the day before' },
-  'lendemain-gateaux': { fr: 'Les gâteaux classiques de la carte, en 6 po ou en 8 po, selon les places libres de la journée.', en: 'The classic cakes on the menu, in 6-inch or 8-inch, depending on the spots left that day.' },
-  'lendemain-formats': { fr: 'le 6 po et le 8 po', en: '6-inch and 8-inch' },
+  'lendemain-gateaux': { fr: 'Les gâteaux classiques de la carte, pour 6, 8, 10 ou 12 personnes, selon les places libres de la journée.', en: 'The classic cakes on the menu, for 6, 8, 10 or 12 people, depending on the spots left that day.' },
+  'lendemain-formats': { fr: 'les gâteaux pour 6, 8, 10 ou 12 personnes', en: 'the cakes for 6, 8, 10 or 12 people' },
   'lendemain-message': { fr: 'Oui : un court message est possible, s’il est donné au moment de commander.', en: 'Yes: a short message is possible if you give it when you order.' },
   'lendemain-perso': { fr: 'Non : un décor personnalisé demande au moins 7 jours. Pour demain, choisissez un gâteau classique de la carte.', en: 'No: a custom decoration takes at least 7 days. For tomorrow, choose a classic cake from the menu.' },
   'delais-produits': { fr: '24 h pour viennoiseries et pain, 48 h pour les gâteaux, 7 jours pour un gâteau décoré', en: '24 hours for viennoiseries and bread, 48 hours for classic cakes, 7 days for a decorated cake' },
@@ -76,12 +76,12 @@ export const PROPOSALS = {
   'reservation-vitrine': { fr: `Oui : appelez au ${PHONE} le jour même, et la boutique met le produit de côté jusqu’à la fermeture, tant qu’il en reste.`, en: `Yes: call ${PHONE} the same day, and the shop sets the product aside until closing, while there are some left.` },
 
   // Fêtes et bûches
-  'heures-fetes': { fr: `du 24 décembre au 2 janvier, appelez au ${PHONE} avant de vous déplacer`, en: `from December 24 to January 2, call ${PHONE} before you come` },
-  'buches-oui-non': { fr: 'oui, en précommande', en: 'yes, by pre-order' },
+  'heures-fetes': { fr: `à Noël 2026, ouvert le 25 décembre de 10 h à 14 h; pour les autres jours de congé, appelez au ${PHONE} avant de vous déplacer`, en: `at Christmas 2026, open December 25 from 10 a.m. to 2 p.m.; for other holidays, call ${PHONE} before you come` },
+  'buches-oui-non': { fr: 'oui; les précommandes sont terminées depuis le 18 décembre', en: 'yes; pre-orders closed on December 18' },
   'buches-saveurs': { fr: `Chocolat, vanille ou praliné, selon le modèle : demandez à la boutique au ${PHONE}.`, en: `Chocolate, vanilla or praline, depending on the model: ask the shop at ${PHONE}.` },
   'buches-portions': { fr: '6, 10 ou de 12 à 16 portions', en: '6, 10 or 12 to 16 servings' },
   'buches-prix': { fr: 'à titre indicatif, 38 $, 58 $ ou 75 $ selon le format', en: 'as a guide, $38, $58 or $75 depending on the size' },
-  'buches-precommandes': { fr: 'ouvertes jusqu’au 18 décembre 2026', en: 'open until December 18, 2026' },
+  'buches-precommandes': { fr: 'terminées depuis le 18 décembre 2026', en: 'closed since December 18, 2026' },
   'buches-cueillette': { fr: 'les 19, 20, 23 et 24 décembre 2026', en: 'December 19, 20, 23 and 24, 2026' },
   'buches-glacees': { fr: 'Non : les bûches de la boutique sont des bûches de pâtisserie.', en: 'No: the shop’s Yule logs are pastry logs, not ice cream.' },
   'liste-attente': { fr: `demandez à la boutique au ${PHONE}`, en: `ask the shop at ${PHONE}` },
@@ -118,7 +118,7 @@ export const PROPOSALS = {
 }
 
 // Sentences that repeat a price or a number of servings: when Produits changes, they need a look too (Studio says so).
-export const REPEATS_PRODUCTS = new Set(['prix-viennoiseries', 'prix-pains', 'prix-patisseries', 'boissons', 'marocain', 'portions-format', 'prix-format', 'prix-plus-petit', 'portions-plus-petit', 'plus-grand', 'format-20', 'format-prix-20', 'portions-8po', 'supplements', 'etages', 'prix-perso-min', 'portions-min-max', 'delai-gateau', 'delai-perso', 'delai-perso-min', 'delais-produits', 'buches-portions', 'buches-prix', 'buches-precommandes', 'buches-cueillette'])
+export const REPEATS_PRODUCTS = new Set(['prix-viennoiseries', 'prix-pains', 'prix-patisseries', 'boissons', 'marocain', 'portions-format', 'prix-format', 'prix-plus-petit', 'portions-plus-petit', 'plus-grand', 'format-20', 'format-prix-20', 'lendemain-gateaux', 'lendemain-formats', 'portions-8po', 'supplements', 'etages', 'prix-perso-min', 'portions-min-max', 'delai-gateau', 'delai-perso', 'delai-perso-min', 'delais-produits', 'buches-portions', 'buches-prix', 'buches-precommandes', 'buches-cueillette'])
 
 // Facts only the person concerned can give: the chef's page answers 404 until they are all in (lib/publish.js).
 export const NO_PROPOSAL = ['chef-nom', 'chef-presentation', 'chef-formation', 'chef-arrivee', 'chef-specialites', 'chef-distinctions', 'chef-rencontre', 'equipe-production']

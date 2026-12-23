@@ -37,7 +37,7 @@ if (dry) {
 
 const payload = await getPayload({ config })
 const SYS = { overrideAccess: true, depth: 0 }
-const shared = (p) => ({ key: p.key, category: p.category, publishedAt: releaseInstant(p.publishedAt).toISOString(), photo: p.photo, related: p.related, sources: p.sources, author: 'equipe' })
+const shared = (p) => ({ key: p.key, category: p.category, publishedAt: releaseInstant(p.publishedAt).toISOString(), ...(p.updatedAt ? { contentUpdatedAt: releaseInstant(p.updatedAt).toISOString() } : {}), photo: p.photo, related: p.related, sources: p.sources, author: 'equipe' })
 
 // The stored post in the file's shape, to tell a Studio edit from an untouched seed.
 async function stored(id) {
