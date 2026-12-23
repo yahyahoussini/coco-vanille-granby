@@ -1,5 +1,6 @@
-// « À faire » on Aujourd'hui: at most 3 cards, filtered by role (16 §3.1, §4.5). Shop work first:
-// late answers, unpicked orders after closing, failed textos, the display-case photo, holidays to confirm.
+// « À faire » on Aujourd'hui: 3 cards at first sight, the others one tap away, filtered by role (16 §3.1, §4.5). Shop work
+// first: late answers, unpicked orders after closing, customers to call, then the cake request to answer, a message of the
+// site, failed textos, reviews, new orders, holidays to confirm, the display-case photo.
 import { can, canSee } from './roles.js'
 import { answerTimer, stars, customerName, money, plural } from './format.js'
 import { shortDay, addDays, localParts, closingOf, toMinutes, dayBounds, relative } from './time.js'
@@ -12,8 +13,10 @@ export const MAX_CARDS = 3
 // What a queued or failed message is about, in the shop's words (the templates' names are English keys).
 export const MESSAGE_WORDS = { order_confirmed: 'confirmation de commande', order_ready: 'commande prête', order_reminder: 'rappel de cueillette', order_not_picked_up: 'commande non récupérée', other_slot: 'autre créneau', payment_link: 'lien de paiement', quote_sent: 'soumission', request_answer: 'réponse à une demande', request_received: 'demande reçue', closure: 'fermeture' }
 
+// → { first, more }: a card that finds no place at first sight is never lost.
 export function pickCards(cards, max = MAX_CARDS) {
-  return [...cards].sort((a, b) => a.rank - b.rank).slice(0, max)
+  const sorted = [...cards].sort((a, b) => a.rank - b.rank)
+  return { first: sorted.slice(0, max), more: sorted.slice(max) }
 }
 
 // « Pour bien démarrer » (owner, Aujourd'hui): the launch steps in the order of docs/22, each with what is left of it.
@@ -56,15 +59,17 @@ export async function todoCards(ctx, { now = new Date(), shop = {}, todayOrders 
   const cards = []
 
   if (canSee(user, 'demandes')) {
-    const req = await payload.find({ collection: 'requests', where: { status: { equals: 'new' } }, sort: 'answerBy', limit: 3, depth: 0, ...as })
+    // One card, the first to answer: five requests must not hide everything else. The big number above counts them all.
+    const req = await payload.find({ collection: 'requests', where: { status: { equals: 'new' } }, sort: 'answerBy', limit: 1, depth: 0, ...as })
     for (const r of req.docs) {
       const t = answerTimer(r.answerBy, now)
+      const others = (req.totalDocs || 1) - 1
       cards.push({
         key: `req-${r.id}`,
-        rank: t.overdue ? 0 : 2,
+        rank: t.overdue ? 0 : 1,
         tone: t.overdue ? 'bad' : t.urgent ? 'warn' : undefined,
         title: `Demande · ${r.occasion}${r.guests ? ` · ${r.guests} pers.` : ''} · ${shortDay(r.eventDate)}`,
-        why: t.text,
+        why: others ? `${t.text} · et ${plural(others, 'autre demande', 'autres demandes')}` : t.text,
         href: `/demandes/#demande-${r.id}`,
         action: 'Ouvrir',
       })
@@ -75,7 +80,7 @@ export async function todoCards(ctx, { now = new Date(), shop = {}, todayOrders 
     const rev = await payload.find({ collection: 'reviews', where: { status: { equals: 'unanswered' } }, sort: 'rating', limit: 3, depth: 0, ...as })
     for (const r of rev.docs) {
       const t = answerTimer(new Date(new Date(r.receivedAt).getTime() + 24 * 3600000), now)
-      cards.push({ key: `rev-${r.id}`, rank: r.rating <= 3 ? 1 : 3, tone: r.rating <= 3 ? 'warn' : undefined, title: `Avis ${r.rating}★ · réponse proposée`, why: t.text, href: `/avis/#avis-${r.id}`, action: 'Ouvrir', label: stars(r.rating) })
+      cards.push({ key: `rev-${r.id}`, rank: r.rating <= 3 ? 2 : 3, tone: r.rating <= 3 ? 'warn' : undefined, title: `Avis ${r.rating}★ · réponse proposée`, why: t.text, href: `/avis/#avis-${r.id}`, action: 'Ouvrir', label: stars(r.rating) })
     }
   }
 
@@ -123,7 +128,7 @@ export async function todoCards(ctx, { now = new Date(), shop = {}, todayOrders 
   if (canSee(user, 'commandes') && user.role !== 'agence') {
     const since = new Date(now.getTime() - 24 * 3600000).toISOString()
     const fresh = await payload.count({ collection: 'orders', where: { and: [{ source: { equals: 'web' } }, { createdAt: { greater_than_equal: since } }, { status: { in: ['paid', 'ready'] } }] }, overrideAccess: true }).catch(() => null)
-    if (fresh?.totalDocs) cards.push({ key: 'fresh', rank: 1, title: `${fresh.totalDocs} ${fresh.totalDocs > 1 ? 'commandes reçues' : 'commande reçue'} sur le site depuis hier`, why: 'À préparer pour leur jour de cueillette.', href: '/commandes/?recues=1', action: 'Voir' })
+    if (fresh?.totalDocs) cards.push({ key: 'fresh', rank: 2, title: `${fresh.totalDocs} ${fresh.totalDocs > 1 ? 'commandes reçues' : 'commande reçue'} sur le site depuis hier`, why: 'À préparer pour leur jour de cueillette.', href: '/commandes/?recues=1', action: 'Voir' })
   }
 
   if (['proprietaire', 'gerant'].includes(user.role)) {

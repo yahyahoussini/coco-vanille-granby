@@ -2,8 +2,11 @@
 // new one is found whatever its pickup day.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { todoCards } from '../../../src/lib/studio/todo.js'
+import { todoCards as todo, pickCards } from '../../../src/lib/studio/todo.js'
 import { leftOrders, ordersReceived, byDay } from '../../../src/lib/studio/orders.js'
+
+// Every card, at first sight or behind « Voir les autres ».
+const todoCards = async (...args) => Object.values(await todo(...args)).flat()
 
 const shop = { hours: [{ day: 'Wednesday', opens: '08:30', closes: '17:30' }, { day: 'Thursday', opens: '08:30', closes: '17:30' }] }
 const at = (day, hhmm) => new Date(`${day}T${hhmm}:00-05:00`)
@@ -51,6 +54,25 @@ test('the list goes back 14 days, by day then by time, with the orders of a day 
   const c = ctx([order(3, '2026-12-22', 'paid', '14:00'), order(2, '2026-12-22', 'ready', '09:00'), order(1, '2026-12-19', 'not_picked_up'), order(4, '2026-12-23', 'paid'), order(5, '2026-12-08', 'paid')])
   assert.deepEqual((await leftOrders(c, '2026-12-23')).map((o) => o.number), [1, 2, 3])
   assert.deepEqual(byDay([order(8, '2027-01-08', 'paid', '09:00'), order(7, '2027-01-02', 'paid', '15:00'), order(6, '2027-01-02', 'paid', null)]).map((o) => o.number), [7, 6, 8])
+})
+
+test('the cake request to answer comes right after the emergencies, once, and no card is lost behind the first three', async () => {
+  const docs = {
+    requests: [{ id: 7, occasion: 'Anniversaire', guests: 20, eventDate: '2027-01-08T17:00:00.000Z', answerBy: at('2026-12-24', '08:00').toISOString() }],
+    reviews: [{ id: 2, rating: 2, receivedAt: at('2026-12-23', '08:00').toISOString() }],
+    orders: [order(1001, '2026-12-24', 'paid')],
+  }
+  // Two emergencies: an order left on the shelf and a customer to call. No refund is due.
+  const find = async ({ collection, where }) => ({ docs: JSON.stringify(where).includes('refundDueBy') ? [] : docs[collection] || [], totalDocs: collection === 'requests' ? 5 : 1 })
+  const payload = { find, count: async ({ collection }) => ({ totalDocs: collection === 'orders' ? 6 : 0 }) }
+  const closed = { ...shop, specialDays: [{ date: '2026-12-24T12:00:00.000Z', state: 'closed' }] }
+  const { first, more } = await todo({ user: { id: 1, role: 'proprietaire' }, as: {}, payload }, { now: at('2026-12-23', '09:00'), shop: closed, photoToday: true, launch: false })
+  const keys = first.map((c) => c.key)
+  assert.deepEqual(keys, ['unpicked', 'move', 'req-7'])
+  const all = [...first, ...more]
+  assert.match(all.find((c) => c.key === 'req-7').why, /pour répondre · et 4 autres demandes$/)
+  for (const key of ['fresh', 'rev-2']) assert.ok(all.some((c) => c.key === key), key)
+  assert.deepEqual(pickCards([{ key: 'b', rank: 2 }, { key: 'a', rank: 0 }], 1), { first: [{ key: 'a', rank: 0 }], more: [{ key: 'b', rank: 2 }] })
 })
 
 test('« commandes reçues depuis hier » opens the list of those orders, not today’s pickups', async () => {

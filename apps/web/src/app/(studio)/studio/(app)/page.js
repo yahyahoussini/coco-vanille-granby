@@ -21,7 +21,7 @@ export const metadata = { title: 'Aujourd’hui · Coco Studio' }
 
 // Aujourd'hui (16 §3.1): status line → Boutique & heures, then « d'un coup d'œil » (Dec 2026, lib/studio/glance.js):
 // three big numbers, what to prepare by product, the custom cakes waiting for a price with the customer's drawing;
-// then search, 3 quick actions, ≤ 3 « À faire » cards, « Pour bien démarrer » for the owner until it is done, today's
+// then search, 3 quick actions, 3 « À faire » cards (the others under « Voir les autres »), « Pour bien démarrer » for the owner until it is done, today's
 // pickups by time with one forward button each, the next 7 days and what people ask for most.
 export default async function Aujourdhui({ searchParams }) {
   const ctx = await studioPage('aujourdhui')
@@ -33,7 +33,7 @@ export default async function Aujourdhui({ searchParams }) {
   const hiddenHere = readCookie(ctx.headers, START_HIDDEN_COOKIE) === 'masque'
   const start = ctx.user.role === 'proprietaire' && !hiddenHere ? await startList(ctx, { now, shop }) : null
   const showStart = Boolean(start?.some((l) => !l.done))
-  const cards = await todoCards(ctx, { now, shop, todayOrders: orders, photoToday: photo, launch: !showStart })
+  const todo = await todoCards(ctx, { now, shop, todayOrders: orders, photoToday: photo, launch: !showStart })
   const summary = pickupSummary(orders, now)
   const line = statusLine(shop, now)
   const banners = shopBanners(shop, now)
@@ -41,6 +41,18 @@ export default async function Aujourdhui({ searchParams }) {
   const done = orders.filter((o) => o.status === 'picked_up')
   const glance = await glanceData(ctx, { today, todayOrders: orders, now })
   const byLink = quotesByLink(await paymentOptions(ctx.payload), liveChannels())
+
+  const card = (c) => (
+    <div className="card" data-tone={c.tone} key={c.key}>
+      <div className="card-head">
+        <h3>{c.title}</h3>
+        <a className="btn" href={c.href}>
+          {c.action}
+        </a>
+      </div>
+      {c.why && <p className="meta">{c.why}</p>}
+    </div>
+  )
 
   return (
     <>
@@ -94,22 +106,18 @@ export default async function Aujourdhui({ searchParams }) {
         <input id="recherche" name="q" type="search" placeholder="Rechercher une commande, un nom, un téléphone…" autoComplete="off" enterKeyHint="search" />
       </form>
 
-      {cards.length > 0 && (
+      {todo.first.length > 0 && (
         <section aria-labelledby="a-faire">
           <h2 id="a-faire">
-            À faire <span className="badge">{cards.length}</span>
+            À faire <span className="badge">{todo.first.length + todo.more.length}</span>
           </h2>
-          {cards.map((c) => (
-            <div className="card" data-tone={c.tone} key={c.key}>
-              <div className="card-head">
-                <h3>{c.title}</h3>
-                <a className="btn" href={c.href}>
-                  {c.action}
-                </a>
-              </div>
-              {c.why && <p className="meta">{c.why}</p>}
-            </div>
-          ))}
+          {todo.first.map(card)}
+          {todo.more.length > 0 && (
+            <details>
+              <summary className="btn btn-text">{todo.more.length > 1 ? `Voir les ${todo.more.length} autres` : 'Voir l’autre'}</summary>
+              {todo.more.map(card)}
+            </details>
+          )}
         </section>
       )}
 
