@@ -1,7 +1,8 @@
 // Worker jobs (APP_ROLE=worker, `npm run worker`): every tick sends the messages whose undo window is over,
 // expires payment holds and quotes, marks orders not picked up after closing; once a night, the retention job
 // deletes allergy notes 30 days after pickup (07 O9) and « Écrivez-nous » conversations 90 days after their last
-// message (research/sessions/04 #10). Each job is idempotent, so a restart is harmless.
+// message (research/sessions/04 #10), and the display case of the day before is emptied. Each job is idempotent, so a
+// restart is harmless.
 import { localParts, addDays, dayBounds, dayOf, closingOf, zonedTime } from '../lib/studio/time.js'
 import { canTransition } from '../lib/ordering/state.js'
 import { cancelIntent } from '../lib/payments/stripe.js'
@@ -143,6 +144,19 @@ export async function retention(payload, { now = new Date() } = {}) {
   return { allergyNotesDeleted: cleared }
 }
 
+// « La vitrine aujourd'hui » is one day's list: at night the one of an earlier day comes off the site (« Reprendre hier »
+// in Studio brings it back in one tap, from the audit log). The night's jobs run again when the worker restarts in the
+// day, so the day of the list decides: its last change in the audit log, or the product's own last save when there is none.
+export async function clearVitrine(payload, { now = new Date() } = {}) {
+  const today = localParts(now).iso
+  const shown = await payload.find({ collection: 'products', where: { vitrine: { equals: true } }, limit: 200, locale: 'fr', ...SYS })
+  if (!shown.docs.length) return { vitrineCleared: 0 }
+  const last = (await payload.find({ collection: 'audit-log', where: { entity: { equals: 'vitrine' } }, sort: '-createdAt', limit: 1, ...SYS })).docs[0]
+  const old = shown.docs.filter((p) => (last ? String(last.entityId) : localParts(p.updatedAt).iso) < today)
+  for (const p of old) await payload.update({ collection: 'products', id: p.id, locale: 'fr', data: { vitrine: false, vitrinePlanned: null, ...(p._status ? { _status: p._status } : {}) }, ...SYS, context: { studioAudited: true } })
+  return { vitrineCleared: old.length }
+}
+
 // A dated Journal post goes public on its day at 6 h without anyone pressing a button: stamp the first release
 // (the address is then fixed, lib/studio/actions/journal.js) and let the posts hook refresh the public pages, the
 // sitemap and llms.txt (lib/revalidate.js affected('posts')). Idempotent: a stamped post is never stamped again.
@@ -172,6 +186,7 @@ export async function tick(payload, { now = new Date(), senders, nightly = false
   if (nightly) {
     Object.assign(summary, await retention(payload, { now }))
     Object.assign(summary, await purgeConversations(payload, { now }))
+    Object.assign(summary, await clearVitrine(payload, { now }))
   }
   return summary
 }

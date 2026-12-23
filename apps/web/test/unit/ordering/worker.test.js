@@ -2,7 +2,7 @@
 // after closing, nightly allergy-note retention; plus the senders (log, MIME, SigV4).
 import { test, describe, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { sendDueMessages, expireHolds, expireQuotes, markNotPickedUp, retention, releaseDuePosts, tick, MAX_ATTEMPTS } from '../../../src/worker/tasks.js'
+import { sendDueMessages, expireHolds, expireQuotes, markNotPickedUp, retention, clearVitrine, releaseDuePosts, tick, MAX_ATTEMPTS } from '../../../src/worker/tasks.js'
 import { smsSender, emailSender, mailFrom } from '../../../src/lib/messaging/senders.js'
 import { buildMime } from '../../../src/lib/messaging/mime.js'
 import { signRequest } from '../../../src/lib/messaging/sigv4.js'
@@ -144,6 +144,30 @@ describe('expiry and pickup jobs', () => {
     assert.match(payload.store.orders[0].timeline.at(-1).note, /effacée/)
   })
 
+  test('the display case is one day’s list: yesterday’s comes off at night, today’s stays when the worker restarts', async () => {
+    const list = () => payload.store.products.filter((p) => p.vitrine).map((p) => p.id)
+    const set = (entityId) => {
+      payload.store.products = [
+        { id: 1, title: 'Paris-Brest', vitrine: true, vitrinePlanned: 8, _status: 'published', updatedAt: '2026-10-30T14:00:00.000Z' },
+        { id: 2, title: 'Croissant', vitrine: true, vitrinePlanned: null, _status: 'published', updatedAt: '2026-10-31T14:00:00.000Z' },
+        { id: 3, title: 'Baguette', vitrine: false, _status: 'published', updatedAt: '2026-10-01T14:00:00.000Z' },
+      ]
+      payload.store['audit-log'] = entityId ? [{ id: 1, entity: 'vitrine', entityId, after: { vitrine: [1, 2] }, createdAt: `${entityId}T14:00:00.000Z` }] : []
+    }
+    set('2026-10-31') // changed today: a restart at 16 h keeps it
+    assert.deepEqual(await clearVitrine(payload, { now: NOW }), { vitrineCleared: 0 })
+    assert.deepEqual(list(), [1, 2])
+    set('2026-10-30') // yesterday's
+    assert.deepEqual(await clearVitrine(payload, { now: NOW }), { vitrineCleared: 2 })
+    assert.deepEqual(list(), [])
+    assert.equal(payload.store.products[0].vitrinePlanned, null)
+    assert.equal(payload.store.products[0]._status, 'published')
+    assert.deepEqual(payload.store['audit-log'][0].after.vitrine, [1, 2], '« Reprendre hier » still has its list')
+    set(null) // never logged: each product by its own last save
+    assert.deepEqual(await clearVitrine(payload, { now: NOW }), { vitrineCleared: 1 })
+    assert.deepEqual(list(), [2])
+  })
+
   test('Journal: due posts are stamped once; future and draft posts wait; English only once published', async () => {
     const at = (d) => `${d}T11:00:00.000Z`
     payload.store.posts = [
@@ -173,7 +197,7 @@ describe('expiry and pickup jobs', () => {
   // Nightly also purges « Écrivez-nous » conversations 90 days after their last message (lib/chat/server.js).
   test('one tick runs everything', async () => {
     const summary = await tick(payload, { now: NOW, senders: recorder(), nightly: true })
-    assert.deepEqual(Object.keys(summary).sort(), ['allergyNotesDeleted', 'cancelled', 'conversationsPurged', 'failed', 'holdsExpired', 'notPickedUp', 'quotesExpired', 'retried', 'sent'])
+    assert.deepEqual(Object.keys(summary).sort(), ['allergyNotesDeleted', 'cancelled', 'conversationsPurged', 'failed', 'holdsExpired', 'notPickedUp', 'quotesExpired', 'retried', 'sent', 'vitrineCleared'])
   })
 })
 

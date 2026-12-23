@@ -6,6 +6,7 @@
 // own, or until then a proposal the owner checks in Studio (lib/facts-proposals.js). Each sentence reads whole once filled.
 // Checked by test/unit/content.test.js.
 import { HOURS_GOOGLE } from './hours-2026-12-23.js'
+import { PAGE_NOTES } from './tidy-2026-12-23.js'
 import { marker } from '../lib/facts.js'
 import { frTypo } from '../lib/typo.js'
 import { t } from '../lib/i18n.js'
@@ -27,8 +28,8 @@ const UPDATED_1101 = '2026-11-01T16:00:00.000Z'
 // Pages changed on 2026-11-03 for the launch: a reservation online, paid at pickup; approximate answers and prices the
 // owner checks in Studio (operator's request); no sentence left waiting for an answer; the host named as it is.
 const UPDATED_1103 = '2026-11-03T16:00:00.000Z'
-// The note on illustrations, once the mention left the pictures (owner's decision, research/sessions/04 #14).
-const UPDATED_1104 = '2026-11-04T16:00:00.000Z'
+// The shop's hours read again, its own price list, the end of the Yule-log pre-orders (tidy-2026-12-23.js).
+const UPDATED_1223 = '2026-12-23T16:00:00.000Z'
 
 // Regular hours: the shop's Google listing, first supplied by the operator on 2026-10-27 (research/01 « Update
 // 2026-10-27 », 15 D26), read again on 2026-12-23 (Sunday now closes at 16 h: hours-2026-12-23.js). The seed writes
@@ -116,8 +117,8 @@ const home = {
         q('Peut-on payer par carte?', `En boutique : ${fn('modes de paiement acceptés au comptoir')}. Une commande passée sur ce site se paie ${fn('façon de payer une commande du site')}. ${fn('carte demandée en ligne')}`),
         q('Parlez-vous anglais?', `Le site de la Pâtisserie Coco Vanille est offert en français et en anglais. Service en anglais au comptoir : ${fn('personne qui sert la clientèle en anglais')}.`),
       ],
-      changeNote: 'Commande en ligne, payée à la cueillette, ajoutée; réponses sur le paiement et les allergènes précisées.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.home.fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Pastry shop and bakery in Granby, Québec · Coco Vanille',
@@ -142,8 +143,8 @@ const home = {
         q('Do you accept US or foreign credit cards?', `In store: ${fn('payment methods accepted at the counter')}. An order placed on this website is paid ${fn('how a website order is paid')}. ${fn('card asked for online')}`),
         q('Do you speak English in the shop?', `This website is in French and English. English service at the counter: ${fn('staff who serve customers in English')}.`),
       ],
-      changeNote: 'Online ordering, paid at pickup, added; answers on payment and allergens made clearer.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.home.en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -174,8 +175,8 @@ const carte = {
         q('Peut-on commander un produit pour une date précise?', 'Oui : appelez la boutique au 450-372-7177 pour convenir de la date et de l’heure de cueillette; une demande de gâteau personnalisé, sur la page Commander, indique aussi sa date.'),
         q('Avez-vous des spécialités marocaines?', `Oui : la Pâtisserie Coco Vanille, à Granby, annonce des spécialités marocaines, dont des msemmens et des harchas, dans la liste de son offre publiée en août 2026. Le msemmen est une crêpe marocaine feuilletée; la harcha, une galette de semoule cuite à la poêle. Jours et prix : ${fn('jours où les msemmens et les harchas sont offerts, et leurs prix')}.`),
       ],
-      changeNote: 'Commande en ligne ajoutée; prix indicatifs expliqués.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.carte.fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Menu in Granby: croissants, bread and cakes · Coco Vanille',
@@ -198,8 +199,8 @@ const carte = {
         q('Can I order a product for a specific date?', 'Yes: call the shop at 450-372-7177 to agree on the pickup date and time; a custom-cake request, on the Order page, also gives its date.'),
         q('Do you have Moroccan specialties?', `Yes: Pâtisserie Coco Vanille in Granby lists Moroccan specialties, including msemmen and harcha, in the list of its offer published in August 2026. Msemmen is a flaky Moroccan crêpe; harcha is a semolina flatbread cooked in a pan. Days and prices: ${fn('days msemmen and harcha are offered, and their prices')}.`),
       ],
-      changeNote: 'Online ordering added; indicative prices explained.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.carte.en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -237,8 +238,8 @@ const commander = {
         q('Comment payer ma commande?', `À la cueillette, au comptoir : ${fn('modes de paiement acceptés au comptoir')}. ${fn('carte demandée en ligne')}`),
         q('Que se passe-t-il si j’arrive en retard pour ma cueillette?', 'Appelez la boutique au 450-372-7177 : la commande reste prête jusqu’à la fermeture le jour prévu, et vous pouvez convenir d’une autre heure ce jour-là. Les produits frais ne peuvent pas être gardés au-delà de ce jour : prévenez la boutique si vous ne pouvez pas venir.'),
       ],
-      changeNote: 'Commande en ligne, payée à la cueillette, ajoutée.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.commander.fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Order online in Granby, Québec · Coco Vanille',
@@ -265,8 +266,8 @@ const commander = {
         q('How do I pay for my order?', `At pickup, at the counter: ${fn('payment methods accepted at the counter')}. ${fn('card asked for online')}`),
         q('What if I am late for my pickup?', 'Call the shop at 450-372-7177: the order stays ready until closing on the planned day, and you can agree on another time that day. Fresh products cannot be kept beyond that day: let the shop know if you cannot come.'),
       ],
-      changeNote: 'Online ordering, paid at pickup, added.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.commander.en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -281,7 +282,7 @@ const nousTrouver = {
       description: 'Adresse, heures et stationnement de la Pâtisserie Coco Vanille, au 3, rue Court, au centre-ville de Granby. Itinéraire Google Maps ou Plans et téléphone.',
       h1: 'Nous trouver au 3, rue Court, au centre-ville de Granby',
       answer:
-        `La Pâtisserie Coco Vanille est au 3, rue Court, au centre-ville de Granby, au Québec; téléphone : 450-372-7177. Heures, selon sa fiche Google relevée le 27 octobre 2026 : ${HOURS_FR}. Stationnement et itinéraires ci-dessous.`,
+        `La Pâtisserie Coco Vanille est au 3, rue Court, au centre-ville de Granby, au Québec; téléphone : 450-372-7177. Heures, selon sa fiche Google relevée le 23 décembre 2026 : ${HOURS_FR}. Stationnement et itinéraires ci-dessous.`,
       sections: [
         s('Quelles sont les heures d’ouverture de la Pâtisserie Coco Vanille?', `La Pâtisserie Coco Vanille est ouverte ${OPEN_FR}; elle est fermée ${CLOSED_FR}. Le tableau de cette page, tenu à jour par la boutique, signale aussi les jours fériés et les fermetures exceptionnelles. Les annuaires en ligne affichent parfois d’autres horaires; le tableau de cette page fait foi.`),
         s('Comment se rendre au 3, rue Court?', `Le 3, rue Court est au centre-ville de Granby; les boutons Itinéraire ouvrent l’adresse dans Google Maps ou dans Plans d’Apple. Repère pour trouver la porte : ${fn('repère visuel près de la boutique, approuvé par le propriétaire')}.`),
@@ -298,15 +299,15 @@ const nousTrouver = {
         q('Livrez-vous à Bromont ou à Waterloo?', `Non. Livraison : ${DELIVERY_FR}, au 3, rue Court, à Granby.`),
         q('Acceptez-vous les dollars américains?', `Les prix sont en dollars canadiens. Au comptoir : ${fn('devises et modes de paiement acceptés au comptoir')}. Pour payer en dollars américains, demandez à la boutique.`),
       ],
-      changeNote: 'Façons de joindre la boutique et paiement au comptoir précisés.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES['nous-trouver'].fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Hours and address: 3 rue Court, Granby · Coco Vanille',
       description: 'Address, opening hours and parking for Pâtisserie Coco Vanille at 3 rue Court in downtown Granby, Québec. Google Maps or Apple Maps directions and phone number.',
       h1: 'Visit us at 3 rue Court, in downtown Granby',
       answer:
-        `Pâtisserie Coco Vanille is at 3 rue Court in downtown Granby, Québec; phone: 450-372-7177. Hours, from its Google listing as read on October 27, 2026: ${HOURS_EN}. Parking and directions below.`,
+        `Pâtisserie Coco Vanille is at 3 rue Court in downtown Granby, Québec; phone: 450-372-7177. Hours, from its Google listing as read on December 23, 2026: ${HOURS_EN}. Parking and directions below.`,
       sections: [
         s('What are Pâtisserie Coco Vanille’s opening hours?', `Pâtisserie Coco Vanille is open ${OPEN_EN}; it is closed ${CLOSED_EN}. The table on this page, kept up to date by the shop, also shows statutory holidays and exceptional closures. Online directories sometimes show other hours; the table on this page is the reference.`),
         s('How do I get to 3 rue Court?', `3 rue Court is in downtown Granby; the Directions buttons open the address in Google Maps or Apple Maps. Landmark to find the door: ${fn('visual landmark near the shop, approved by the owner')}.`),
@@ -323,8 +324,8 @@ const nousTrouver = {
         q('Do you accept US dollars?', `Prices are in Canadian dollars. At the counter: ${fn('currencies and payment methods accepted at the counter')}. To pay in US dollars, ask the shop.`),
         q('Do you deliver to Bromont or Waterloo?', `No. Delivery: ${DELIVERY_EN}, 3 rue Court, Granby.`),
       ],
-      changeNote: 'Ways to reach the shop and counter payment made clear.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES['nous-trouver'].en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -374,8 +375,8 @@ const zooDeGranby = {
         q('Quelle adresse entrer dans le GPS pour le Zoo de Granby?', 'Pour s’y rendre, le Zoo de Granby donne l’adresse du 1050, boulevard David-Bouchard Nord, à Granby (J2H 0Y6), sur sa page Horaire et directions, où se trouve aussi son horaire : zoodegranby.com/horaire. Pour la boutique, entrez le 3, rue Court, à Granby (J2G 4Y6).'),
         q('Peut-on commander à l’avance pour passer en allant au Zoo?', 'Oui : commandez d’avance par téléphone au 450-372-7177, puis passez au 3, rue Court à l’heure convenue avec la boutique.'),
       ],
-      changeNote: 'Date du calcul du trajet ajoutée au résumé; commande d’avance par téléphone précisée. Trajet calculé le 29 octobre 2026; règles du Zoo et plans de stationnement de la Ville lus le même jour.',
-      contentUpdatedAt: UPDATED_1101,
+      changeNote: PAGE_NOTES['zoo-de-granby'].fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Bakery and café near the Granby Zoo, Québec · Coco Vanille',
@@ -412,8 +413,8 @@ const zooDeGranby = {
         q('What address should I enter in my GPS for the Granby Zoo?', 'For directions, the Granby Zoo gives 1050 boulevard David-Bouchard Nord, Granby (J2H 0Y6), on its Schedule and directions page, which also has its hours: zoodegranby.com/en/schedule. For the shop, enter 3 rue Court, Granby (J2G 4Y6).'),
         q('Can I pre-order pastries for pickup on the way to the Zoo?', 'Yes: order ahead by phone at 450-372-7177, then pick up at 3 rue Court at the time agreed with the shop.'),
       ],
-      changeNote: 'Date of the route calculation added to the summary; ordering ahead by phone made clear. Route calculated on October 29, 2026; the Zoo’s rules and the City’s parking plans were read the same day.',
-      contentUpdatedAt: UPDATED_1101,
+      changeNote: PAGE_NOTES['zoo-de-granby'].en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -443,8 +444,8 @@ const aPropos = {
         q('Où voir des photos de la boutique?', 'Les photos publiées par la boutique sont sur son compte Instagram, @coco_vanillegranby, et sur sa page Facebook, facebook.com/PatisserieCocoVanille. Sur ce site, une photo qui n’est pas celle de la boutique sert d’illustration : elle ne montre pas un de ses produits.'),
         q('Comment joindre la Pâtisserie Coco Vanille?', 'Par téléphone, au 450-372-7177, en personne au 3, rue Court, à Granby, ou avec le bouton « Écrivez-nous » de ce site.'),
       ],
-      changeNote: 'Équipe, lieu de fabrication et façons de joindre la boutique précisés; note sur les photos d’illustration.',
-      contentUpdatedAt: UPDATED_1104,
+      changeNote: PAGE_NOTES['a-propos'].fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'About: pastry shop and bakery in Granby · Coco Vanille',
@@ -467,8 +468,8 @@ const aPropos = {
         q('Where can I see photos of the shop?', 'Photos posted by the shop are on its Instagram account, @coco_vanillegranby, and its Facebook page, facebook.com/PatisserieCocoVanille. On this site, a photo that is not the shop’s own is an illustration: it does not show one of its products.'),
         q('How do I contact Pâtisserie Coco Vanille?', 'By phone at 450-372-7177, in person at 3 rue Court, Granby, or with the “Message us” button on this website.'),
       ],
-      changeNote: 'Team, where products are made and ways to reach the shop made clear; note on illustrative photos.',
-      contentUpdatedAt: UPDATED_1104,
+      changeNote: PAGE_NOTES['a-propos'].en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -572,8 +573,8 @@ const faq = {
         q('Vendez-vous des cartes-cadeaux?', 'Le site ne vend pas de cartes-cadeaux pour l’instant; pour savoir si la boutique en offre au comptoir, appelez au 450-372-7177. Au Québec, la carte-cadeau d’un commerce n’a pas de date d’expiration, et aucuns frais ne peuvent être exigés pour sa délivrance ou son utilisation.'),
         q('Peut-on payer comptant à la cueillette?', `Paiement à la cueillette : ${fn('paiement comptant ou par carte à la cueillette')}.`),
       ],
-      changeNote: 'Commande en ligne, payée à la cueillette, et annulation précisées.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.faq.fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'FAQ: orders, hours and cakes in Granby · Coco Vanille',
@@ -599,8 +600,8 @@ const faq = {
         q('Do you sell gift cards?', 'The website does not sell gift cards for now; to find out whether the shop offers them at the counter, call 450-372-7177. In Québec, a shop’s gift card has no expiry date, and no fee can be charged to issue or use it.'),
         q('Can I pay cash at pickup?', `Payment at pickup: ${fn('cash or card payment at pickup')}.`),
       ],
-      changeNote: 'Online ordering, paid at pickup, and cancellation made clear.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.faq.en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -784,8 +785,8 @@ const gateaux = {
         q('Faut-il un acompte pour un gâteau?', `Non pour un gâteau de la carte commandé en ligne : vous payez ${fn('façon de payer une commande du site')}. Pour un gâteau personnalisé, la boutique peut demander un acompte et vous le dit avant de confirmer.`),
         q('Comment conserver un gâteau à la crème jusqu’au lendemain?', fn('consignes de conservation des gâteaux à la crème')),
       ],
-      changeNote: 'Formats, portions, prix indicatifs, délais et commande en ligne précisés.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.gateaux.fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Birthday cakes to order in Granby, Québec · Coco Vanille',
@@ -807,8 +808,8 @@ const gateaux = {
         q('Is a deposit required for a cake?', `No for a cake from the menu ordered online: you pay ${fn('how a website order is paid')}. For a custom cake, the shop may ask for a deposit and tells you before confirming.`),
         q('How do I keep a cream cake fresh overnight?', fn('storage instructions for cream cakes')),
       ],
-      changeNote: 'Sizes, servings, indicative prices, lead times and online ordering made clear.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.gateaux.en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -837,8 +838,8 @@ const patisseries = {
         q('Peut-on commander des pâtisseries pour un événement?', fn('commandes de pâtisseries pour événements, minimum et délai')),
         q('Avez-vous du salé pour le dîner?', 'Oui : la Pâtisserie Coco Vanille, à Granby, annonce du salé, sur place ou à emporter : des feuilletés, des mini pizzas, des pastillas au poulet et des sandwichs, selon ses publications de septembre 2026. Pour un pique-nique au Zoo de Granby, la page Depuis le Zoo de Granby donne le trajet et les règles du Zoo.'),
       ],
-      changeNote: 'Pâtisseries et salé offerts, conservation et commande précisés.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.patisseries.fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Sweet and savoury pastries in Granby · Coco Vanille',
@@ -860,8 +861,8 @@ const patisseries = {
         q('Can I order pastries for an event?', fn('pastry orders for events, minimum and lead time')),
         q('Do you have savoury food for lunch?', 'Yes: Pâtisserie Coco Vanille in Granby offers savoury food to stay or to go: puff pastries, mini pizzas, chicken pastillas and sandwiches, according to its posts of September 2026. For a picnic at the Granby Zoo, the From the Granby Zoo page gives the route and the Zoo’s rules.'),
       ],
-      changeNote: 'Pastries and savoury food offered, storage and ordering made clear.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.patisseries.en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -1227,8 +1228,8 @@ const prix = {
         q('Le prix est-il le même en boutique et en ligne?', fn('prix identiques en ligne et en boutique ou non')),
         q('Combien coûte un gâteau pour 20 personnes?', `Le prix pour 20 personnes est celui du plus petit format qui donne au moins 20 portions : ${fn('format et prix pour 20 portions')}. Le calculateur de portions fait ce calcul pour vous.`),
       ],
-      changeNote: 'Prix indicatifs ajoutés pour chaque format, avant taxes, avec le prix par portion.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.prix.fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Cake and pastry prices in Granby, Québec · Coco Vanille',
@@ -1251,8 +1252,8 @@ const prix = {
         q('Is the price the same in store and online?', fn('same prices online and in store or not')),
         q('How much is a cake for 20 people?', `The price for 20 people is the price of the smallest size with at least 20 servings: ${fn('size and price for 20 servings')}. The serving calculator does this for you.`),
       ],
-      changeNote: 'Indicative prices added for each size, before taxes, with the price per serving.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.prix.en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -1281,8 +1282,8 @@ const calculateur = {
         q('Le calculateur donne-t-il le prix?', 'Oui : chaque format proposé affiche son prix et son prix par portion.'),
         q('Comment commander le format proposé?', 'Choisissez ce format sur la page du gâteau ou sur la page Commander; le calendrier propose la première date de cueillette possible.'),
       ],
-      changeNote: 'Portions par format ajoutées au calcul.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.calculateur.fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Cake serving calculator · Pâtisserie Coco Vanille, Granby',
@@ -1303,8 +1304,8 @@ const calculateur = {
         q('What about 50 guests or more?', `For a large number of guests, call 450-372-7177: the shop suggests a size or several cakes. Largest size offered: ${fn('largest cake size offered')}.`),
         q('Does the calculator show the price?', 'Yes: each size suggested shows its price and its price per serving.'),
       ],
-      changeNote: 'Servings per size added to the calculation.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.calculateur.en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -1403,8 +1404,8 @@ const gateauPourDemain = {
         q('Peut-on commander pour un lendemain de fermeture?', `Non : la boutique vous propose la prochaine journée ouverte. Elle est fermée ${CLOSED_FR}; les autres jours de fermeture, fériés ou exceptionnels, sont signalés dans le tableau des heures.`),
         q('Peut-on écrire un message sur un gâteau pour demain?', fn('message possible sur un gâteau pour le lendemain')),
       ],
-      changeNote: 'Commande pour le lendemain par téléphone et formats offerts précisés.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES['gateau-pour-demain'].fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Cake for tomorrow in Granby · Pâtisserie Coco Vanille',
@@ -1425,8 +1426,8 @@ const gateauPourDemain = {
         q('Can I order for tomorrow if the shop is closed tomorrow?', `No: the shop offers the next open day. It is closed ${CLOSED_EN}; other closures, statutory holidays or exceptional, are shown in the hours table.`),
         q('Can you write a message on a cake for tomorrow?', fn('message possible on a next-day cake')),
       ],
-      changeNote: 'First English version.',
-      contentUpdatedAt: UPDATED_1101,
+      changeNote: PAGE_NOTES['gateau-pour-demain'].en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -1456,8 +1457,8 @@ const buches = {
         q('Que se passe-t-il quand les bûches sont complètes?', `La page affiche « Complet » et les dates de cueillette disparaissent du calendrier. Liste d’attente : ${fn('liste d’attente offerte ou non')}.`),
         q('Faut-il payer à la précommande?', `Une bûche commandée sur ce site se paie ${fn('façon de payer une commande du site')}. Si la boutique doit annuler une précommande, elle vous appelle, et rien ne reste à votre charge.`),
       ],
-      changeNote: 'Bûches de Noël, formats, prix indicatifs et dates de cueillette ajoutés.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: PAGE_NOTES.buches.fr,
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Yule logs in Granby, Québec · Pâtisserie Coco Vanille',
@@ -1479,8 +1480,8 @@ const buches = {
         q('What happens when the Yule logs are sold out?', `The page shows “Sold out” and the pickup dates disappear from the calendar. Waiting list: ${fn('waiting list offered or not')}.`),
         q('Do I pay when I pre-order?', `A Yule log ordered on this website is paid ${fn('how a website order is paid')}. If the shop has to cancel a pre-order, it calls you, and you owe nothing.`),
       ],
-      changeNote: 'First English version.',
-      contentUpdatedAt: UPDATED_1101,
+      changeNote: PAGE_NOTES.buches.en,
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }

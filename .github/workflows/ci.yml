@@ -1,7 +1,8 @@
 # CI · every pull request and every push to the main line (plan v1 §12, research/19 §1.2). Red = no merge.
-# app:   Postgres → npm ci → migrate (empty database) → seed → build → unit tests → server (APP_ROLE=all)
-#        → Playwright (public) → demo seeds → Playwright (ordering flow, admin) → demo data removed
-#        → rank-first gate (audit + links; only [[FACT NEEDED]] markers may fail) → reports
+# app:   Postgres → npm ci → migrate (empty database) → the shop's content, as on a new server (panel-install.sh)
+#        → build → unit tests → server (APP_ROLE=all) → Playwright (public) → demo seeds → Playwright (ordering
+#        flow, admin) → demo data removed → rank-first gate (audit + links; only [[FACT NEEDED]] markers may fail)
+#        → reports
 # infra: shellcheck, nginx -t on infra/nginx, docker compose config, Dockerfile checks
 name: CI
 
@@ -42,7 +43,7 @@ jobs:
       CI: 'true'
       NEXT_TELEMETRY_DISABLED: '1'
       DATABASE_URI: postgres://cv:cv@127.0.0.1:5432/coco_ci
-      # Throwaway: CI data is the seed (verified facts only), nothing to protect.
+      # Throwaway: CI data is the seeds' public content, nothing to protect.
       PAYLOAD_SECRET: ci-${{ github.run_id }}-${{ github.run_attempt }}
       PAYLOAD_CONFIG_PATH: src/payload.config.js
       APP_ROLE: all
@@ -76,8 +77,10 @@ jobs:
       - name: Migrate the empty database
         run: NODE_ENV=production npm run migrate
 
-      - name: Seed the CI database (verified facts only, no schema push)
-        run: NODE_ENV=production npm run seed
+      # The same seeds, in the same order, as a new server: pages, whole catalogue, prices and answers, Journal.
+      # Without the last three, the pages that wait for a price or an answer do not exist and nothing tests them.
+      - name: Seed the shop's content (no schema push)
+        run: for s in seed seed:catalogue seed:launch seed:journal; do NODE_ENV=production npm run "$s"; done
 
       - name: Build
         run: npx next build
@@ -117,12 +120,12 @@ jobs:
           npx playwright test --project=public test/e2e/ordering.spec.js
           npx playwright test --project=admin
 
-      - name: Remove the demo data, re-seed the verified facts
+      - name: Remove the demo data, put the shop's content back
         if: always()
         run: |
           SEED_DEMO=clean npm run seed:studio-demo
           SEED_DEMO=clean npm run seed:demo
-          NODE_ENV=production npm run seed
+          for s in seed seed:catalogue seed:launch seed:journal; do NODE_ENV=production npm run "$s"; done
 
       - name: rank-first gate (audit + links)
         run: node scripts/gate.mjs --base http://localhost:3000 --out reports/gate

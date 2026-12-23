@@ -1,6 +1,6 @@
 // Background worker process (APP_ROLE=worker): `npm run worker`. Every 5 s: due messages, expired holds and
 // quotes, orders not picked up after closing. Once a minute: Journal posts due today. Once a night (first tick after
-// 3 h, Granby time): retention.
+// 3 h, Granby time): retention, and yesterday's display case.
 // WORKER_ONCE=1 runs every job once (nightly included) and exits: used by the e2e test and by cron checks.
 import { getPayload } from 'payload'
 import config from '../payload.config.js'

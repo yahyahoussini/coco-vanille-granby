@@ -1,9 +1,11 @@
 // What the price list of 2026-12-07 and the hours of 2026-12-23 left behind, found by reading every page of the site
 // after them: answers that still gave the classic cakes in inches (they now go by number of people) or 95 $ for 20
-// people, the Yule-log pre-orders spoken of as open (they closed on December 18), the holiday hours, and the Journal's
-// posts that quote the shop's hours. The new words live where a fresh install reads them (lib/facts-proposals.js,
-// journal-posts.json); this module holds the old ones, so the data migration changes a text only while it is still the
-// seed's own. Pure module: the unit tests read it.
+// people, the Yule-log pre-orders spoken of as open (they closed on December 18), the holiday hours, the day the Google
+// listing was read, and the Journal's posts that quote the shop's hours. Also two sentences of November 2 and 5 that only
+// ever changed in the seed: a site already live kept the old ones. The new words live where a fresh install reads them
+// (lib/facts-proposals.js, content.js, catalogue-data.js, journal-posts.json); this module holds the old ones, so the data
+// migration changes a text only while it is still the seed's own. Pure module: the unit tests read it.
+import { frTypo } from '../lib/typo.js'
 import { fixSundayHours } from './hours-2026-12-23.js'
 
 const PHONE = '450-372-7177'
@@ -25,31 +27,71 @@ export const OLD_ANSWERS = {
 const plain = (s) => String(s ?? '').replace(/[\s\u00a0\u202f]+/g, ' ').trim()
 export const isOldAnswer = (key, locale, text) => Boolean(OLD_ANSWERS[key]) && plain(text) === plain(OLD_ANSWERS[key][locale])
 
-// The Journal quotes the shop's hours with the day the Google listing was read: Sunday closes at 16 h, read on 2026-12-23.
-// Only a sentence that gives the old Sunday hours changes, with the date beside it. The post then says « Mis à jour le
-// 23 décembre 2026 » and, at its foot, what was updated.
-export const POSTS_UPDATED = '2026-12-23'
+// Pages and posts say the day the hours were read on the Google listing: read again on 2026-12-23.
+export const READ_AGAIN = '2026-12-23'
+const S = '[\\s\\u00a0\\u202f]'
+const FR_READ = new RegExp(`(fiche${S}Google[^.;]{0,40}?)27(${S})octobre(${S})2026`, 'g')
+const EN_READ = new RegExp(`(Google${S}listing[^.;]{0,40}?)October(${S})27,(${S})2026`, 'g')
+export const fixReadDay = (text) =>
+  typeof text === 'string' ? text.replace(FR_READ, (m, before, s1, s2) => `${before}23${s1}décembre${s2}2026`).replace(EN_READ, (m, before, s1, s2) => `${before}December${s1}23,${s2}2026`) : text
+
+// Old sentence → new one, in each language: « À propos », once no picture carried a notice any more (owner's decision,
+// 2026-11-04), and the raspberry cake, described as its photo shows it.
+export const SENTENCES = {
+  fr: [
+    ['toute photo qui n’est pas celle de la boutique porte la mention « Photo d’illustration ».', 'une photo qui n’est pas celle de la boutique sert d’illustration : elle ne montre pas un de ses produits.'],
+    ['Un gâteau rond couvert de crème et de copeaux blancs, couronné de framboises.', 'Un gâteau rond couvert de rosaces de crème et de copeaux blancs, couronné de framboises, avec un message « Bonne fête ».'],
+  ],
+  en: [
+    ['any photo that is not the shop’s own is labelled “Illustrative photo”.', 'a photo that is not the shop’s own is an illustration: it does not show one of its products.'],
+    ['A round cake covered in cream and white shavings, crowned with raspberries.', 'A round cake covered in cream rosettes and white shavings, crowned with raspberries, with a "Bonne fête" message.'],
+  ],
+}
+const loose = (sentence) => new RegExp(sentence.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, S), 'g')
+const PAIRS = Object.fromEntries(Object.entries(SENTENCES).map(([locale, list]) => [locale, list.map(([from, to]) => [loose(from), locale === 'fr' ? frTypo(to) : to])]))
+export const fixSentences = (text, locale) => (typeof text === 'string' ? (PAIRS[locale] || []).reduce((out, [from, to]) => out.replace(from, () => to), text) : text)
+
+// A string, or every string of a document (sections, FAQ): ids and other values stay as they are.
+const deep = (value, fix) => {
+  if (typeof value === 'string') return fix(value)
+  if (Array.isArray(value)) return value.map((v) => deep(v, fix))
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, deep(v, fix)]))
+  return value
+}
+export const fixPageDeep = (value, locale) => deep(value, (text) => fixSentences(fixReadDay(fixSundayHours(text)), locale))
+
+// The pages whose words changed that day (their own, or an answer they show), with the line that says what: « Mis à jour
+// le 23 décembre 2026 » and « Note de mise à jour ». content.js writes the same.
+const HOURS_NOTE = { fr: 'Heures de la boutique mises à jour : le dimanche jusqu’à 16 h, et l’horaire de Noël.', en: 'Shop hours updated: Sunday until 4 p.m., and the Christmas hours.' }
+export const PAGE_NOTES = {
+  home: HOURS_NOTE,
+  carte: { fr: 'Pâtisseries ajoutées et produits de saison mis à jour.', en: 'Pastries added and seasonal products updated.' },
+  commander: HOURS_NOTE,
+  'nous-trouver': HOURS_NOTE,
+  'zoo-de-granby': { fr: 'Heures de la boutique mises à jour. Trajet calculé le 29 octobre 2026; règles du Zoo et plans de stationnement de la Ville lus le même jour.', en: 'Shop hours updated. Route calculated on October 29, 2026; the Zoo’s rules and the City’s parking maps read the same day.' },
+  'a-propos': { fr: 'Équipe, lieu de fabrication et façons de joindre la boutique précisés; note sur les photos d’illustration.', en: 'Team, where products are made and ways to reach the shop made clear; note on illustrative photos.' },
+  faq: { fr: 'Heures de la boutique, formats et prix des gâteaux classiques mis à jour.', en: 'Shop hours, and the sizes and prices of the classic cakes, updated.' },
+  gateaux: { fr: 'Formats et prix des gâteaux classiques, selon la liste de prix de la boutique.', en: 'Sizes and prices of the classic cakes, from the shop’s own price list.' },
+  patisseries: { fr: 'Pâtisseries et prix ajoutés, selon la liste de prix de la boutique.', en: 'Pastries and prices added, from the shop’s own price list.' },
+  prix: { fr: 'Prix des gâteaux classiques et des pâtisseries, selon la liste de prix de la boutique.', en: 'Prices of the classic cakes and pastries, from the shop’s own price list.' },
+  calculateur: { fr: 'Formats mis à jour : gâteaux classiques pour 6, 8, 10 ou 12 personnes.', en: 'Sizes updated: classic cakes for 6, 8, 10 or 12 people.' },
+  'gateau-pour-demain': { fr: 'Formats offerts pour le lendemain mis à jour : pour 6, 8, 10 ou 12 personnes.', en: 'Sizes offered for the next day updated: for 6, 8, 10 or 12 people.' },
+  buches: { fr: 'Précommandes de Noël 2026 terminées depuis le 18 décembre.', en: 'Christmas 2026 pre-orders closed since December 18.' },
+}
+
+// The Journal: only the hours and the day beside them. The post then says « Mis à jour le 23 décembre 2026 » and, at its
+// foot, what was updated.
 export const POST_NOTE = {
   fr: 'Heures de la boutique mises à jour le 23 décembre 2026 (le dimanche, jusqu’à 16 h).',
   en: 'Shop hours updated on December 23, 2026 (Sunday until 4 p.m.).',
 }
-const S = '[\\s\\u00a0\\u202f]'
-const FR_DAY = new RegExp(`27(${S})octobre(${S})2026`, 'g')
-const EN_DAY = new RegExp(`October(${S})27,(${S})2026`, 'g')
-export function fixPostText(text) {
-  const next = fixSundayHours(text)
-  return next === text ? text : next.replace(FR_DAY, '23$1décembre$22026').replace(EN_DAY, 'December$123,$22026')
-}
-export function fixPostDeep(value) {
-  if (typeof value === 'string') return fixPostText(value)
-  if (Array.isArray(value)) return value.map(fixPostDeep)
-  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fixPostDeep(v)]))
-  return value
-}
-// A source line: the hours, the day it was read, and no « relayée par l'exploitant » (the listing itself was read).
+export const fixPostText = (text) => fixReadDay(fixSundayHours(text))
+export const fixPostDeep = (value) => deep(value, fixPostText)
+// A source line: the listing as read again that day, and no « relayée par l'exploitant ».
 export function fixPostSource(source) {
   const label = fixSundayHours(source?.label)
-  return label === source?.label ? source : { ...source, label: label.replace(', relayée par l’exploitant', ''), date: POSTS_UPDATED }
+  if (label !== source?.label) return { ...source, label: label.replace(', relayée par l’exploitant', ''), date: READ_AGAIN }
+  return /^Fiche Google .*heures d’ouverture/.test(String(label || '').replace(/\u00a0/g, ' ')) && source.date === '2026-10-27' ? { ...source, date: READ_AGAIN } : source
 }
 
 // Off the menu until next year: « Remettre » in Studio › Produits › Retirés brings it back in one tap.

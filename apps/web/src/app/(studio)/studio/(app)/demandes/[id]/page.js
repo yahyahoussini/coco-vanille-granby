@@ -15,6 +15,8 @@ import { Flash } from '@/components/studio/Flash'
 
 export const metadata = { title: 'Donner un prix · Coco Studio' }
 
+// The decorated cakes as priced on the site: a starting point for a price on request.
+const PRICE_HINT = 'À titre de repère : un gâteau décoré de 6 po est à 65 $, de 8 po à 85 $, de 10 po à 125 $ (voir Produits).'
 const STATUS_WORDS = { quoted: 'soumission envoyée', deposit_paid: 'acompte reçu', confirmed: 'confirmée', declined: 'refusée', expired: 'expirée' }
 
 // « Donner un prix » (16 §3.4, F6): total before taxes → deposit and balance → recap → « Envoyer le lien d'acompte ».
@@ -75,7 +77,7 @@ export default async function Chiffrer({ params, searchParams }) {
           <div className="field">
             <label htmlFor="price">Prix convenu, avant taxes</label>
             <input id="price" name="price" type="text" inputMode="decimal" autoComplete="off" placeholder="ex. 120" required />
-            <span className="hint">À titre de repère : un gâteau décoré de 6 po est à 65 $, de 8 po à 85 $, de 10 po à 125 $ (voir Produits).</span>
+            <span className="hint">{PRICE_HINT}</span>
           </div>
           <fieldset className="field">
             <legend>Taxes</legend>
@@ -126,7 +128,7 @@ export default async function Chiffrer({ params, searchParams }) {
           <div className="field">
             <label htmlFor="price">Prix total, avant taxes</label>
             <input id="price" name="price" type="text" inputMode="decimal" autoComplete="off" placeholder="ex. 120" required />
-            <span className="hint">Grille de prix : {toGive('grille de prix des gâteaux sur demande')}</span>
+            <span className="hint">{PRICE_HINT}</span>
           </div>
           <fieldset className="field">
             <legend>Taxes (selon le comptable)</legend>

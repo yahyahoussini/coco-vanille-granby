@@ -68,9 +68,7 @@ describe('bakeryNode', () => {
     assert.equal(bakery['@id'], BAKERY_ID)
   })
 
-  // Known gap in lib/schema.js clean(): a nested node left with only "@type" is kept.
-  // Reported to the integrator; flip to a normal test once clean() drops type-only nodes.
-  test('an address made only of @type is removed', { todo: 'lib/schema.js clean() keeps @type-only nodes' }, () => {
+  test('an address made only of @type is removed', () => {
     const bakery = graph([bakeryNode(undefined, undefined, 'fr')])['@graph'][0]
     assert.equal(bakery.address, undefined)
   })

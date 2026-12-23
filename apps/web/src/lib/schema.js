@@ -7,16 +7,15 @@ import { localParts, addDays } from './studio/time.js'
 export const BAKERY_ID = `${SITE_ORIGIN}/#bakery`
 export const WEBSITE_ID = `${SITE_ORIGIN}/#website`
 
+// A node left with nothing but its type says nothing.
+const says = (v) => !(v && typeof v === 'object') || (Array.isArray(v) ? v.length > 0 : Object.keys(v).some((k) => k !== '@type'))
 const clean = (obj) => {
   if (Array.isArray(obj)) return obj.map(clean).filter((v) => v !== undefined)
   if (obj && typeof obj === 'object') {
     const out = {}
     for (const [k, v] of Object.entries(obj)) {
       const c = clean(v)
-      if (c === undefined) continue
-      if (Array.isArray(c) && c.length === 0) continue
-      if (c && typeof c === 'object' && !Array.isArray(c) && Object.keys(c).length === 0) continue
-      out[k] = c
+      if (c !== undefined && says(c)) out[k] = c
     }
     return out
   }
