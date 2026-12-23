@@ -60,7 +60,7 @@ test.describe('roles enforced on the server', () => {
   test('Comptoir cannot refund, cancel or change a price', async ({ page }) => {
     await login(page, LEA, 'telephone')
     await expect(page.getByRole('navigation', { name: 'Écrans' }).getByRole('link')).toHaveText([/Aujourd’hui/, /Commandes/, /Vitrine/, /Plus/])
-    for (const type of ['order.refund', 'order.cancel', 'product.price', 'product.allergens', 'product.tax', 'request.quote']) {
+    for (const type of ['order.refund', 'order.cancel', 'product.formats', 'product.allergens', 'product.tax', 'request.quote']) {
       const r = await action(page, type, { orderId: 1, productId: 1 })
       expect(r.status, type).toBe(403)
       expect(r.body.code).toBe('forbidden')
@@ -69,7 +69,7 @@ test.describe('roles enforced on the server', () => {
 
   test('money and people actions need a fresh identity check', async ({ page }) => {
     await login(page, MARC)
-    const r = await action(page, 'product.price', { productId: 1, variantIndex: 0, price: '9' })
+    const r = await action(page, 'product.formats', { productId: 1 })
     expect(r.status).toBe(401)
     expect(r.body.code).toBe('step_up')
   })

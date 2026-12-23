@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { t, longDate, officerTitle, keepTogether } from '@/lib/i18n'
 import { pathFor, SITE_ORIGIN } from '@/lib/routes'
 import { getProducts, getCategories, getAllergens, payloadClient } from '@/lib/data'
+import { pricesDate } from '@/lib/product-dates'
 import { Fact } from '../site/Fact'
 import { HoursTable } from '../site/HoursTable'
 import { OpenNow } from '../site/OpenNow'
@@ -13,7 +14,7 @@ import { hoursSummary, pillSchedule } from '../site/hours'
 import { vitrinePhotoOf } from '@/lib/studio/vitrine'
 import { localParts } from '@/lib/studio/time'
 import { longDayLabel } from '@/lib/ordering/labels'
-import { parseGuests, matchSizes, seasonState, monthYear, fromPriceCents, sizeText, priceText, perPortionText } from '../site/offer'
+import { parseGuests, matchSizes, seasonState, seasonLine, monthYear, fromPriceCents, sizeText, priceText, perPortionText } from '../site/offer'
 import { orderingTemplates } from './ordering'
 import { Icon, CATEGORY_ICON } from '../site/Icon'
 import { Ornament } from '../site/Ornament'
@@ -255,9 +256,9 @@ async function PricesTemplate(props) {
   const { locale } = props
   const s = t(locale)
   const o = s.offer
-  const [products, categories] = await Promise.all([getProducts({ locale }), getCategories(locale)])
+  const [products, categories, lastPriced] = await Promise.all([getProducts({ locale }), getCategories(locale), payloadClient().then(pricesDate)])
   const priced = products.filter((p) => fromPriceCents(p) !== null)
-  const asOf = priced.map((p) => p.updatedAt).filter(Boolean).sort().at(-1)
+  const asOf = priced.length > 0 ? lastPriced : null
   const groups = categories
     .map((c) => ({ category: c, products: products.filter((p) => p.productionCategory === c.productionCategory && (p.variants || []).length) }))
     .filter((g) => g.products.length)
@@ -289,7 +290,8 @@ async function CalculatorTemplate(props) {
   const c = s.calc
   const asked = query?.invites !== undefined && query?.invites !== ''
   const guests = parseGuests(query?.invites)
-  const cakes = await getProducts({ locale, productionCategory: 'gateaux' })
+  // An answer is a cake that can still be ordered: none whose season's pre-orders are closed.
+  const cakes = (await getProducts({ locale, productionCategory: 'gateaux' })).filter((p) => !seasonLine(p, locale))
   const { known, matches, largest } = matchSizes(cakes, guests)
   const action = pathFor(page.key, locale)
   const best = matches[0]
@@ -360,7 +362,7 @@ async function SeasonalTemplate(props) {
   const payload = await payloadClient()
   const season = (await payload.find({ collection: 'seasons', where: { key: { equals: page.season } }, locale, limit: 1, depth: 0 })).docs[0] || null
   const products = season
-    ? (await payload.find({ collection: 'products', where: { season: { equals: season.id }, _status: { equals: 'published' } }, locale, limit: 50, depth: 1, sort: 'title' })).docs
+    ? (await payload.find({ collection: 'products', where: { season: { equals: season.id }, _status: { equals: 'published' }, availability: { not_equals: 'discontinued' } }, locale, limit: 50, depth: 1, sort: 'title' })).docs
     : []
   const st = seasonState(season, { products })
   const label = st.state === 'over' ? se.over(monthYear(st.back, locale)) : st.closed ? se.closed : se[st.state]
@@ -376,7 +378,7 @@ async function SeasonalTemplate(props) {
           <p>
             {st.state === 'soon' && <>{se.opensOn} {date(st.opens)}.</>}
             {st.state === 'open' && <>{se.closesOn} {date(st.closes)}.</>}
-            {(st.state === 'full' || st.state === 'over') && <>{se.closedOn} {date(st.closes)}.</>}
+            {(st.closed || st.state === 'over') && <>{se.closedOn} {date(st.closes)}.</>}
           </p>
         )}
         {st.left?.length > 0 && st.state !== 'over' && (

@@ -5,6 +5,10 @@ import { upcomingSpecialDays } from './hours'
 
 const ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
+// « Vendredi 1er janvier · Jour de l’An »: a capital at the start of the row only (the stylesheet's `capitalize` gave one to
+// every word).
+const capital = (text) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
+
 function specialText(day, s, locale) {
   if (day.state === 'closed') return s.closed
   if (day.opens && day.closes && (day.state === 'special' || day.state === 'open')) return `${clock(day.opens, locale)} – ${clock(day.closes, locale)}`
@@ -32,7 +36,7 @@ function weekRows(rows, s, locale, compact) {
 export function HoursTable({ shop, locale, compact = false }) {
   const s = t(locale)
   const rows = shop?.hours || []
-  const special = upcomingSpecialDays(shop)
+  const special = upcomingSpecialDays(shop, { locale })
   return (
     <>
       {rows.length ? (
@@ -42,7 +46,7 @@ export function HoursTable({ shop, locale, compact = false }) {
             {weekRows(rows, s, locale, compact).map(({ days, text }) => (
               <tr key={days[0]} data-days={days.join(' ')}>
                 <th scope="row" data-today-label={s.shell.today}>
-                  {days.length > 1 ? `${s.weekdays[days[0]]} – ${s.weekdays[days.at(-1)]}` : s.weekdays[days[0]]}
+                  {capital(days.length > 1 ? `${s.weekdays[days[0]]} – ${s.weekdays[days.at(-1)]}` : s.weekdays[days[0]])}
                 </th>
                 <td>{text}</td>
               </tr>
@@ -59,7 +63,7 @@ export function HoursTable({ shop, locale, compact = false }) {
             {special.map((day) => (
               <tr key={day.date} className={`special-${day.state}`}>
                 <th scope="row">
-                  <time dateTime={day.date}>{longDayLabel(day.date, locale)}</time>
+                  <time dateTime={day.date}>{capital(longDayLabel(day.date, locale))}</time>
                   {day.label && <span className="small"> · {day.label}</span>}
                 </th>
                 <td>{specialText(day, s, locale)}</td>

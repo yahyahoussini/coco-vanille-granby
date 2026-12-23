@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { parseArgs } from 'node:util'
 import { PAGES, esEnabled } from '../src/lib/routes.js'
-import { gatePages, siteConfig, internalLinks, sitemapPaths, classifyAudit, linkFails, ownerTodo, todoMarkdown } from './gate-lib.mjs'
+import { gatePages, siteConfig, asSite, internalLinks, sitemapPaths, classifyAudit, linkFails, ownerTodo, todoMarkdown } from './gate-lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const tools = resolve(here, '../../../tools')
@@ -47,7 +47,7 @@ const fileFor = (root, path) => (path.endsWith('/') ? join(root, path, 'index.ht
 async function get(path) {
   try {
     const res = await fetch(`${base}${path}`, { headers, redirect: 'manual', signal: AbortSignal.timeout(30_000) })
-    return { status: res.status, location: res.headers.get('location'), type: res.headers.get('content-type') || '', body: await res.text() }
+    return { status: res.status, location: res.headers.get('location'), type: res.headers.get('content-type') || '', body: asSite(await res.text(), base) }
   } catch (e) {
     return { status: 0, error: e.message, body: '' }
   }
@@ -151,7 +151,7 @@ if (!existsSync(auditJson)) {
   console.error(`audit.mjs did not write a report (exit ${audit.status})`)
   process.exit(2)
 }
-const { marker, real } = classifyAudit(JSON.parse(readFileSync(auditJson, 'utf8')), htmlByPath)
+const { marker, known, real } = classifyAudit(JSON.parse(readFileSync(auditJson, 'utf8')), htmlByPath, PAGES)
 
 step('tools/links.mjs (internal links)')
 const links = run('links.mjs', [linksDir, '--config', configFile, '--json', join(out, 'links.json')])
@@ -167,6 +167,7 @@ const summary = {
   pages: Object.keys(htmlByPath).length,
   hidden,
   markerFails: marker.length,
+  known,
   failures,
   ownerTodo: todo,
   pass: failures.length === 0,
@@ -178,7 +179,7 @@ todo.forEach((t, i) => console.log(`  ${String(i + 1).padStart(2)}. ${t.fact}  �
 if (hidden.length) console.log(`  Not published yet (404): ${hidden.join(', ')}`)
 
 step('Gate result')
-console.log(`  ${summary.pages} pages audited · ${marker.length} FAIL(s) explained by [[FACT NEEDED]] markers · ${failures.length} other FAIL(s)`)
+console.log(`  ${summary.pages} pages audited · ${marker.length} FAIL(s) explained by [[FACT NEEDED]] markers · ${known.length} known (gate.json: articles in French only, product pages that look alike) · ${failures.length} other FAIL(s)`)
 for (const f of failures) console.log(`  ✗ ${f.where}: ${f.message}`)
 console.log(`  Reports: ${out}/{gate.json,audit.json,links.json,owner-todo.md}`)
 console.log(failures.length ? '\nGATE FAIL' : '\nGATE PASS (only owner facts are missing)')

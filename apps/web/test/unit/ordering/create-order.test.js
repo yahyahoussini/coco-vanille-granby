@@ -60,6 +60,59 @@ describe('a reservation (PAYMENT_PROVIDER=counter)', () => {
     assert.ok(codes(noTerms).includes('terms_required'))
   })
 
+  test('the same checkout sent twice is one order; another time, box or phone is another order', async () => {
+    const sent = (over = {}) => createOrder(payload, web({ boxToken: 'boite-de-julie', ...over }))
+    const first = await sent()
+    const twice = await sent({ now: new Date(NOW.getTime() + 2 * 1000) })
+    const back = await sent({ now: new Date(NOW.getTime() + 5 * 60 * 1000) })
+    const others = [await sent({ boxToken: 'une-autre-boite' }), await sent({ pickup: { date: '2026-10-29', windowStart: '10:30' } }), await sent({ customer: { ...customer, phone: '450 555-0102' } }), await sent({ now: new Date(NOW.getTime() + 45 * 60 * 1000) })]
+    after()
+    assert.deepEqual([twice.order.number, twice.again, back.order.number, back.again], [first.order.number, false, first.order.number, true])
+    assert.deepEqual(others.map((r) => [r.errors.length, r.order.number]), [[0, 1002], [0, 1003], [0, 1004], [0, 1005]])
+    assert.equal(payload.store.orders.length, 5)
+  })
+
+  test('sent again with an allergy note: the note goes on the order already made', async () => {
+    const first = await createOrder(payload, web({ boxToken: 'boite-de-julie' }))
+    const noted = await createOrder(payload, web({ boxToken: 'boite-de-julie', allergyNote: 'Arachides', now: new Date(NOW.getTime() + 60 * 1000) }))
+    const third = await createOrder(payload, web({ boxToken: 'boite-de-julie', now: new Date(NOW.getTime() + 120 * 1000) }))
+    after()
+    assert.deepEqual([noted.order.number, noted.order.allergyNote, third.order.allergyNote], [first.order.number, 'Arachides', 'Arachides'])
+    assert.match(payload.store.orders[0].timeline.at(-1).note, /allergie/)
+    assert.equal(payload.store.orders.length, 1)
+  })
+
+  test('a second allergy note never erases the first: the page does not show it again', async () => {
+    const sent = (allergyNote) => createOrder(payload, web({ boxToken: 'boite-de-julie', allergyNote }))
+    await sent('Arachides')
+    await sent('')
+    const more = await sent('Noix aussi')
+    const same = await sent('Noix aussi')
+    const whole = await sent('Arachides · Noix aussi, enfant de 4 ans')
+    after()
+    assert.deepEqual([more, same, whole].map((r) => r.order.allergyNote), ['Arachides · Noix aussi', 'Arachides · Noix aussi', 'Arachides · Noix aussi, enfant de 4 ans'])
+    assert.equal(payload.store.orders.length, 1)
+  })
+
+  test('both ways to pay: back from the card page to pay at pickup, the reservation is made', async () => {
+    after()
+    await payload.updateGlobal({ slug: 'payment-settings', data: { counterEnabled: true } })
+    const pay = (method) => createOrder(payload, web({ boxToken: 'boite-de-julie', payment: { method } }))
+    const card = await pay('en-ligne')
+    const cardAgain = await pay('en-ligne')
+    const counter = await pay('comptoir')
+    const last = await pay('en-ligne')
+    assert.deepEqual([card, cardAgain, counter, last].map((r) => [r.order?.number, r.order?.status]), [[1001, 'pending_payment'], [1001, 'pending_payment'], [1002, 'paid'], [1002, 'paid']])
+  })
+
+  test('a cancelled order does not stand in the way of a new one', async () => {
+    const first = await createOrder(payload, web({ boxToken: 'boite-de-julie' }))
+    payload.store.orders[0].status = 'cancelled'
+    const second = await createOrder(payload, web({ boxToken: 'boite-de-julie' }))
+    after()
+    assert.notEqual(second.order.number, first.order.number)
+  })
+
   test('takes a place on the day: the slot is gone for the next customer', async () => {
     const days = () => availableWindows(payload, { date: '2026-10-29', items: [{ productId: 11, qty: 1 }], now: NOW })
     const before = (await days()).find((w) => w.start === '10:15').remaining
@@ -132,6 +185,11 @@ describe('createOrder', () => {
     const r = await createOrder(payload, web({ items: [{ productId: 11, qty: 1 }], pickup: { date: '2026-10-29', windowStart: '11:00' } }))
     assert.equal(r.errors[0].code, 'capacity_full')
     assert.equal(r.errors[0].nextDay, '2026-10-30')
+  })
+
+  test('a payment link opens the checkout of a language the site answers (Spanish is off: French)', async () => {
+    const es = await createOrder(payload, web({ locale: 'es', consent: { terms: true, frenchFirst: true, termsVersion: 'v1' } }))
+    assert.match(es.paymentLink, /^http:\/\/localhost:3000\/commander\/paiement\/\?commande=/)
   })
 
   test('ordering disabled or paused: the web is refused, Studio phone orders still go through', async () => {

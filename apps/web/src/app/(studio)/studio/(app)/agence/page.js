@@ -11,12 +11,13 @@ export const metadata = { title: 'Agence · Coco Studio' }
 export default async function Agence() {
   const ctx = await studioPage('agence')
   const now = new Date()
-  const [gates, scoreboard, system, questions, log] = await Promise.all([
+  const [gates, scoreboard, system, questions, log, devices] = await Promise.all([
     readReport('gates.json'),
     readReport('scoreboard.json'),
     systemTile(ctx.payload, { now }),
     ctx.payload.find({ collection: 'questions', where: { status: { equals: 'new' } }, sort: '-createdAt', limit: 20, depth: 0, ...ctx.as }),
     ctx.payload.find({ collection: 'audit-log', sort: '-createdAt', limit: 20, depth: 0, ...ctx.as }),
+    ctx.payload.count({ collection: 'push-subscriptions', overrideAccess: true }),
   ])
   const failing = (gates || []).filter((g) => g.status !== 'pass')
   return (
@@ -94,7 +95,7 @@ export default async function Agence() {
       <section aria-labelledby="integrations">
         <h2 id="integrations">Intégrations</h2>
         <ul className="rows card">
-          {integrations(process.env, { stripe: (await paymentOptions(ctx.payload)).connected }).map((i) => (
+          {integrations(process.env, { stripe: (await paymentOptions(ctx.payload)).connected, devices: devices.totalDocs }).map((i) => (
             <li key={i.key}>
               <span className="grow">{i.label}</span>
               <span className="tag" data-tone={i.ok ? 'ok' : 'warn'}>

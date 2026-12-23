@@ -1,6 +1,6 @@
 // Web Push to the team's own devices (16b §3): the one alert that works while no text or email can leave, and with Studio
-// closed. An order or a request sends one short notice, with no customer's name in it. Each device opts in from Réglages
-// (components/studio/PushToggle.js); iPhones need Studio added to the Home Screen first (iOS 16.4+).
+// closed. An order, a request or a message written on the site sends one short notice, with no customer's name in it. Each
+// device opts in from Réglages (components/studio/PushToggle.js); iPhones need Studio added to the Home Screen first (iOS 16.4+).
 import { createECDH, hkdfSync } from 'node:crypto'
 
 const COLLECTION = 'push-subscriptions'

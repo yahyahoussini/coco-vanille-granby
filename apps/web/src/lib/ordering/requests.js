@@ -1,18 +1,21 @@
 // Custom-cake request form (10 §5.2, 16 §3.4): occasion, guests, date, flavour, cake message, details,
 // up to 3 inspiration photos, an allergy checkbox (always handled by phone, 07 S10), the customer.
 // Stored with answerBy = now + 24 h; the "request received" message is queued by the caller.
-import { localParts, addDays } from '../studio/time.js'
+import { localParts, addDays, hoursFor } from '../studio/time.js'
 import { cleanCustomer } from './customer.js'
-import { newToken, storedDay } from './context.js'
+import { hoursKnown } from './slots.js'
+import { getShopSettings, newToken, storedDay } from './context.js'
 
-export const REQUEST_LIMITS = { occasion: 80, flavour: 120, cakeMessage: 60, details: 1500, guestsMax: 500, photos: 3, photoBytes: 10 * 1024 * 1024, daysAhead: 365 }
+// cakeMessage: the 30 characters the site promises. `typed` leaves room in `details` for the line of l'atelier's drawing.
+export const REQUEST_LIMITS = { occasion: 80, flavour: 120, cakeMessage: 30, details: 1500, typed: 1300, guestsMax: 500, photos: 3, photoBytes: 10 * 1024 * 1024, daysAhead: 365 }
 export const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const ANSWER_HOURS = 24
 
 const text = (v, max) => String(v ?? '').replace(/\r\n/g, '\n').trim().slice(0, max)
 
-// Raw form values → clean values + error codes (field-level). Pure, so the form and the tests share it.
-export function cleanRequest(input = {}, { now = new Date(), locale = 'fr' } = {}) {
+// Raw form values → clean values + error codes (field-level). Pure, so the form and the tests share it. `shop`: its hours
+// refuse a pickup on a day the shop is closed.
+export function cleanRequest(input = {}, { now = new Date(), locale = 'fr', shop = null } = {}) {
   const errors = []
   const today = localParts(now).iso
   const occasion = text(input.occasion, REQUEST_LIMITS.occasion)
@@ -24,6 +27,10 @@ export function cleanRequest(input = {}, { now = new Date(), locale = 'fr' } = {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate)) errors.push({ code: 'date_required', field: 'eventDate' })
   else if (eventDate <= today) errors.push({ code: 'date_too_soon', field: 'eventDate' })
   else if (eventDate > addDays(today, REQUEST_LIMITS.daysAhead)) errors.push({ code: 'date_too_far', field: 'eventDate' })
+  else if (shop && hoursKnown(shop) && !hoursFor(shop, eventDate).intervals.length) errors.push({ code: 'date_closed', field: 'eventDate' })
+  // Said, never cut: half a name on a cake is worse than an error.
+  const cakeMessage = text(input.cakeMessage, 200).replace(/\s+/g, ' ')
+  if ([...cakeMessage].length > REQUEST_LIMITS.cakeMessage) errors.push({ code: 'message_too_long', field: 'cakeMessage' })
   const { customer, errors: ce } = cleanCustomer(input, { requirePhone: true, locale })
   errors.push(...ce)
   const values = {
@@ -31,7 +38,7 @@ export function cleanRequest(input = {}, { now = new Date(), locale = 'fr' } = {
     guests,
     eventDate,
     flavour: text(input.flavour, REQUEST_LIMITS.flavour),
-    cakeMessage: text(input.cakeMessage, REQUEST_LIMITS.cakeMessage).replace(/\s+/g, ' '),
+    cakeMessage,
     details: text(input.details, REQUEST_LIMITS.details),
     hasAllergy: input.hasAllergy === true || input.hasAllergy === 'on' || input.hasAllergy === '1',
     customer,
@@ -60,7 +67,7 @@ export const photosNotKept = (request) => (request?.timeline || []).find((x) => 
 
 // Creates the request (and its private photos). → { request, errors }
 export async function submitRequest(payload, { input = {}, files = [], locale = 'fr', attribution = null, now = new Date() } = {}) {
-  const { values, errors } = cleanRequest(input, { now, locale })
+  const { values, errors } = cleanRequest(input, { now, locale, shop: await getShopSettings(payload) })
   const { photos, errors: photoErrors } = checkPhotos(files)
   errors.push(...photoErrors)
   if (errors.length) return { request: null, errors, values }

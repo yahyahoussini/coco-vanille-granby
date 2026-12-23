@@ -27,6 +27,9 @@ describe('capacity pools', () => {
     assert.equal(poolsCheck([line], '2026-10-31', { pools: pools(), usage }).problems[0].reason, 'capacity_full')
     assert.equal(poolsCheck([productLine(cake(), 0, 1)], '2026-10-31', { pools: pools(), usage }).ok, true)
     assert.equal(poolsCheck([line], '2026-10-31', { pools: [], usage }).problems[0].reason, 'capacity_missing')
+    // More than a whole day's work is not « complet »: no other day would do.
+    assert.equal(poolsCheck([productLine(cake(), 0, 7)], '2026-10-31', { pools: pools(), usage }).problems[0].reason, 'too_many')
+    assert.equal(poolsCheck([line], '2026-10-31', { pools: [{ productionCategory: 'gateaux', defaultPerDay: 0 }], usage }).problems[0].reason, 'capacity_full')
     assert.deepEqual(capacitySummary(pools(), usage, '2026-10-31', 'gateaux'), { date: '2026-10-31', category: 'gateaux', limit: 6, used: 5 })
   })
 
@@ -54,6 +57,8 @@ describe('line blockers (zero invention)', () => {
   test('missing price, tax class, lead time, online flag; messages need the owner’s maximum', () => {
     const p = cake({ variants: [{ label: '8 po' }], taxClass: 'pending', leadTimeHours: 0, onlineOrderable: false, cakeMessageMax: null })
     const codes = lineBlockers(p, productLine(p, 0, 1, { message: 'Bonne fête' }))
+    // By phone, the person taking the order reads what to do about the tax.
+    assert.ok(lineBlockers(cake({ taxClass: 'pending' }), productLine(cake({ taxClass: 'pending' })), { source: 'phone' }).includes('tax_to_choose'))
     for (const c of ['price_missing', 'tax_class_pending', 'lead_time_missing', 'not_online', 'message_not_allowed']) assert.ok(codes.includes(c), c)
     assert.ok(!lineBlockers(p, productLine(p, 0, 1), { source: 'phone' }).includes('not_online'))
     const long = cake()

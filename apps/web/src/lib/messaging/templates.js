@@ -6,6 +6,7 @@ import { money, clock, longDate } from '../i18n.js'
 import { dayOf } from '../studio/time.js'
 import { longDayLabel } from '../ordering/labels.js'
 import { totalsRows } from '../ordering/totals.js'
+import { thanksPath, Q } from '../ordering/paths.js'
 
 const LOCALES = ['fr', 'en', 'es']
 const lang = (l) => (LOCALES.includes(l) ? l : 'fr')
@@ -44,8 +45,7 @@ export function senderFacts(business = {}, { origin = 'https://cocovanille.ca' }
 }
 
 const conditionsPath = { fr: '/conditions-de-vente/', en: '/en/terms-of-sale/', es: '/conditions-de-vente/' }
-const thanksPath = { fr: '/commander/merci/', en: '/en/order/thanks/', es: '/es/pedidos/gracias/' }
-export const thanksUrl = (facts, order) => `${facts.origin}${thanksPath[lang(order.locale)]}?commande=${order.accessToken}`
+export const thanksUrl = (facts, order) => `${facts.origin}${thanksPath(lang(order.locale))}?${Q.order}=${order.accessToken}`
 
 // ---------------------------------------------------------------- SMS (one GSM-7 segment each)
 const STOP = { fr: 'STOP pour ne plus recevoir de textos.', en: 'Reply STOP to opt out.', es: 'Responda STOP para darse de baja.' }

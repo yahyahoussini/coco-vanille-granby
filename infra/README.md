@@ -47,7 +47,7 @@ VPS (Québec) · nginx :80/:443 ──► 127.0.0.1:3001|3011 web-blue|green   (
 | Keys | An `age` key pair made on your laptop (`age-keygen -o coco-backup.key`): the **private** key goes to the password manager + a printed copy in the shop safe, never to the server |
 | GitHub | Admin on `yahyahoussini/coco-vanille-granby` (secrets, environments, packages) |
 | Domain | Registrar/DNS access for `cocovanillegranby.com`. [[FACT NEEDED: registrar, registrant name, renewal date]] |
-| Outside the VPS | Uptime monitor + heartbeat service (Better Stack or Healthchecks.io), Sentry (PII scrubbed), mailbox suite, Amazon SES in ca-central-1 |
+| Outside the VPS | Uptime monitor + heartbeat service (Better Stack or Healthchecks.io), mailbox suite, Amazon SES in ca-central-1 |
 
 ## First deploy, step by step
 
@@ -84,7 +84,7 @@ VPS (Québec) · nginx :80/:443 ──► 127.0.0.1:3001|3011 web-blue|green   (
     bash /opt/coco/production/infra/scripts/backup.sh production
     bash /opt/coco/production/infra/scripts/restore-test.sh production
     ```
-13. **Monitoring.** Uptime checks on `https://cocovanillegranby.com/`, `https://cocovanillegranby.com/svc/health/` (deep: database included), the admin login page and certificate expiry; alert the agency, the owner after 10 minutes down. [[FACT NEEDED: who receives outage alerts, on which phone]]
+13. **Monitoring.** Uptime checks on `https://cocovanille.ca/`, `https://cocovanille.ca/svc/health/` (deep: database included), the admin login page and certificate expiry; alert the agency, the owner after 10 minutes down. [[FACT NEEDED: who receives outage alerts, on which phone]]
 14. **HSTS ramp** (`snippets/coco-hsts.conf`, then `install-nginx.sh`): launch week `max-age=300` → after a week with every host on HTTPS `max-age=86400; includeSubDomains` → a month later `max-age=31536000; includeSubDomains`. No preload (owner decision after 3 months).
 
 ## Shared server on a temporary address
@@ -98,13 +98,13 @@ For a server that already runs other apps (the agency's Hostinger VPS), before t
    ```
 2. **Look, then take a snapshot** (root, both read-only): `bash /opt/coco/src/<sha>/infra/scripts/recon.sh` says what serves the websites already there (nginx, Apache, LiteSpeed, a Docker proxy, a panel), which ports are taken and how much room is left. Then `bash /opt/coco/src/<sha>/infra/scripts/snapshot.sh > /root/coco-before.txt && test -s /root/coco-before.txt` records the other apps' state. Without SSH, from hPanel's browser terminal: `curl -fsSL https://raw.githubusercontent.com/yahyahoussini/coco-vanille-granby/<sha>/infra/scripts/recon.sh | sudo bash`.
 3. **Set up** (root): `DEPLOY_SSH_KEYS="<public key>" bash /opt/coco/src/<sha>/infra/scripts/setup-shared-host.sh --public-host <public> --admin-host <admin> --temporary --email none [--port-base <n>]`: Coco's own account `coco` (DEPLOY_USER), folders, Coco's timers, nginx sites (named `zz-coco-*.conf` so they load after the other sites, without http2 or IPv6 listens, which would change the other sites' sockets; checked live after the reload, put back otherwise), Let's Encrypt after a dry run (`--email none`: no address given to Let's Encrypt). Coco's local ports are base + 1, + 2, + 11, + 12 (3001–3012 by default); when the survey shows them taken, pick another base and give `make-env.sh` the same one. The settings are kept in `/etc/nginx/coco/host.conf`, so `install-nginx.sh` run by hand later stays in shared mode.
-4. **Release folder and `.env`** (as coco: `ssh coco@<ip>`, or `sudo -iu coco` from root): `cp -r /opt/coco/src/<sha>/infra /opt/coco/releases/<sha>`, then `bash /opt/coco/releases/<sha>/scripts/make-env.sh production --public-host <public> --admin-host <admin> --guard show [--port-base <n>]` (fresh secrets, never printed; payments off, messages kept in the log). `show` on the temporary address: every page with the verified facts and a visible badge for each fact still missing, for the owner's review, hidden from search engines; `strict` (only complete pages) with the real domain.
+4. **Release folder and `.env`** (as coco: `ssh coco@<ip>`, or `sudo -iu coco` from root): `cp -r /opt/coco/src/<sha>/infra /opt/coco/releases/<sha>`, then `bash /opt/coco/releases/<sha>/scripts/make-env.sh production --public-host <public> --admin-host <admin> --guard show [--port-base <n>]` (fresh secrets, never printed; payments off, messages kept in the log). Run again later, it keeps the secrets and what someone has set in the file since; only the host names and the options given are written. `show` on the temporary address: every page with the verified facts and a visible badge for each fact still missing, for the owner's review, hidden from search engines; `strict` (only complete pages) with the real domain.
 5. **Build** (as coco): `bash /opt/coco/releases/<sha>/scripts/build-image.sh production /opt/coco/src/<sha> <sha>`. It waits for enough free memory and disk, never uses the host's network, and its heavy steps volunteer as the kernel's first victim if memory runs out.
 6. **Data and accounts before Studio opens** (as coco), so Payload's « create first user » screen is never reachable (certificates are public: scanners find a new host name within minutes; nginx also refuses that screen and its endpoint on the admin host). With `r=/opt/coco/releases/<sha>/scripts`: `bash $r/run-task.sh production migrate --tag <sha>`, `bash $r/run-task.sh production seed --tag <sha>` (the verified facts), `bash $r/run-task.sh production accounts --tag <sha> -e OWNER_EMAIL=… -e AGENCY_EMAIL=… -e AGENCY_NAME=…` (each new password printed once).
 7. **Deploy** (as coco): `bash $r/deploy.sh production <sha>`.
 8. **Timers** (root), started through their units so the jobs run as coco, as they will every night: `systemctl enable --now coco-backup@production.timer coco-restore-test@production.timer && systemctl start coco-backup@production.service coco-restore-test@production.service`, then `journalctl -u coco-backup@production -u coco-restore-test@production --no-pager | tail -30`.
 9. **Proof the others were left alone** (root): `bash /opt/coco/releases/<sha>/scripts/snapshot.sh > /root/coco-after.txt && diff /root/coco-before.txt /root/coco-after.txt`. Besides files, containers and units, it compares how nginx routes each socket (default server, flags), the certificate a client without SNI gets, each service's main pid and start time, out-of-memory kills and package versions. Expected differences only: packages that `setup-shared-host.sh` had to install (new lines, with their units). Any other difference means stop and look.
-10. **Later, the real domain**: `make-env.sh` with the final names, `install-nginx.sh --public-host <domain> --admin-host admin.<domain> --no-temporary --issue-certs none` (it keeps the shared settings), a redeploy, then a 301 from the temporary names. A passkey is tied to the admin host name: add passkeys after the switch.
+10. **Later, the real domain**: `make-env.sh` with the final names and `--guard strict` (left out, the file's `show` stays and the site remains hidden from search engines), `install-nginx.sh --public-host <domain> --admin-host admin.<domain> --no-temporary --issue-certs none` (it keeps the shared settings), a redeploy, then a 301 from the temporary names. A passkey is tied to the admin host name: add passkeys after the switch.
 
 ## CyberPanel server (the agency's Hostinger VPS)
 
@@ -121,10 +121,15 @@ and `admin` in hPanel › Domains › cocovanille.ca.
   GUARD=strict nohup bash /root/panel-install.sh $S cocovanille.ca admin.cocovanille.ca 72.60.92.29 </dev/null >/root/coco-install.log 2>&1 &
   ```
   The database tasks run only the first time (`LIVE_COLOR` empty): a new commit never overwrites what was typed in Studio.
+  `GUARD` forgotten, the server keeps its own value (`PUBLISH_GUARD` in `/opt/coco/production/.env`; `strict` on a new server).
+  `GUARD=show` is for a temporary address only: it hides the whole site from search engines.
+- **Emails and texts:** set the provider and its keys in `/opt/coco/production/.env` (« Environment variables » below), then run
+  the same command again, same commit included: the containers read the file only when they are created. An update keeps these
+  choices, like the secrets, the photos folder and the ports. Card payments need nothing here: Studio › Plus › Paiement.
 - **After a commit that changes copy or catalogue data:** best, a data migration in `apps/web/src/migrations` (deploy.sh runs it after its own dump, and it changes only what is still the agency's text: see `20261223_170000_after_the_price_list.js`). Otherwise, as root, once the install has finished: `runuser -u coco -- bash -c "cd /tmp && bash /opt/coco/releases/$S/scripts/run-task.sh production <task> --tag $S"` for `seed`, `seed:catalogue`, then `seed:launch`. They fill what is empty and refresh what is still the agency's proposal; nothing the owner checked or changed in Studio is overwritten. Pages renew within 5 minutes.
 - **Accounts:** passwords printed once, in `/root/coco-accounts.txt` (root only). Delete the file once they are in a password manager.
 - **Backups:** nightly dump in `/opt/coco/production/backups`, same disk as the database, until `BACKUP_REMOTES` names an off-site bucket.
-- **To another domain:** new A records, then the same command with the new hosts (`GUARD=strict`: only complete pages, open to search engines).
+- **To another domain:** new A records, then the same command with the new hosts, `GUARD=strict` included (only complete pages, open to search engines).
 - **To remove Coco:** `docker rm -f coco-edge`, `docker compose -p coco-production down -v`, delete the two websites in CyberPanel, delete `/opt/coco` and the `coco` account. Docker stays unless you remove it too.
 
 ## DNS records
@@ -162,7 +167,7 @@ DNS-only (no CDN proxying) at launch (17 §6). DNSSEC after a stable week; turn 
 
 ## Environment variables
 
-All of them are in `infra/.env.example`, one comment each, under the names the app reads (`apps/web/.env.example` is the development twin; `apps/web/scripts/test/infra.test.js` fails when the code reads a variable that neither file documents). Email uses `EMAIL_PROVIDER=ses` with `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_REGION` and `MAIL_FROM`; text messages `SMS_PROVIDER=twilio` with the `TWILIO_*` keys; without them the log sender writes to the container log and nothing leaves. Compose builds `DATABASE_URI` from `POSTGRES_*`. `deploy.sh` writes `state.env` next to `.env` (`LIVE_COLOR`, `PREVIOUS_COLOR`, `BLUE_TAG`, `GREEN_TAG`, `WORKER_TAG`, `DEPLOYED_TAG`, `DEPLOYED_AT`); never edit it by hand during a deploy. Manual Compose commands:
+All of them are in `infra/.env.example`, one comment each, under the names the app reads (`apps/web/.env.example` is the development twin; `apps/web/scripts/test/infra.test.js` fails when the code reads a variable that neither file documents). Email uses `EMAIL_PROVIDER=ses` with `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_REGION` and `MAIL_FROM`; text messages `SMS_PROVIDER=twilio` with the `TWILIO_*` keys; without them the log sender writes to the container log and nothing leaves: the message is closed as « Annulé ou pas parti » (« Textos et courriels envoyés » in « Réglages techniques »), the order claims no copy of its contract, and a service connected later sends the new messages only. Phone alerts need no variable: their keys come from `PAYLOAD_SECRET` (a new secret means that each device turns them on again). Compose builds `DATABASE_URI` from `POSTGRES_*`. `deploy.sh` writes `state.env` next to `.env` (`LIVE_COLOR`, `PREVIOUS_COLOR`, `BLUE_TAG`, `GREEN_TAG`, `WORKER_TAG`, `DEPLOYED_TAG`, `DEPLOYED_AT`); never edit it by hand during a deploy. Manual Compose commands:
 
 ```sh
 cd /opt/coco/production
@@ -174,7 +179,7 @@ docker compose -p coco-production --env-file .env --env-file state.env logs --ta
 
 `deploy.sh <env> <sha>` prints each step and stops at the first failure; before the switch, a failure leaves the live colour untouched (the new colour is stopped):
 
-1. checks (`.env` present and `chmod 600`, lock: one deploy at a time) · 2. pull the image · 3. Postgres up · 4. **pre-migration dump** (`backup.sh --label pre-<sha>`) · 5. `npm run migrate` (one-shot container) · 6. start the idle colour on its own ports · 7. wait for Docker health + `/svc/health/` with the database on the web and the studio process (`src/proxy.js` lets it through on every host and role) · 8. **warm-up**: the image carries pages prerendered at build time from the CI seed; the script waits until the build is older than the ISR period (300 s), requests every sitemap URL once (re-rendered from this environment's data), then requires a 200 on every URL · 9. rewrite `/etc/nginx/coco/upstreams/<env>.conf`, `nginx -t`, reload · 10. worker on the new tag · 11. the previous colour stays up 10 minutes for an instant rollback, then stops (its containers stay on disk).
+1. checks (`.env` present and `chmod 600`, lock: one deploy at a time) · 2. pull the image · 3. Postgres up · 4. **pre-migration dump** (`backup.sh --label pre-<sha>`) · 5. `npm run migrate` (one-shot container) · 6. start the idle colour on its own ports · 7. wait for Docker health + `/svc/health/` with the database on the web and the studio process (`src/proxy.js` lets it through on every host and role) · 8. **warm-up**: the image carries pages prerendered at build time from the CI seed; the script clears the new colour's page cache (or, without `REVALIDATE_SECRET`, waits until the build is older than the ISR period, 300 s), requests every sitemap URL once (re-rendered from this environment's data), then requires a 200 on every URL, and on « Ma boîte » in French and in English, empty and with a long code in its address (a box of several products: no one can order without it) · 9. rewrite `/etc/nginx/coco/upstreams/<env>.conf`, `nginx -t`, reload · 10. worker on the new tag · 11. the previous colour stays up 10 minutes for an instant rollback, then stops (its containers stay on disk).
 
 ## Blue/green and Next.js
 
@@ -187,6 +192,8 @@ docker compose -p coco-production --env-file .env --env-file state.env logs --ta
 ## Page refresh (ISR)
 
 Public pages are static with a 5-minute ISR period. A write that the site shows (shop and business globals, products, categories, seasons, allergens, page copy, photos) refreshes them at once through Payload hooks (`apps/web/src/lib/revalidate.js`): the public process clears its own cache; `studio`, the worker and one-off scripts `POST /svc/revalidate/` on `PUBLIC_ORIGIN` (or `REVALIDATE_URL`) with `REVALIDATE_SECRET`. nginx accepts that path only from 127.0.0.1 and the Docker range (staging skips the password there); the app answers 404 without the secret. If the call fails, the write still succeeds and the pages renew within 5 minutes. Containers reach the public host through hairpin NAT: if `/svc/revalidate/` answers 403 from a container, add the VPS IP to the `allow` list (17 §12.3).
+
+Some words change with the clock, not with a write: « Disponible dès demain » at midnight and at the shop's hour limit for the next day, « Épuisé » at the opening, a pause or a closure when it ends. The worker refreshes the whole site once after each of these moments (`refreshDatedPages`, `apps/web/src/worker/tasks.js`), read from the shop's own settings, so the first visitor after the hour limit does not get the morning's page. The last moment done is kept in the table `payload_kv` (key `public-pages-refreshed`): a restart repeats nothing, and a refresh that fails is tried again every minute (`docker compose … logs worker` says so once).
 
 ## Migrations
 
@@ -227,10 +234,10 @@ The restore test fails on: no tables, `users` or `pages` missing, fewer orders t
 
 ## Friday checklist (about 30 min)
 
-- [ ] Alerts of the week read (uptime, heartbeats, Sentry); nothing left open.
+- [ ] Alerts of the week read (uptime, heartbeats) and errors in the containers' log; nothing left open.
 - [ ] Advisories: `cd apps/web && npm audit --omit=dev`; Payload, Next.js and Node release notes; merge the base-image/dependency update PR (CI green).
 - [ ] Disk under 70 %: `df -h /` and `docker system df`.
-- [ ] Last production run: `check-urls` and `crawler-access` green (or run them: `node tools/crawler-access.mjs --sitemap https://cocovanillegranby.com/sitemap.xml --max 5`).
+- [ ] Last production run: `check-urls` and `crawler-access` green (or run them: `node tools/crawler-access.mjs --sitemap https://cocovanille.ca/sitemap.xml --max 5`).
 - [ ] Certificate valid more than 30 days: `sudo certbot certificates`.
 - [ ] Backups: last night's heartbeat received; `jq .ok,.testedAt /opt/coco/production/reports/restore-test.json` is `true` and less than 31 days old.
 - [ ] Staging gate: owner to-do list (`owner-todo.md` in the latest *Deploy staging* run) sent to the owner if it changed.
@@ -252,7 +259,6 @@ The restore test fails on: no tables, `users` or `pages` missing, fewer orders t
 - **What strict publishes.** Under `PUBLISH_GUARD=strict` a language goes live with its home page, and a page needs its copy in that language with no `[[FACT NEEDED]]` marker left (`src/lib/publish.js`). With the proposed answers of `seed:launch` every page is served except the chef’s, which waits for the owner. The gate (`owner-todo.md`) lists what is missing.
 - **404 for a missing product or a page hidden by strict.** Unknown URLs get the server-rendered 404 page from `src/proxy.js`; a URL shaped like a product (`/gateaux/<slug>/`) whose product does not exist, or a registry page hidden by strict, still goes through Next's `notFound()`, which answers 404 with a client-rendered body (Next's limitation with several root layouts).
 - **Old URLs.** The `redirects` collection exists in Payload but nothing serves it yet (proxy or nginx map).
-- **Web Push.** VAPID keys are only reported in Agence; Studio's four urgent push alerts are not wired.
 - **Checkout CSP** keeps `'unsafe-inline'` for scripts (Next's inline bootstrap). A per-request nonce from `src/proxy.js` on the three checkout paths would remove it.
 - **Stripe** was exercised with the mock provider only (no keys here): run one test-mode payment and the webhook on staging.
 - **Hairpin NAT** for `/svc/revalidate/` from the containers: check on the VPS (see « Page refresh »).

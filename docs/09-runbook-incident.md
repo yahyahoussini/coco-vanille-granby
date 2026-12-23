@@ -14,7 +14,7 @@ Sources : le protocole d'une heure du skill rank-first (références 11, « diag
 |---|---|---|
 | Surveillance de disponibilité **hors du serveur** : la page d'accueil, `/svc/health/` (base de données comprise), la page de connexion de Coco Studio, l'expiration du certificat | Better Stack ou Healthchecks.io ([infra/README.md](../infra/README.md), étape 13) | À créer. Alerte à l'agence tout de suite, au propriétaire après 10 minutes de panne. `[[FACT NEEDED: qui reçoit les alertes, sur quel téléphone (research/14 T8)]]` |
 | Signaux de vie des tâches de nuit (sauvegarde de 2 h 15, test de restauration du premier lundi à 3 h 30) | Variables `HEARTBEAT_BACKUP_URL` et `HEARTBEAT_RESTORE_TEST_URL` | À créer |
-| Erreurs de l'application, sans renseignements personnels | Sentry (`SENTRY_DSN`), données personnelles masquées | À créer |
+| Erreurs de l'application | Le journal des conteneurs, sur le serveur : `docker compose -p coco-production --env-file .env --env-file state.env logs --since 1h` (dans `/opt/coco/production`). Aucun service externe ne les reçoit | En place |
 | Alertes de Google par courriel : actions manuelles, problèmes de sécurité | Search Console : préférences de courriel du propriétaire et de l'agence, toutes les catégories activées | À activer avec la propriété ([docs/12](12-setup-mesure.md)) |
 | Registre des incidents (tous) et registre des incidents de confidentialité (Loi 25) | [docs/23-registre-incidents.md](23-registre-incidents.md), tenu par l'agence ; [docs/24-registre-incidents-confidentialite.md](24-registre-incidents-confidentialite.md), qui appartient à la boutique (article 3.8) | Gabarits datés créés le 1er novembre 2026, vides : l'adresse temporaire est déjà publique. Le registre de confidentialité se recopie dans le coffre de la boutique (hors du dépôt) dès qu'une première ligne s'y inscrit |
 | L'adresse temporaire ne s'indexe pas | Chaque réponse de `cocovanille.<ip>.sslip.io` (et de l'adresse de Studio) porte `X-Robots-Tag: noindex, nofollow, noarchive` ([infra/README.md](../infra/README.md), « Shared server », étapes 7 et 9) | À vérifier de l'extérieur après chaque déploiement sur le serveur partagé (§6, contrôle « ne pas indexer ») : une copie indexée en `sslip.io` ferait double emploi avec le vrai domaine |
@@ -44,7 +44,7 @@ Le texto prévu pour le propriétaire en cas de panne : « Coco Studio : le site
 
 1. **Périmètre (15 minutes).** Exporter de Search Console les pages et les requêtes des 28 jours avant et des 28 jours après, puis : `node tools/gsc-diff.mjs avant.csv apres.csv --metric impressions`. Une page, une section, un type de question, ou tout?
 2. **Date (10 minutes).** La baisse correspond-elle à un déploiement (historique de GitHub Actions ; `DEPLOYED_AT` dans `state.env` sur le serveur), à une modification de contenu (journal de Coco Studio), à une mise à jour de Google, à une action manuelle, à un changement de saison?
-3. **Technique (15 minutes).** Search Console › Inspection de l'URL sur les pages touchées ; `node tools/check-urls.mjs https://cocovanillegranby.com/sitemap.xml` (réponses, redirections, adresses canoniques, « noindex ») ; `node tools/crawler-access.mjs --sitemap https://cocovanillegranby.com/sitemap.xml --max 5` (robots bloqués : vérifier aussi les bannissements automatiques du serveur avec `sudo fail2ban-client status nginx-limit-req`, sur le serveur de la boutique seulement : le serveur partagé n'a pas fail2ban, on y lit les refus 429 dans le journal nginx de Coco, §6). **Cause propre au site :** un prix effacé, un allergène à revérifier ou un texte qui retrouve un `[[FACT NEEDED]]` fait retirer la page par la garde de publication ; la liste des faits manquants le montre.
+3. **Technique (15 minutes).** Search Console › Inspection de l'URL sur les pages touchées ; `node tools/check-urls.mjs https://cocovanille.ca/sitemap.xml` (réponses, redirections, adresses canoniques, « noindex ») ; `node tools/crawler-access.mjs --sitemap https://cocovanille.ca/sitemap.xml --max 5` (robots bloqués : vérifier aussi les bannissements automatiques du serveur avec `sudo fail2ban-client status nginx-limit-req`, sur le serveur de la boutique seulement : le serveur partagé n'a pas fail2ban, on y lit les refus 429 dans le journal nginx de Coco, §6). **Cause propre au site :** un prix effacé, un allergène à revérifier ou un texte qui retrouve un `[[FACT NEEDED]]` fait retirer la page par la garde de publication ; la liste des faits manquants le montre.
 4. **Page de résultats (10 minutes).** Chercher les questions touchées depuis un cellulaire à Granby : nouvelle présentation, nouveau concurrent, notre page est-elle encore là?
 5. **Décider (10 minutes).** Technique : corriger. Sécurité ou action manuelle : nettoyer, puis une seule demande de réexamen complète. Algorithme : améliorer et attendre. Demande : accepter et recibler.
 
@@ -107,7 +107,7 @@ Le texto prévu pour le propriétaire en cas de panne : « Coco Studio : le site
 
 ### 3.6 Panne de paiement (et textos ou courriels qui ne partent plus)
 
-- **Signes :** des clients signalent une erreur au paiement ; des commandes restent « en attente de paiement » ; une alerte de Sentry ; la tuile « Système » de Coco Studio.
+- **Signes :** des clients signalent une erreur au paiement ; des commandes restent « en attente de paiement » ; des erreurs dans le journal des conteneurs ; la tuile « Système » de Coco Studio.
 - **Les 15 premières minutes :** la page d'état de Stripe ([status.stripe.com](https://status.stripe.com)) ; le tableau de bord Stripe (événements et notifications en échec) ; les journaux de l'application : `docker compose -p coco-production --env-file .env --env-file state.env logs --tail 100 web-<couleur>`.
 - **Décider :** si le paiement ne fonctionne pas, « Pause des commandes en ligne » dans Coco Studio › Boutique & heures (un geste) ; les commandes par téléphone continuent (Coco Studio › Commandes › téléphone) ; on retarde l'envoi des liens d'acompte.
 - **Chaque commande au paiement douteux :** vérifier dans Stripe avant de la préparer. Jamais de commande préparée sans paiement confirmé, jamais de double débit. Les réservations de capacité et les soumissions expirent toutes seules (le processus de fond du serveur s'en charge).
@@ -136,11 +136,11 @@ Ce que dit la loi (texte de la Loi sur la protection des renseignements personne
 | État des services | `docker compose -p coco-production --env-file .env --env-file state.env ps` |
 | Revenir à la version précédente | `bash /opt/coco/production/infra/scripts/rollback.sh production` |
 | Sauvegarde et test de restauration à la main | `bash /opt/coco/production/infra/scripts/backup.sh production` · `bash /opt/coco/production/infra/scripts/restore-test.sh production` |
-| Adresses et redirections | `node tools/check-urls.mjs https://cocovanillegranby.com/sitemap.xml` |
-| Accès des robots | `node tools/crawler-access.mjs --sitemap https://cocovanillegranby.com/sitemap.xml --max 5` |
+| Adresses et redirections | `node tools/check-urls.mjs https://cocovanille.ca/sitemap.xml` |
+| Accès des robots | `node tools/crawler-access.mjs --sitemap https://cocovanille.ca/sitemap.xml --max 5` |
 | Avant / après dans Search Console | `node tools/gsc-diff.mjs avant.csv apres.csv --metric impressions` |
 | Passages des robots dans les journaux | `node tools/log-bots.mjs access.log --verify --week` |
-| Avertir Bing après une correction (une fois le fichier de clé IndexNow servi, [docs/12 §2](12-setup-mesure.md)) | `node tools/indexnow.mjs https://cocovanillegranby.com/<page>/` |
+| Avertir Bing après une correction (une fois le fichier de clé IndexNow servi, [docs/12 §2](12-setup-mesure.md)) | `node tools/indexnow.mjs https://cocovanille.ca/<page>/` |
 
 ## 6. Le serveur partagé de l'agence (adresse temporaire)
 
@@ -171,4 +171,4 @@ curl -sI "https://admin-cocovanille.<ip-avec-tirets>.sslip.io/" | grep -i '^x-ro
 
 Un « MANQUANT » : on corrige avant tout le reste (le fichier `coco-noindex.conf` vient de l'option `--temporary`), puis on vérifie dans Google et dans Bing (`site:sslip.io cocovanille`) qu'aucune page n'a été prise; si une page l'a été, demande de retrait dans Search Console dès que la propriété existe, et ligne au [registre des incidents](23-registre-incidents.md). Une image ou un fichier de `/media/` se vérifie de la même façon.
 
-**Au passage au vrai domaine** ([infra/README.md](../infra/README.md), étape 10) : on retire `--temporary` (sinon le vrai site resterait « ne pas indexer »), on met une redirection 301 des noms temporaires vers le domaine, inscrite le jour même dans [docs/18 §2](18-redirections.md), et on refait ce contrôle à l'envers : plus aucun `noindex` sur les pages publiques du domaine (`node tools/check-urls.mjs https://cocovanillegranby.com/sitemap.xml`).
+**Au passage au vrai domaine** ([infra/README.md](../infra/README.md), étape 10) : on retire `--temporary` (sinon le vrai site resterait « ne pas indexer »), on met une redirection 301 des noms temporaires vers le domaine, inscrite le jour même dans [docs/18 §2](18-redirections.md), et on refait ce contrôle à l'envers : plus aucun `noindex` sur les pages publiques du domaine (`node tools/check-urls.mjs https://cocovanille.ca/sitemap.xml`).

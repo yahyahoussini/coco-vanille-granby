@@ -18,8 +18,8 @@ const CAKE = {
   old: OLD.CAKE.fr,
 }
 const LOG = {
-  fr: 'Une bûche à précommander à la Pâtisserie Coco Vanille, à Granby, à récupérer au 3, rue Court.',
-  en: 'A Yule log to pre-order from Pâtisserie Coco Vanille in Granby, to pick up at 3 rue Court.',
+  fr: 'Une bûche de Noël de la Pâtisserie Coco Vanille, à Granby, à récupérer au 3, rue Court.',
+  en: 'A Yule log from Pâtisserie Coco Vanille in Granby, to pick up at 3 rue Court.',
   old: OLD.LOG.fr,
 }
 const BOUQUET = {

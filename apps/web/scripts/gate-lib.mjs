@@ -72,6 +72,10 @@ export function internalLinks(html, site = SITE) {
   return [...out]
 }
 
+// A server on another address than the live one (CI, a laptop, staging) writes that address in its canonical links,
+// sitemap and JSON-LD (src/lib/routes.js SITE_ORIGIN). The audit compares with the site's own, so read it as such.
+export const asSite = (text, base, site = SITE) => (base === site ? String(text) : String(text).replaceAll(base, site))
+
 export const sitemapPaths = (xml, site = SITE) =>
   [...String(xml).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => normalizeHref(m[1].trim(), site)).filter(Boolean)
 
@@ -84,20 +88,32 @@ const robotsNoindex = (html) => /<meta[^>]+name=["']robots["'][^>]+content=["'][
 const GUARDED = [/^content page is noindex$/, /^missing <title>$/, /^missing meta description$/, /^duplicate title, also on /]
 const isGuarded = (message, html) => markersIn(html).length > 0 && robotsNoindex(html) && GUARDED.some((re) => re.test(message))
 
-// Splits audit.mjs FAILs into: explained by a [[FACT NEEDED]] marker, and real defects.
-export function classifyAudit(report, htmlByPath) {
+// Pages under a registry page of this template: a product under its family, an article under the Journal.
+const isUnder = (path, pages, template) => pages.some((p) => p.template === template && Object.values(p.paths).some((base) => path !== base && path.startsWith(base)))
+const ALIKE = /^near-duplicate pages [^:]*: (\S+) ↔ (\S+)/
+
+// Splits audit.mjs FAILs into: explained by a [[FACT NEEDED]] marker, known (listed, never a surprise), and real defects.
+// Known: an article exists in French only, so it has no other language to name; and simple products (a baguette, an
+// éclair) say the same thing around one sentence of their own until the shop gives its words. Any other look-alikes fail.
+export function classifyAudit(report, htmlByPath, pages = []) {
   const marker = []
+  const known = []
   const real = []
   for (const page of report.pages || []) {
     const html = htmlByPath[page.path] || ''
     for (const message of page.fails || []) {
       const item = { where: page.path, message }
       if (isMarkerFail(message) || isGuarded(message, html)) marker.push(item)
+      else if (/no hreflang alternates$/.test(message) && isUnder(page.path, pages, 'journal')) known.push(item)
       else real.push(item)
     }
   }
-  for (const message of report.site?.fails || []) real.push({ where: 'site', message })
-  return { marker, real }
+  for (const message of report.site?.fails || []) {
+    const pair = message.match(ALIKE)
+    const products = pair && [pair[1], pair[2]].every((path) => isUnder(path, pages, 'category'))
+    ;(products ? known : real).push({ where: 'site', message })
+  }
+  return { marker, known, real }
 }
 
 // links.mjs prints each FAIL as "✗ <path>: <reason>".

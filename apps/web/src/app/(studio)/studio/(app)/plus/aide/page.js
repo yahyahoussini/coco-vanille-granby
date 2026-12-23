@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { studioPage } from '@/lib/studio/guard'
 import { startList, START_HIDDEN_COOKIE } from '@/lib/studio/todo'
 import { readCookie } from '@/lib/studio/stepup'
+import { silentWords } from '@/lib/studio/format'
 import { liveChannels } from '@/lib/messaging/senders'
 import { paymentOptions } from '@/lib/payments/settings'
 import { quotesByLink } from '@/lib/payments/provider'
@@ -19,13 +20,12 @@ export default async function Aide() {
   const lines = owner ? await startList(ctx, { now: new Date(), shop }) : null
   const hiddenHere = readCookie(ctx.headers, START_HIDDEN_COOKIE) === 'masque'
   const channels = liveChannels()
-  const silent = !channels.email && !channels.sms
   const byLink = quotesByLink(await paymentOptions(ctx.payload), channels)
   const tasks = [
     ctx.can('order.ready') && {
       key: 'commande',
       title: 'Une commande arrive',
-      steps: ['Elle paraît dans Aujourd’hui et Commandes, avec le code de cueillette du client.', 'Quand elle est prête, touchez « Marquer prête ».', 'Au comptoir, touchez « Remettre la commande » : le client donne son code.', silent && 'Aucun courriel ni texto ne part encore : Studio vous dit quand appeler le client.'],
+      steps: ['Elle paraît dans Aujourd’hui et Commandes, avec le code de cueillette du client.', 'Quand elle est prête, touchez « Marquer prête ».', 'Au comptoir, touchez « Remettre la commande » : le client donne son code.', !channels.sms && `Aucun ${silentWords(channels)} ne part encore : Studio vous dit quand appeler le client.`],
       href: '/commandes/',
       link: 'Voir les commandes',
     },
@@ -48,14 +48,14 @@ export default async function Aide() {
     ctx.can('product.soldout') && {
       key: 'epuise',
       title: 'Un produit est épuisé',
-      steps: ['Dans Vitrine, touchez « Épuisé » à côté du produit, ou choisissez-le dans « Marquer épuisé ».', 'Le site l’affiche aussitôt, et le produit revient tout seul à la prochaine ouverture.', 'Une erreur? Touchez « Annuler » juste après, ou « Remettre » plus tard.'],
+      steps: ['Dans Vitrine, touchez « Épuisé » à côté du produit, ou choisissez-le dans « Marquer épuisé ».', 'Le site l’affiche aussitôt, et le produit revient tout seul à la prochaine ouverture.', 'Une erreur? Touchez « Annuler » juste après, ou « Remettre » plus tard.', 'La liste « Disponible aujourd’hui » se vide chaque nuit à 3 h; « Reprendre hier » la remet.'],
       href: '/vitrine/#disponible',
       link: 'Aller à la vitrine',
     },
     ctx.can('shop.hours') && {
       key: 'heures',
       title: 'Fermer un jour ou changer les heures',
-      steps: ['Dans Boutique & heures : « Fermeture exceptionnelle » pour une tempête ou un imprévu, « Jours spéciaux » pour les Fêtes, « Heures habituelles » pour la semaine.', 'Avant de fermer, Studio montre ce que ça va faire. Une erreur? Touchez « Annuler » juste après, ou « Rouvrir maintenant » plus tard.'],
+      steps: ['Dans Boutique & heures : « Fermeture exceptionnelle » pour une tempête ou un imprévu, « Jours spéciaux » pour les Fêtes, « Heures habituelles » pour la semaine.', 'Avant de fermer, Studio montre ce que ça va faire. Une erreur? Touchez « Annuler » juste après, ou « Rouvrir maintenant » plus tard.', 'Des commandes étaient prévues ces jours-là? Leur liste reste sur la même page, avec le téléphone de chaque client.'],
       href: '/boutique/',
       link: 'Aller à Boutique & heures',
     },

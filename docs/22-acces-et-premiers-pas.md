@@ -17,7 +17,7 @@ Trois choses à retenir :
 
 1. **Un prix réservé est un prix promis.** Les gâteaux classiques et les pâtisseries de votre liste de prix du 7 décembre 2026 portent vos prix. Pour les autres produits, le site affiche « prix indicatif » tant que vous n'avez pas vérifié un produit. Mais le prix écrit dans le récapitulatif d'un client est celui qu'il paie, et la loi québécoise interdit d'exiger plus que le prix annoncé. Vérifiez les prix en premier.
 2. **La commande en ligne est ouverte dès maintenant.** Un client choisit ses produits, sa journée et son heure, et paie à la cueillette. Pour la fermer : Boutique & heures › Commande en ligne. Pour offrir aussi le paiement par carte : Plus › Paiement (voir plus bas).
-3. **Aucun courriel ni texto ne part encore.** Studio vous dit quand appeler le client. **Activez donc les alertes sur votre téléphone** : Plus › Réglages › Alertes de commandes (sur iPhone, ajoutez d'abord Studio à l'écran d'accueil). Gardez aussi Studio ouvert sur la tablette de la boutique : il sonne à chaque nouvelle commande.
+3. **Aucun courriel ni texto ne part encore.** Studio vous dit quand appeler le client. **Activez donc les alertes sur votre téléphone** : Plus › Réglages › Alertes de commandes (sur iPhone, ajoutez d'abord Studio à l'écran d'accueil). Elles vous disent aussi quand une demande de gâteau ou un message du site arrive. Gardez Studio ouvert sur la tablette de la boutique : connectée comme « Tablette de la boutique », elle sonne à chaque nouvelle commande.
 
 ## Par où commencer (dans cet ordre)
 
@@ -33,7 +33,7 @@ La carte de départ vient de vos photos, de vos publications de 2026 et d'avis p
 
 C'est la seule chose que l'Agence **n'a pas** approximée. Tant qu'un produit n'est pas coché par une personne qui a vérifié sa recette, le site dit au client de vous appeler avant de commander, et qu'aucun produit n'est garanti sans allergène.
 
-### 3. Les réponses du site : Plus › Faits du site
+### 3. Les réponses du site : Plus › Infos du site à compléter
 
 Chaque phrase du site qui dépend de vous y est, rangée par sujet : délais, gâteaux, bûches, paiement, accès. Lisez la réponse proposée, puis touchez **C'est bon** ou **Changer**. Le site suit aussitôt. Une réponse effacée revient à la proposition.
 
@@ -45,11 +45,15 @@ Certaines phrases répètent un prix ou un délai de Produits : Studio le signal
 
 Heure limite pour le lendemain (proposée : 14 h), durée des plages (30 minutes), commandes par plage (4), jours d'avance (60), et ce que la boutique peut préparer par jour : 8 gâteaux, 60 viennoiseries, 40 pains, 40 pâtisseries. Ce sont aussi des approximations. Juste en dessous : les dates des bûches.
 
+Pour les grandes quantités, le site laisse plus de temps, comme il l'écrit : 48 h à partir de 12 viennoiseries ou de 6 pains, 72 h à partir de 12 pâtisseries. Une commande prise au téléphone n'a pas cette limite : c'est vous qui décidez.
+
 Une courte pause? **Pause en ligne**, plus haut sur la même page.
 
 ### 5. Les heures des Fêtes : Boutique & heures › Jours spéciaux
 
-Le site affiche les heures lues sur votre fiche Google le 23 décembre 2026, dont le 25 décembre de 10 h à 14 h. Vérifiez-les, puis choisissez pour le jour de l'An.
+Le site affiche les heures lues sur votre fiche Google le 23 décembre 2026, dont le 25 décembre de 10 h à 14 h. Vérifiez-les, puis choisissez pour le jour de l'An : tant que personne n'a choisi pour un jour férié, le site y écrit « appelez avant de venir » et n'y prend aucune commande en ligne.
+
+Des vacances, un congé? **Ajouter un jour ou des vacances**, au même endroit : une date ou plusieurs de suite. Si des commandes sont déjà prévues ces jours-là, Studio vous donne la liste des clients à appeler.
 
 ### 6. La vitrine du jour : Vitrine
 
@@ -75,7 +79,8 @@ Cet écran est réservé au compte propriétaire et demande de confirmer que c'e
 
 - **Une commande** paraît dans Aujourd'hui et Commandes, avec le code de cueillette du client : « À payer à la cueillette » s'il paie au comptoir, payée s'il a payé en ligne. Au comptoir : **Remettre la commande**, le client donne son code.
 - **Une demande de gâteau** paraît dans Demandes. Appelez le client, convenez du prix, puis **Confirmer le prix** : la commande s'ajoute à sa journée. Pour refuser ou proposer une autre date, dites-le au téléphone, puis notez-le dans Studio.
-- **Un message « Écrivez-nous »** paraît dans Plus › Messages.
+- **Une commande que personne ne vient chercher** reste dans Commandes › Aujourd'hui, sous « Non récupérées », jusqu'à ce que vous la remettiez ou l'annuliez.
+- **Un message « Écrivez-nous »** paraît dans Plus › Messages du site. Votre réponse s'affiche sur le site; aucune copie ne part par texto ni par courriel pour l'instant.
 
 ## Pas encore actif, et pourquoi
 
@@ -86,7 +91,8 @@ Cet écran est réservé au compte propriétaire et demande de confirmer que c'e
 | Textos et courriels aux clients | Les comptes d'envoi (Twilio, Amazon SES) |
 | Une adresse courriel à votre domaine, et le mot de passe oublié par courriel | Une boîte courriel sur cocovanille.ca |
 | Bing | L'inscription du site dans Bing Webmaster Tools (le code se colle dans Plus › Google, Pinterest et Meta) |
-| La page du chef | Vos réponses dans Faits du site (Équipe et histoire), avec l'accord de la personne |
+| La page du chef | Vos réponses dans Plus › Infos du site à compléter (Équipe et histoire), avec l'accord de la personne |
+| La vente au téléphone des nouvelles pâtisseries (opéra, éclair, St-Honoré…) | Leur classe de taxe, à choisir dans Plus › Produits : 13 produits l'attendent, et Studio ne peut pas les vendre avant |
 
 Le site n'affiche aucun courriel tant qu'une boîte n'existe pas : il donne le téléphone et « Écrivez-nous ».
 

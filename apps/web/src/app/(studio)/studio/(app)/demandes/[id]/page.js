@@ -4,11 +4,11 @@ import { studioPage } from '@/lib/studio/guard'
 import { capacityOn } from '@/lib/ordering'
 import { shortDay, longDay, dayOf } from '@/lib/studio/time'
 import { customerName, whenFr } from '@/lib/studio/format'
+import { reachable } from '@/lib/studio/requests'
 import { toGive } from '@/lib/facts'
 import { ActionForm } from '@/components/studio/ActionForm'
 import { quotesByLink } from '@/lib/payments/provider'
 import { paymentOptions } from '@/lib/payments/settings'
-import { liveChannels } from '@/lib/messaging/senders'
 import { phoneDisplay } from '@/lib/ordering/customer'
 import { QuotePreview } from '@/components/studio/QuotePreview'
 import { Flash } from '@/components/studio/Flash'
@@ -21,7 +21,8 @@ const STATUS_WORDS = { quoted: 'soumission envoyée', deposit_paid: 'acompte re�
 
 // « Donner un prix » (16 §3.4, F6): total before taxes → deposit and balance → recap → « Envoyer le lien d'acompte ».
 // The deposit % has no default until the owner sets it (10 §1.2); the tax class comes from the accountant.
-// While nothing is paid online: call the customer, then the price agreed makes the order, paid at pickup.
+// While nothing is paid online, or no message can reach this customer: call, then the price agreed makes the order, paid at
+// pickup.
 export default async function Chiffrer({ params, searchParams }) {
   const ctx = await studioPage('demandes')
   const { id } = await params
@@ -39,7 +40,10 @@ export default async function Chiffrer({ params, searchParams }) {
   const photo = (r.photos || []).find((p) => p && typeof p === 'object')
   const validUntil = typeof hours === 'number' ? new Date(now.getTime() + hours * 3600000) : null
 
-  if (!quotesByLink(await paymentOptions(ctx.payload), liveChannels())) {
+  const to = reachable(r.customer)
+  const by = [to.email && 'courriel', to.phone && 'texto'].filter(Boolean)
+
+  if (!quotesByLink(await paymentOptions(ctx.payload), { email: to.email, sms: to.phone })) {
     return (
       <>
         <p>
@@ -164,7 +168,7 @@ export default async function Chiffrer({ params, searchParams }) {
         <details className="card">
           <summary className="btn btn-text">Récapitulatif + photo · aperçu</summary>
           <p>
-            Le client reçoit, en {r.customer?.language === 'en' ? 'anglais (français d’abord pour les conditions)' : r.customer?.language === 'es' ? 'espagnol (français d’abord pour les conditions)' : 'français'}, par {[r.customer?.email && 'courriel', r.customer?.phone && 'texto'].filter(Boolean).join(' et ') || '—'} :
+            Le client reçoit, en {r.customer?.language === 'en' ? 'anglais (français d’abord pour les conditions)' : r.customer?.language === 'es' ? 'espagnol (français d’abord pour les conditions)' : 'français'}, par {by.join(' et ')} :
           </p>
           <ul>
             <li>
@@ -183,7 +187,7 @@ export default async function Chiffrer({ params, searchParams }) {
         <button className="btn btn-primary" type="submit" disabled={r.status !== 'new' || typeof pct !== 'number'}>
           Envoyer le lien d’acompte
         </button>
-        <p className="meta">Le courriel et le texto partent 30 secondes après, le temps d’« Annuler ». Envoi impossible hors ligne.</p>
+        <p className="meta">{by.length > 1 ? 'Le courriel et le texto partent' : `Le ${by[0]} part`} 30 secondes après, le temps d’« Annuler ». Envoi impossible hors ligne.</p>
       </ActionForm>
     </>
   )

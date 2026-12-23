@@ -1,7 +1,7 @@
 // Pure offer logic shared by the product, prices, calculator and seasonal templates.
 // No React and relative imports only, so node --test can load it. Missing facts return null:
 // the caller renders a marker, never a guess.
-import { money } from '../../lib/i18n.js'
+import { t, money, longDate } from '../../lib/i18n.js'
 
 const positive = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0
 
@@ -129,9 +129,28 @@ export function seasonState(season, { now = new Date(), products = [] } = {}) {
 // A seasonal product is on the menu from the day its pre-orders open to the last pickup day; the rest of the year only
 // its season's own page shows it (« De retour en … »), and it comes back by itself once the shop sets the new dates
 // (Studio › Boutique & heures). No season, or a season without dates: always on the menu.
-export function onMenu(product, now = new Date()) {
-  const season = product?.season && typeof product.season === 'object' ? product.season : null
-  return !season || !['soon', 'over'].includes(seasonState(season, { now }).state)
+const seasonOf = (product, now) => seasonState(product?.season && typeof product.season === 'object' ? product.season : null, { now })
+export const onMenu = (product, now = new Date()) => !['soon', 'over'].includes(seasonOf(product, now).state)
+
+// While a product's pre-orders are not open, its season's own line, in the words of its season's page: « Précommandes
+// terminées depuis le 18 décembre » until the last pickup day, « De retour en novembre 2027 » after it, « Les
+// précommandes ouvrent le 2 novembre 2027 » once the shop has set the new dates. It takes the place of the lead time and
+// of the phone button, and keeps the product out of the calculator and of the home carousel. Null otherwise.
+export function seasonLine(product, locale = 'fr', now = new Date()) {
+  const st = seasonOf(product, now)
+  const s = t(locale).season
+  if (st.state === 'soon') return `${s.opensOn} ${longDate(st.opens, locale)}`
+  if (st.state === 'over') return s.over(monthYear(st.back, locale))
+  // The year goes: this line shows for a few days only.
+  return st.closed ? `${s.closedOn} ${longDate(st.closes, locale).replace(/,?\s(?:de\s)?\d{4}$/, '')}` : null
+}
+
+// « Au comptoir, selon la vitrine du jour », in place of the lead time: an everyday piece of the display case (not sold
+// online, no season, one serving a size), or a product whose pre-orders are not open but that is in today's case.
+export function atCounter(product = {}, now = new Date()) {
+  if (seasonLine(product, 'fr', now)) return Boolean(product.vitrine)
+  const sizes = product.variants || []
+  return !product.onlineOrderable && !product.season && sizes.length > 0 && sizes.every((v) => servings(v) === 1)
 }
 
 // « novembre 2027 » / "November 2027"
@@ -142,9 +161,11 @@ export function monthYear(date, locale = 'fr') {
 }
 
 // Badge for one engine state (productOfferState in lib/ordering/availability.js, 06 k): the card, the product
-// page and the Offer JSON-LD read the same answer. « Prête dès … » only when it can really be booked online;
+// page and the Offer JSON-LD read the same answer. « Disponible dès … » only when it can really be booked online;
 // « En boutique seulement » only while online ordering is on (otherwise every product would say it).
-export function offerBadge(state, { orderingEnabled = false } = {}) {
+// `season` (seasonLine): said in place of any date to order for; only « Épuisé » comes before it.
+export function offerBadge(state, { orderingEnabled = false, season = null } = {}) {
+  if (season && state?.state !== 'epuise_du_jour') return { tone: 'later', text: season }
   if (!state?.label) return null
   switch (state.state) {
     case 'epuise_du_jour':

@@ -397,7 +397,7 @@ ul.product-grid {
   background: currentColor;
 }
 
-/* « Prête dès … »: bookable online now. */
+/* « Disponible dès … »: bookable online now. */
 .badge-ready {
   background: var(--paper-pistache);
   color: var(--ink-ok);
@@ -1428,6 +1428,16 @@ table.price-table .price-name a {
   padding-block: 0.75rem;
   color: var(--ink);
   text-decoration-color: var(--caramel);
+}
+
+/* Pre-orders closed: the season's line, once, under the product's name. */
+table.price-table .price-season {
+  display: block;
+  margin-block-start: 0.15rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink-soft);
 }
 
 .prices .fold {

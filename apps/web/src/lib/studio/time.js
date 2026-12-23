@@ -1,6 +1,8 @@
 // Studio time helpers. Everything is local to the shop: America/Toronto (16 §3.0 « Format »).
 // Calendar days are 'YYYY-MM-DD' strings. Stored pickup dates keep the local calendar day in their
 // UTC date part (midnight UTC, local midnight or noon all qualify), so a day query is [d 00:00Z, d+1 00:00Z).
+import { holidayOn } from '../ordering/holidays.js'
+
 export const TZ = 'America/Toronto'
 export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const MINUTE = 60 * 1000
@@ -128,16 +130,20 @@ export function hoursFor(shop = {}, iso) {
     if (special.state === 'open') return { intervals: regular, source: known ? 'regular' : 'unknown', label: special.label }
     return { intervals: regular, source: 'to_confirm', label: special.label }
   }
+  // A statutory holiday nobody has answered for: the usual hours, « à confirmer » until the shop chooses (Boutique & heures).
+  if (regular.length && holidayOn(iso)) return { intervals: regular, source: 'to_confirm' }
   return { intervals: regular, source: known ? 'regular' : 'unknown' }
 }
 
-// Next opening instant after `now`, or null when the hours are not known ([[FACT NEEDED]]).
+// Next opening instant after `now`, or null when the hours are not known ([[FACT NEEDED]]). A holiday still « à confirmer »
+// is not announced as one.
 export function nextOpening(shop = {}, now = new Date()) {
   if (!(shop.hours || []).length && !(shop.specialDays || []).some((s) => s.opens)) return null
   const here = localParts(now)
   for (let i = 0; i < 21; i++) {
     const iso = addDays(here.iso, i)
-    const { intervals } = hoursFor(shop, iso)
+    const { intervals, source } = hoursFor(shop, iso)
+    if (source === 'to_confirm') continue
     for (const it of intervals.sort((a, b) => toMinutes(a.opens) - toMinutes(b.opens))) {
       const opens = zonedTime(iso, it.opens)
       if (opens.getTime() > new Date(now).getTime()) return opens

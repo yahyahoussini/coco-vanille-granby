@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { studioPage } from '@/lib/studio/guard'
-import { tabsFor, homeFor, ROLE_LABELS } from '@/lib/studio/roles'
+import { tabsFor, homeFor, canSee, ROLE_LABELS } from '@/lib/studio/roles'
 import { TabBar } from '@/components/studio/TabBar'
 import { SyncChip } from '@/components/studio/SyncChip'
 import { Snackbar } from '@/components/studio/Snackbar'
 import { ClientBoot } from '@/components/studio/ClientBoot'
+import { OrderBell } from '@/components/studio/OrderBell'
 import { badgeCounts } from '@/lib/studio/badges'
 
 export const dynamic = 'force-dynamic'
@@ -35,6 +36,7 @@ export default async function StudioShell({ children }) {
       <TabBar tabs={tabsFor(user)} badges={badges} />
       <Snackbar />
       <ClientBoot shared={Boolean(device?.shared)} person={user.id} />
+      {device?.shared && canSee(user, 'commandes') && <OrderBell />}
     </>
   )
 }

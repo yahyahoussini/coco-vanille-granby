@@ -1,3 +1,4 @@
+import { after } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { verifyWebhook, webhookSecret } from '@/lib/payments/stripe'
@@ -31,7 +32,9 @@ export async function POST(request) {
         // Recorded either way (a refund due shows in Studio): Stripe must not retry, but the log says so.
         if (!r.ok) payload.logger.warn({ event: event.id, requestId: meta.requestId, code: r.code, refundDue: Boolean(r.refundDue) }, 'deposit not applied to a booking')
       } else if (meta.orderId) {
-        const r = await markOrderPaid(payload, { orderId: meta.orderId, provider: 'stripe', reference: intent.id, amountCents, eventId: event.id })
+        const alerts = []
+        const r = await markOrderPaid(payload, { orderId: meta.orderId, provider: 'stripe', reference: intent.id, amountCents, eventId: event.id, later: (send) => alerts.push(send) })
+        for (const send of alerts) after(send)
         if (!r.ok || r.refundDue) payload.logger.warn({ event: event.id, orderId: meta.orderId, code: r.code || null, refundDue: Boolean(r.refundDue) }, 'payment not applied to a booking')
       }
     } else if (event.type === 'payment_intent.payment_failed' && meta.orderId) {

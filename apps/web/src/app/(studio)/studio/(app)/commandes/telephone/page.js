@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { studioPage, firstParam } from '@/lib/studio/guard'
 import { availableDays, errorText } from '@/lib/ordering'
 import { effectiveAvailability } from '@/lib/ordering/lines'
+import { taxBlocker } from '@/lib/ordering/tax'
 import { money } from '@/lib/studio/format'
 import { shortDay, clockFr } from '@/lib/studio/time'
 import { toGive } from '@/lib/facts'
@@ -17,6 +18,7 @@ import { NextStepButton } from '@/components/studio/NextStepButton'
 export const metadata = { title: 'Commande au téléphone · Coco Studio' }
 
 const BASE = '/commandes/telephone/'
+const SOON = 14 // days shown at once; the others are under « Plus tard »
 
 // Commande téléphone (16 §3.2, F5): 1 products → 2 pickup (only windows with room) → 3 customer → 4 payment.
 // Same pools and slots as the web (createOrder, source 'phone'); works as plain GET/POST forms.
@@ -45,8 +47,14 @@ export default async function Telephone({ searchParams }) {
     return { ...i, product: p, variant: v, cents: Number.isInteger(v?.priceCents) ? v.priceCents : null }
   })
   const subtotal = lines.every((l) => l.cents) ? lines.reduce((s, l) => s + l.cents * l.qty, 0) : null
-  const days = items.length ? await availableDays(ctx.payload, { items, source: 'phone', limit: 14 }) : null
+  const days = items.length ? await availableDays(ctx.payload, { items, source: 'phone' }) : null
   const chosen = day && days ? days.days.find((d) => d.date === day) : null
+  const dayLink = (d) => (
+    <Link key={d.date} className="btn" href={`${BASE}?${keep}&jour=${d.date}#etape-cueillette`} aria-current={d.date === day ? 'page' : undefined}>
+      {shortDay(d.date)}
+      {d.toConfirm ? ' (à confirmer)' : ''}
+    </Link>
+  )
   const formatName = (title, variants, v) => `${title}${variants.length > 1 || v.label ? ` · ${v.label}` : ''}`
 
   // The whole list: 100 rows and more. It goes away once something is chosen, or the next steps sit 12,000 px down with a
@@ -60,6 +68,8 @@ export default async function Telephone({ searchParams }) {
             const soldout = effectiveAvailability(p, shop) === 'soldout'
             const id = `q-${p.id}-${vi}`
             const label = formatName(p.title, p.variants, v)
+            // No order can hold it: say so before the customer has chosen it.
+            const noTax = taxBlocker({ taxClass: p.taxClass, unitGrams: v.unitWeightGrams })
             const current = items.find((i) => i.productId === p.id && i.variantIndex === vi)?.qty || 0
             return (
               <li key={id}>
@@ -68,9 +78,10 @@ export default async function Telephone({ searchParams }) {
                   <small className="meta" style={{ display: 'block' }}>
                     {Number.isInteger(v.priceCents) ? money(v.priceCents) : toGive('prix')}
                     {soldout ? ' · Épuisé' : ''}
+                    {noTax ? ' · Taxe à régler par la propriétaire (Plus › Produits) avant de le vendre' : ''}
                   </small>
                 </span>
-                <Stepper id={id} name={`q.${p.id}.${vi}`} label={label} defaultValue={current} />
+                {(!noTax || current > 0) && <Stepper id={id} name={`q.${p.id}.${vi}`} label={label} defaultValue={current} />}
               </li>
             )
           }),
@@ -121,14 +132,23 @@ export default async function Telephone({ searchParams }) {
         <section aria-labelledby="etape-cueillette">
           <h2 id="etape-cueillette">2 · Cueillette</h2>
           {days.days.length ? (
-            <nav className="choices" aria-label="Jour de cueillette">
-              {days.days.map((d) => (
-                <Link key={d.date} className="btn" href={`${BASE}?${keep}&jour=${d.date}#etape-cueillette`} aria-current={d.date === day ? 'page' : undefined}>
-                  {shortDay(d.date)}
-                  {d.toConfirm ? ' (à confirmer)' : ''}
-                </Link>
-              ))}
+            <nav aria-label="Jour de cueillette">
+              <div className="choices">{days.days.slice(0, SOON).map(dayLink)}</div>
+              {days.days.length > SOON && (
+                <details open={days.days.slice(SOON).some((d) => d.date === day)}>
+                  <summary className="btn">Plus tard</summary>
+                  <div className="choices">{days.days.slice(SOON).map(dayLink)}</div>
+                </details>
+              )}
             </nav>
+          ) : days.errors.length ? (
+            <ul className="error-summary">
+              {days.errors.map((e, i) => (
+                <li key={i}>
+                  {lines[e.item]?.product?.title || 'Produit retiré'} : {errorText(e.code, 'fr')}
+                </li>
+              ))}
+            </ul>
           ) : (
             <p className="error-summary">Aucune journée possible : {errorText(days.reason, 'fr') || days.reason}</p>
           )}
@@ -169,7 +189,7 @@ export default async function Telephone({ searchParams }) {
               <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="off" required />
             </div>
             <div className="field">
-              <label htmlFor="email">Courriel (facultatif, pour la confirmation)</label>
+              <label htmlFor="email">Courriel ({liveChannels().email ? 'facultatif, pour la confirmation' : 'facultatif'})</label>
               <input id="email" name="email" type="email" autoComplete="off" autoCapitalize="none" spellCheck={false} />
             </div>
             <fieldset className="field">

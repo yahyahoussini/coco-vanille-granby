@@ -11,6 +11,9 @@ import { Flash } from '@/components/studio/Flash'
 import { LiveRefresh } from '@/components/studio/LiveRefresh'
 import { StartList } from '@/components/studio/StartList'
 import { glanceData } from '@/lib/studio/glance'
+import { paymentOptions } from '@/lib/payments/settings'
+import { quotesByLink } from '@/lib/payments/provider'
+import { liveChannels } from '@/lib/messaging/senders'
 import { Icon } from '@/components/site/Icon'
 import { BigNumbers, PrepList, RequestsWaiting, NextDays, Wants } from '@/components/studio/Glance'
 
@@ -37,6 +40,7 @@ export default async function Aujourdhui({ searchParams }) {
   const open = orders.filter((o) => o.status !== 'picked_up')
   const done = orders.filter((o) => o.status === 'picked_up')
   const glance = await glanceData(ctx, { today, todayOrders: orders, now })
+  const byLink = quotesByLink(await paymentOptions(ctx.payload), liveChannels())
 
   return (
     <>
@@ -45,7 +49,7 @@ export default async function Aujourdhui({ searchParams }) {
         <span className="st-date">{longDay(today)}</span>
       </div>
       <Flash ctx={ctx} searchParams={searchParams} back="/" />
-      <LiveRefresh sound={Boolean(ctx.device?.shared)} />
+      <LiveRefresh />
 
       <a className="st-status" href="/boutique/">
         <span>
@@ -128,7 +132,7 @@ export default async function Aujourdhui({ searchParams }) {
       </section>
 
       <PrepList rows={glance.prep} />
-      {glance.seesRequests && <RequestsWaiting requests={glance.waiting} total={glance.waitingTotal} now={now} />}
+      {glance.seesRequests && <RequestsWaiting requests={glance.waiting} total={glance.waitingTotal} now={now} byLink={byLink} />}
 
       <NextDays days={glance.next} />
       <Wants top={glance.top} occasions={glance.occasions} seesRequests={glance.seesRequests} />

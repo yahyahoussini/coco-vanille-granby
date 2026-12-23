@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { studioPage, firstParam } from '@/lib/studio/guard'
 import { localParts, addDays, shortDay, longDay, clockOf } from '@/lib/studio/time'
-import { ordersOn, ordersBetween, searchOrders, sortPickups, pickupSummary, productionList, productionChanges, itemsLine } from '@/lib/studio/orders'
+import { ordersOn, ordersBetween, leftOrders, ordersReceived, searchOrders, sortPickups, byDay, pickupSummary, productionList, productionChanges, itemsLine } from '@/lib/studio/orders'
 import { customerName, windowLabel } from '@/lib/studio/format'
 import { PRODUCTION_CATEGORIES } from '@/collections/Catalog'
 import { OrderCard } from '@/components/studio/OrderCard'
@@ -20,6 +20,8 @@ const TABS = [
   ['production', 'Production'],
 ]
 const LABELS = Object.fromEntries(PRODUCTION_CATEGORIES.map((c) => [c.value, c.label]))
+// « À venir » shows everything booked: online orders open 60 days ahead, a custom cake up to a year.
+const FAR = 400
 
 // Commandes (16 §3.2): the one queue for web and phone orders. Tabs, search, bulk « prête », production list.
 export default async function Commandes({ searchParams }) {
@@ -29,6 +31,7 @@ export default async function Commandes({ searchParams }) {
   const today = localParts(now).iso
   const tab = TABS.some(([k]) => k === firstParam(q.onglet)) ? firstParam(q.onglet) : 'aujourdhui'
   const search = String(firstParam(q.q) || '').trim()
+  const received = !search && firstParam(q.recues) === '1'
   const selecting = firstParam(q.selection) === '1'
   const countsOnly = ctx.user.role === 'agence'
   const back = `/commandes/?onglet=${tab}`
@@ -45,7 +48,7 @@ export default async function Commandes({ searchParams }) {
   )
 
   if (countsOnly) {
-    const [t, d, later] = await Promise.all([ordersOn(ctx, today), ordersOn(ctx, addDays(today, 1)), ordersBetween(ctx, addDays(today, 2), addDays(today, 30))])
+    const [t, d, later] = await Promise.all([ordersOn(ctx, today), ordersOn(ctx, addDays(today, 1)), ordersBetween(ctx, addDays(today, 2), addDays(today, FAR))])
     return (
       <>
         {head}
@@ -58,7 +61,7 @@ export default async function Commandes({ searchParams }) {
             <span>Demain</span> <strong>{d.length}</strong>
           </li>
           <li>
-            <span>30 prochains jours</span> <strong>{later.length}</strong>
+            <span>Plus tard</span> <strong>{later.length}</strong>
           </li>
         </ul>
       </>
@@ -72,6 +75,14 @@ export default async function Commandes({ searchParams }) {
       <section aria-labelledby="resultats">
         <h2 id="resultats">Résultats pour « {search} »</h2>
         {found.length ? found.map((o) => <OrderCard key={o.id} order={o} now={now} back={`/commandes/?q=${encodeURIComponent(search)}`} showDay={shortDay(o.pickupDate)} />) : <p className="empty">Aucune commande trouvée. Essayez le numéro, le prénom ou les 4 derniers chiffres du téléphone.</p>}
+      </section>
+    )
+  } else if (received) {
+    const fresh = await ordersReceived(ctx, now.getTime() - 24 * 3600000)
+    body = (
+      <section aria-labelledby="recues">
+        <h2 id="recues">Reçues sur le site depuis hier</h2>
+        {fresh.length ? fresh.map((o) => <OrderCard key={o.id} order={o} now={now} back="/commandes/?recues=1" showDay={shortDay(o.pickupDate)} />) : <p className="empty">Aucune commande reçue sur le site depuis hier.</p>}
       </section>
     )
   } else if (tab === 'production') {
@@ -144,52 +155,66 @@ export default async function Commandes({ searchParams }) {
       </section>
     )
   } else {
-    const days = tab === 'aujourdhui' ? [today, today] : tab === 'demain' ? [addDays(today, 1), addDays(today, 1)] : [addDays(today, 2), addDays(today, 30)]
-    const orders = sortPickups(tab === 'avenir' ? await ordersBetween(ctx, days[0], days[1]) : await ordersOn(ctx, days[0]), now)
+    const days = tab === 'aujourdhui' ? [today, today] : tab === 'demain' ? [addDays(today, 1), addDays(today, 1)] : [addDays(today, 2), addDays(today, FAR)]
+    const left = tab === 'aujourdhui' && !selecting ? await leftOrders(ctx, today) : []
+    const orders = tab === 'avenir' ? byDay(await ordersBetween(ctx, days[0], days[1])) : sortPickups(await ordersOn(ctx, days[0]), now)
     const summary = pickupSummary(orders, now)
     const paid = orders.filter((o) => o.status === 'paid')
     const empty = { aujourdhui: 'Aucune commande pour aujourd’hui pour l’instant.', demain: 'Aucune commande pour demain pour l’instant.', avenir: 'Aucune commande à venir pour l’instant.' }[tab]
     body = (
-      <section aria-labelledby="liste">
-        <h2 id="liste">{summary.total ? summary.text : 'Commandes'}</h2>
-        {!orders.length && <p className="empty">{empty}</p>}
-        {selecting && paid.length > 0 ? (
-          <ActionForm type="order.bulkReady" back={back} pending="Commandes prêtes…">
-            {paid.map((o) => (
-              <label className="card check" key={o.id}>
-                <input type="checkbox" name="orderIds[]" value={o.id} />
-                <span>
-                  <strong>
-                    {windowLabel(o)} · {customerName(o.customer)} · {o.number}
-                  </strong>
-                  <span className="meta" style={{ display: 'block' }}>
-                    {itemsLine(o)}
+      <>
+        <section aria-labelledby="liste">
+          <h2 id="liste">{summary.total ? summary.text : 'Commandes'}</h2>
+          {!orders.length && <p className="empty">{empty}</p>}
+          {selecting && paid.length > 0 ? (
+            <ActionForm type="order.bulkReady" back={back} pending="Commandes prêtes…">
+              {paid.map((o) => (
+                <label className="card check" key={o.id}>
+                  <input type="checkbox" name="orderIds[]" value={o.id} />
+                  <span>
+                    <strong>
+                      {windowLabel(o)} · {customerName(o.customer)} · {o.number}
+                    </strong>
+                    <span className="meta" style={{ display: 'block' }}>
+                      {itemsLine(o)}
+                    </span>
                   </span>
-                </span>
-              </label>
-            ))}
-            <div className="savebar">
-              <BulkSubmit />
-              <Link className="btn btn-text" href={back}>
-                Annuler la sélection
-              </Link>
-            </div>
-          </ActionForm>
-        ) : (
-          <>
-            {paid.length > 1 && (
-              <p>
-                <Link className="btn" href={`${back}&selection=1`}>
-                  Sélectionner
+                </label>
+              ))}
+              <div className="savebar">
+                <BulkSubmit />
+                <Link className="btn btn-text" href={back}>
+                  Annuler la sélection
                 </Link>
-              </p>
-            )}
-            {orders.map((o) => (
-              <OrderCard key={o.id} order={o} now={now} back={back} showDay={tab === 'avenir' ? shortDay(o.pickupDate) : null} forward={o.status !== 'picked_up'} />
+              </div>
+            </ActionForm>
+          ) : (
+            <>
+              {paid.length > 1 && (
+                <p>
+                  <Link className="btn" href={`${back}&selection=1`}>
+                    Sélectionner
+                  </Link>
+                </p>
+              )}
+              {orders.map((o) => (
+                <OrderCard key={o.id} order={o} now={now} back={back} showDay={tab === 'avenir' ? shortDay(o.pickupDate) : null} forward={o.status !== 'picked_up'} />
+              ))}
+            </>
+          )}
+        </section>
+        {left.length > 0 && (
+          <section aria-labelledby="non-recuperees">
+            <h2 id="non-recuperees">
+              Non récupérées <span className="badge">{left.length}</span>
+            </h2>
+            <p className="meta">Des jours passés. Appelez le client, puis remettez la commande{ctx.can('order.cancel') ? ' ou annulez-la' : ' (pour l’annuler, voyez la gérance)'} : elle quitte cette liste.</p>
+            {left.map((o) => (
+              <OrderCard key={o.id} order={o} now={now} back={back} showDay={shortDay(o.pickupDate)} />
             ))}
-          </>
+          </section>
         )}
-      </section>
+      </>
     )
   }
 
@@ -209,7 +234,7 @@ export default async function Commandes({ searchParams }) {
       </p>
       <nav className="st-subtabs no-print" aria-label="Onglets des commandes">
         {TABS.map(([k, label]) => (
-          <Link key={k} href={`/commandes/?onglet=${k}`} aria-current={!search && k === tab ? 'page' : undefined}>
+          <Link key={k} href={`/commandes/?onglet=${k}`} aria-current={!search && !received && k === tab ? 'page' : undefined}>
             {label}
           </Link>
         ))}

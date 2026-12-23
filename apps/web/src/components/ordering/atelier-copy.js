@@ -109,7 +109,8 @@ const FR = {
   allergyShort: { yes: 'oui, à voir au téléphone', no: 'aucune' },
   sending: 'Votre demande part vers la boutique…',
   toSlip: 'Retour au bon',
-  why: { occasion: 'Choisissez une occasion pour continuer.', date: 'Choisissez le jour de la cueillette pour continuer.', allergy: 'Répondez oui ou non pour continuer.', any: 'Faites un choix pour continuer.' },
+  why: { occasion: 'Choisissez une occasion pour continuer.', date: 'Choisissez le jour de la cueillette pour continuer.', closed: 'La boutique est fermée ce jour-là : choisissez un autre jour.', allergy: 'Répondez oui ou non pour continuer.', any: 'Faites un choix pour continuer.' },
+  closedDay: 'la boutique est fermée ce jour-là',
   fewer: 'Une personne de moins',
   more: 'Une personne de plus',
 }
@@ -202,7 +203,8 @@ const EN = {
   allergyShort: { yes: 'yes, to discuss by phone', no: 'none' },
   sending: 'Your request is on its way to the shop…',
   toSlip: 'Back to the slip',
-  why: { occasion: 'Choose an occasion to go on.', date: 'Choose the pickup day to go on.', allergy: 'Answer yes or no to go on.', any: 'Make a choice to go on.' },
+  why: { occasion: 'Choose an occasion to go on.', date: 'Choose the pickup day to go on.', closed: 'The shop is closed that day: choose another one.', allergy: 'Answer yes or no to go on.', any: 'Make a choice to go on.' },
+  closedDay: 'the shop is closed that day',
   fewer: 'One person less',
   more: 'One person more',
 }

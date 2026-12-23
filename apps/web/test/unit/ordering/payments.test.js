@@ -1,7 +1,9 @@
 // « Ma boîte » token, payment adapter choice, settlement (idempotent, late payments), Stripe signatures.
 import { test, describe, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
-import { encodeBox, decodeBox, applyBoxAction, boxCount, MAX_LINES } from '../../../src/lib/ordering/box.js'
+import { encodeBox, decodeBox, applyBoxAction, boxCount, normalizeItems, BOX_COOKIE, MAX_LINES } from '../../../src/lib/ordering/box.js'
+import { setCookie } from '../../../src/lib/ordering/cookies.js'
+import { isKnownPublicPath } from '../../../src/lib/public-paths.js'
 import { paymentProvider, mockAllowed } from '../../../src/lib/payments/provider.js'
 import { markOrderPaid, markDepositPaid, markOrderPaymentFailed } from '../../../src/lib/payments/settle.js'
 import { verifyWebhook, testSignature } from '../../../src/lib/payments/stripe.js'
@@ -36,6 +38,37 @@ describe('« Ma boîte » token', () => {
     assert.equal(decodeBox(encodeBox(many)).length, MAX_LINES)
     assert.equal(encodeBox([]), null)
     assert.deepEqual(Object.keys(JSON.parse(Buffer.from(encodeBox([{ productId: 1, qty: 1 }]), 'base64url').toString())), ['v', 'i'])
+  })
+
+  test('every box the site can write has a page: four products, twenty cakes with a long message, letters of three bytes', () => {
+    const boxes = [
+      Array.from({ length: 4 }, (_, i) => ({ productId: 40 + i, qty: 2 })),
+      [{ productId: 5, qty: 1, message: 'Bonne fête Léa, 5 ans déjà!' }],
+      Array.from({ length: MAX_LINES }, (_, i) => ({ productId: 100 + i, variantIndex: 3, qty: 50, message: `${i}${'’'.repeat(30)}` })),
+      Array.from({ length: MAX_LINES }, (_, i) => ({ productId: 100 + i, variantIndex: 3, qty: 50, message: `${i}${'é'.repeat(58)}` })),
+    ]
+    for (const box of boxes) {
+      const token = encodeBox(box)
+      assert.deepEqual(decodeBox(token), normalizeItems(box), `${token.length} characters`)
+      assert.ok(isKnownPublicPath(`/boite/${token}/`) && isKnownPublicPath(`/en/box/${token}/`), `${token.length} characters`)
+      assert.ok(setCookie(BOX_COOKIE, token).length < 4000, 'a browser drops a cookie over 4 KB')
+    }
+  })
+
+  test('every message of the box is saved at once, by line', () => {
+    const items = applyBoxAction(applyBoxAction([], { type: 'add', productId: 5, qty: 1 }), { type: 'add', productId: 6, qty: 2 })
+    assert.deepEqual(applyBoxAction(items, { type: 'messages', messages: { 0: ' Bonne  fête ' } }).map((l) => l.message), ['Bonne fête', ''])
+    assert.deepEqual(applyBoxAction(items, { type: 'messages' }), items)
+  })
+
+  test('messages typed and not saved: the edit sent with them touches the line the customer sees, even when two cakes become the same', () => {
+    const box = [{ productId: 5, qty: 1, message: 'Bonne fête Léa' }, { productId: 5, qty: 1 }, { productId: 40, qty: 6 }]
+    const after = (action) => applyBoxAction(box, action).map((l) => [l.productId, l.qty, l.message])
+    // The name erased on the first cake, then « Retirer » under the second: one cake left, and the croissants stay.
+    assert.deepEqual(after({ type: 'remove', line: '1', messages: { 0: '', 1: '' } }), [[5, 1, ''], [40, 6, '']])
+    // The same name on both cakes, then twelve croissants.
+    assert.deepEqual(after({ type: 'set', line: '2', qty: '12', messages: { 0: 'Bonne fête Léa', 1: 'Bonne fête Léa' } }), [[5, 2, 'Bonne fête Léa'], [40, 12, '']])
+    assert.deepEqual(after({ type: 'continuer', messages: { 1: 'Bonne fête Léa' } }), [[5, 2, 'Bonne fête Léa'], [40, 6, '']])
   })
 })
 

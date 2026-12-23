@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { FLOW, atelierCopy } from './atelier-copy'
 import { Sketch } from './AtelierSketch'
 import { AtelierTicket } from './AtelierTicket'
-import { DesignStep, clampGuests, dayLabel } from './AtelierScreens'
+import { DesignStep, clampGuests, dayLabel, isClosed } from './AtelierScreens'
 
 // L'atelier (custom cake, /commander/#demande): the whole request played one question at a time, in the order the
 // shop needs them: the occasion and the day first, then the cake (people, shape, flavour, decoration, message), then
@@ -63,7 +63,7 @@ export function CakeAtelier({ locale = 'fr' }) {
   const [rain, setRain] = useState(0)
   const [sending, setSending] = useState(false)
   const [slots, setSlots] = useState({ head: null, nav: null })
-  const [bounds, setBounds] = useState({ min: '', max: '', hint: '', allergyHint: '' })
+  const [bounds, setBounds] = useState({ min: '', max: '', closed: [], messageMax: 30, hint: '', allergyHint: '' })
   const [fv, setFv] = useState(readForm(null))
   const [pins, setPins] = useState([])
   const [returnTo, setReturnTo] = useState(null)
@@ -92,7 +92,8 @@ export function CakeAtelier({ locale = 'fr' }) {
     const f = form()
     if (!sec || !f || sec.querySelector('.form-hint-again')) return
     const date = field('eventDate')
-    setBounds({ min: date?.min || '', max: date?.max || '', hint: sec.querySelector('#f-eventDate-hint')?.textContent || '', allergyHint: sec.querySelector('#f-hasAllergy-hint')?.textContent || '' })
+    // The form's own limits, read from its fields: the first and last day, the days the shop is closed, the message's length.
+    setBounds({ min: date?.min || '', max: date?.max || '', closed: (date?.dataset.closed || '').split(' ').filter(Boolean).map(Number), messageMax: field('cakeMessage')?.maxLength || 30, hint: sec.querySelector('#f-eventDate-hint')?.textContent || '', allergyHint: sec.querySelector('#f-hasAllergy-hint')?.textContent || '' })
     setS((old) => ({ ...old, occasion: field('occasion')?.value || '', date: date?.value || '', guests: clampGuests(field('guests')?.value || 10), message: field('cakeMessage')?.value || '', allergy: field('hasAllergy')?.checked ? true : null }))
     setSlots({ head: sec.querySelector('[data-wiz-slot="head"]'), nav: sec.querySelector('[data-wiz-slot="nav"]') })
     setFv(readForm(f))
@@ -194,7 +195,7 @@ export function CakeAtelier({ locale = 'fr' }) {
     const st = FLOW[i]
     if (st.id === 'occasion') return s.occasion.trim().length > 0
     if (st.id === 'allergy') return s.allergy !== null
-    if (st.id === 'date') return Boolean(s.date) && (!bounds.min || s.date >= bounds.min) && (!bounds.max || s.date <= bounds.max)
+    if (st.id === 'date') return Boolean(s.date) && (!bounds.min || s.date >= bounds.min) && (!bounds.max || s.date <= bounds.max) && !isClosed(s.date, bounds.closed)
     for (const name of st.fields || []) {
       const el = field(name)
       if (el && !el.checkValidity()) {
@@ -323,7 +324,7 @@ export function CakeAtelier({ locale = 'fr' }) {
       )}
       {!typed && !ready && (
         <p className="atelier-why" id="atelier-why" role="status" data-nudge={nudge > 0 ? '' : undefined}>
-          {nudge > 0 ? c.why[step.id] || c.why.any : ''}
+          {nudge > 0 ? (step.id === 'date' && isClosed(s.date, bounds.closed) ? c.why.closed : c.why[step.id] || c.why.any) : ''}
         </p>
       )}
       <button type="button" className="atelier-plain" onClick={plain}>

@@ -216,6 +216,11 @@ export const PHOTOS = {
       source: 'https://www.openstreetmap.org/#map=17/45.39958/-72.72508',
       license: 'ODbL et CC BY-SA 2.0',
     },
+    // The words of the credit that change with the page's language (StockPhoto.js lays them over `credit`).
+    creditIn: {
+      en: { author: 'OpenStreetMap contributors', license: 'ODbL and CC BY-SA 2.0' },
+      es: { author: 'colaboradores de OpenStreetMap', license: 'ODbL y CC BY-SA 2.0' },
+    },
   },
 }
 

@@ -1,11 +1,12 @@
 // Pure template logic: portions, price per serving, calculator matching, seasonal state, hours summary.
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { servings, portionsText, inchesText, perPortionText, fromPriceCents, firstSentence, leadTimeText, parseGuests, matchSizes, onMenu, seasonState, monthYear, offerBadge } from '../../src/components/site/offer.js'
+import { servings, portionsText, inchesText, perPortionText, fromPriceCents, firstSentence, leadTimeText, parseGuests, matchSizes, onMenu, seasonState, seasonLine, atCounter, monthYear, offerBadge } from '../../src/components/site/offer.js'
 import { productOfferState } from '../../src/lib/ordering/availability.js'
 import { productNode } from '../../src/lib/schema.js'
 import { shop, pools, cake, local } from './ordering/fixtures.js'
 import { hoursSummary } from '../../src/components/site/hours.js'
+import { PASTRIES, pastryRecord } from '../../src/seed/price-list-2026-12-07.js'
 
 const nb = (s) => s.replace(/ | /g, ' ')
 
@@ -138,6 +139,85 @@ describe('seasonal state machine', () => {
   })
 })
 
+describe('pre-orders not open: the season’s line in place of the lead time and of the phone button', () => {
+  const season = {
+    preorderOpensAt: '2026-11-03T12:00:00.000Z',
+    preorderClosesAt: '2026-12-19T04:59:00.000Z', // December 18, 23 h 59 in Granby
+    pickupDates: [{ date: '2026-12-19T12:00:00.000Z' }, { date: '2026-12-24T12:00:00.000Z' }],
+  }
+  const says = (iso, locale = 'fr', s = season) => seasonLine({ season: s }, locale, new Date(iso))
+
+  test('open: no line; closed: since which day, until the last pickup day; then when it comes back', () => {
+    assert.equal(says('2026-12-19T04:00:00Z'), null)
+    assert.equal(says('2026-12-23T15:00:00Z'), 'Précommandes terminées depuis le 18 décembre')
+    assert.equal(says('2026-12-23T15:00:00Z', 'en'), 'Pre-orders closed on December 18')
+    assert.equal(says('2026-12-23T15:00:00Z', 'es'), 'Reservas cerradas desde el 18 de diciembre')
+    assert.equal(says('2026-12-25T04:30:00Z'), 'Précommandes terminées depuis le 18 décembre') // December 24, 23 h 30
+    assert.equal(says('2026-12-25T15:00:00Z'), 'De retour en novembre 2027')
+    assert.equal(says('2026-12-25T15:00:00Z', 'en'), 'Back in November 2027')
+    assert.equal(says('2026-12-23T15:00:00Z', 'fr', { ...season, preorderClosesAt: '2026-12-02T04:59:00.000Z' }), 'Précommandes terminées depuis le 1er décembre')
+  })
+
+  test('the shop’s dates for the next year announce the opening, then the line goes by itself', () => {
+    const next = { preorderOpensAt: '2027-11-02T04:00:00.000Z', preorderClosesAt: '2027-12-18T04:59:00.000Z', pickupDates: [{ date: '2027-12-23T12:00:00.000Z' }] }
+    assert.equal(says('2027-10-01T15:00:00Z', 'fr', next), 'Les précommandes ouvrent le 2 novembre 2027')
+    assert.equal(says('2027-10-01T15:00:00Z', 'en', next), 'Pre-orders open on November 2, 2027')
+    assert.equal(says('2027-11-20T15:00:00Z', 'fr', next), null)
+  })
+
+  test('no season, a season without dates or not loaded: no line', () => {
+    for (const s of [null, undefined, 3, { pickupDates: [] }]) assert.equal(seasonLine({ season: s }, 'fr', new Date('2026-12-23T15:00:00Z')), null)
+  })
+
+  test('the badge says that line, never a day to order for; « Épuisé » comes first', () => {
+    const badge = (product, iso) => {
+      const now = new Date(iso)
+      const state = productOfferState(cake({ season, ...product }), shop(), now, { pools: pools() })
+      assert.equal(state.orderable, false)
+      return offerBadge(state, { orderingEnabled: true, season: seasonLine({ season }, 'fr', now) })
+    }
+    assert.deepEqual(badge({}, '2026-12-23T15:00:00Z'), { tone: 'later', text: 'Précommandes terminées depuis le 18 décembre' })
+    assert.deepEqual(badge({}, '2026-10-20T15:00:00Z'), { tone: 'later', text: 'Les précommandes ouvrent le 3 novembre 2026' })
+    assert.equal(badge({ availability: 'soldout', soldOutUntil: '2026-12-27T12:00:00.000Z' }, '2026-12-23T15:00:00Z').tone, 'soldout')
+  })
+
+  test('its structured data says what the page says: sold out, or at the counter while it is in today’s display case', () => {
+    const availability = (product, iso) => {
+      const p = cake({ season, ...product })
+      const offer = productOfferState(p, shop(), new Date(iso), { pools: pools() })
+      return productNode({ product: p, url: 'https://cocovanille.ca/gateaux/buche-au-sapin/', offer }).offers[0].availability.split('/').at(-1)
+    }
+    assert.equal(availability({}, '2026-12-23T15:00:00Z'), 'SoldOut')
+    assert.equal(availability({ vitrine: true }, '2026-12-23T15:00:00Z'), 'InStoreOnly')
+    assert.equal(availability({ vitrine: true }, '2026-12-26T15:00:00Z'), 'InStoreOnly')
+    assert.equal(availability({ vitrine: true, availability: 'soldout', soldOutUntil: '2026-12-27T12:00:00.000Z' }, '2026-12-23T15:00:00Z'), 'SoldOut')
+  })
+
+  test('« Au comptoir, selon la vitrine du jour » too, only while it is in today’s display case', () => {
+    const counter = (vitrine, iso) => atCounter({ onlineOrderable: true, season, vitrine }, new Date(iso))
+    assert.deepEqual([counter(true, '2026-12-23T15:00:00Z'), counter(true, '2026-12-26T15:00:00Z'), counter(false, '2026-12-23T15:00:00Z')], [true, true, false])
+    assert.equal(counter(true, '2026-12-01T15:00:00Z'), false, 'pre-orders open: its lead time counts')
+  })
+})
+
+describe('a piece of the display case is bought at the counter, without a lead time', () => {
+  test('the owner’s pastries sold by the piece; the 48-piece platter keeps its lead time', () => {
+    const list = PASTRIES.map((p) => pastryRecord(p, 1).fr)
+    assert.equal(list.length, 13)
+    assert.deepEqual(list.filter((p) => !atCounter(p)).map((p) => p.slug), ['plateau-de-reception-48-pieces'])
+  })
+
+  test('sold online, a size for several, a size without its servings, or a season: the lead time stays', () => {
+    const one = { label: 'À l’unité', portionsMin: 1, portionsMax: 1 }
+    assert.equal(atCounter({ onlineOrderable: false, season: null, variants: [one] }), true)
+    assert.equal(atCounter({ onlineOrderable: true, season: null, variants: [one] }), false)
+    assert.equal(atCounter({ onlineOrderable: false, variants: [one, { label: 'Boîte de 6', portionsMin: 6 }] }), false)
+    assert.equal(atCounter({ onlineOrderable: false, variants: [{ label: 'Format standard' }] }), false)
+    assert.equal(atCounter({ onlineOrderable: false, variants: [] }), false)
+    assert.equal(atCounter({ onlineOrderable: false, season: 3, variants: [one] }), false)
+  })
+})
+
 describe('availability badge and Offer from the ordering engine (06 k)', () => {
   const now = local('2026-10-27', '10:00')
   const url = 'https://cocovanillegranby.com/gateaux/gateau-aux-framboises/'
@@ -146,9 +226,9 @@ describe('availability badge and Offer from the ordering engine (06 k)', () => {
     return { badge: offerBadge(state, { orderingEnabled: Boolean(sh.ordering?.enabled) }), offer: productNode({ product, url, offer: state }).offers[0] }
   }
 
-  test('bookable online → « Prête dès … » and InStock', () => {
+  test('bookable online → « Disponible dès … » and InStock', () => {
     const { badge, offer } = both(cake())
-    assert.deepEqual(badge, { tone: 'ready', text: 'Prête dès jeudi 29 oct.' })
+    assert.deepEqual(badge, { tone: 'ready', text: 'Disponible dès jeudi 29 oct.' })
     assert.equal(offer.availability, 'https://schema.org/InStock')
     assert.equal(offer.availabilityStarts, undefined)
   })
@@ -158,7 +238,7 @@ describe('availability badge and Offer from the ordering engine (06 k)', () => {
     assert.deepEqual(back.badge, { tone: 'later', text: 'De retour le samedi 19 déc.' })
     assert.deepEqual([back.offer.availability, back.offer.availabilityStarts], ['https://schema.org/BackOrder', '2026-12-19'])
     const fresh = both(cake({ availability: 'preorder', availabilityDate: '2026-12-19T12:00:00.000Z' }))
-    assert.equal(fresh.badge.text, 'Précommande · prête dès le samedi 19 déc.')
+    assert.equal(fresh.badge.text, 'Précommande · disponible dès le samedi 19 déc.')
     assert.deepEqual([fresh.offer.availability, fresh.offer.availabilityStarts], ['https://schema.org/PreOrder', '2026-12-19'])
   })
 
@@ -175,7 +255,7 @@ describe('availability badge and Offer from the ordering engine (06 k)', () => {
     assert.equal(offer.availability, 'https://schema.org/SoldOut')
   })
 
-  test('the capacity pools decide: a full pool gives no « Prête dès », a missing pool asks for it', () => {
+  test('the capacity pools decide: a full pool gives no « Disponible dès », a missing pool asks for it', () => {
     assert.equal(offerBadge(productOfferState(cake(), shop(), now, { pools: pools({ gateaux: { defaultPerDay: 0 } }) })), null)
     assert.match(offerBadge(productOfferState(cake(), shop(), now, { pools: [] })).text, /^\[\[FACT NEEDED: capacité de production/)
   })

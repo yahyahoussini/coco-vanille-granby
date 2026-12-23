@@ -81,6 +81,9 @@ export function plural(n, one, many) {
   return `${n} ${n === 1 || n === 0 ? one : many}`
 }
 
+// The customer channels with no service behind them, for « Aucun … ne part encore ». '' when both work.
+export const silentWords = ({ sms, email }) => (!sms && !email ? 'courriel ni texto' : !sms ? 'texto' : !email ? 'courriel' : '')
+
 export const stars = (n) => '★'.repeat(Math.max(0, Math.min(5, n))) + '☆'.repeat(Math.max(0, 5 - Math.max(0, Math.min(5, n))))
 
 // « 18 h pour répondre » · « Délai de 24 h dépassé de 2 h »

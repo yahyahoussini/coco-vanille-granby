@@ -1,3 +1,4 @@
+import { after } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { allow, clientIp } from '@/lib/ordering/rate-limit'
@@ -5,7 +6,8 @@ import { setCookie, clearCookie } from '@/lib/ordering/cookies'
 import { readVisitorPost, sameSite, LIMITS } from '@/lib/chat/validate'
 import { errorText } from '@/lib/chat/copy'
 import { TOKEN_COOKIE, FLAG_COOKIE, COOKIE_MAX_AGE, cookieValue, readCookie } from '@/lib/chat/token'
-import { conversationFromCookie, publicThread, startConversation, appendVisitorMessage, saveProfile, markVisitorRead, shopOpenNow, notifyShop } from '@/lib/chat/server'
+import { conversationFromCookie, publicThread, startConversation, appendVisitorMessage, saveProfile, markVisitorRead, shopOpenNow, notifyShop, visitorAlert } from '@/lib/chat/server'
+import { pushToTeam } from '@/lib/studio/push'
 
 // /svc/clavardage/ (public host): « Écrivez-nous », the site's own chat.
 //   GET            → the visitor's thread { conversation, status, messages, unread, shopOpen, profile }; ?read=1
@@ -97,5 +99,8 @@ export async function POST(request) {
   }
   if (r.error) return fail(r.error, r.error === 'daily_limit' ? 429 : r.error === 'no_conversation' ? 404 : 422)
   await notifyShop(payload, r.conversation.id)
+  // The team's phones ring once the visitor has their answer: a slow push service never holds it back.
+  const alert = visitorAlert(r.conversation)
+  if (alert) after(() => pushToTeam(payload, alert))
   return json(publicThread(r.conversation, { shopOpen }), { status: current ? 200 : 201, cookies })
 }

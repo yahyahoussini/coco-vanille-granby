@@ -1,6 +1,7 @@
 // Demandes (16 §3.4): editable answers for « Refuser » and « Autre date », in the customer's language, and the
 // message that carries them (email when given, otherwise one texto). Prices go through sendQuote only.
 import { freeTextSms } from './texts.js'
+import { liveChannels } from '../messaging/senders.js'
 
 const lang = (l) => (['fr', 'en', 'es'].includes(l) ? l : 'fr')
 const day = (iso, l) => {
@@ -30,6 +31,9 @@ export function otherDateText(language, { date, alt, phone } = {}) {
 const SUBJECT = { fr: 'Votre demande de gâteau · Pâtisserie Coco Vanille', en: 'Your cake request · Pâtisserie Coco Vanille', es: 'Su solicitud de pastel · Pâtisserie Coco Vanille' }
 const SIGN = { fr: '— L’équipe Coco Vanille', en: '— The Coco Vanille team', es: '— El equipo Coco Vanille' }
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+// The same customer with only what a message can reach today: an email without an email service is no way to answer.
+export const reachable = (customer, live = liveChannels()) => ({ ...customer, email: (live.email && customer?.email) || null, phone: (live.sms && customer?.phone) || null })
 
 // → { channel, to, subject?, body, html?, segments? } or null when there is no way to reach the customer.
 export function answerMessage(request, text, { phone = null } = {}) {

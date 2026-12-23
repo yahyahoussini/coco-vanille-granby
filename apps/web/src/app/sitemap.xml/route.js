@@ -2,6 +2,7 @@ import { PAGES, LOCALES, SITE_ORIGIN, HTML_LANG, pathFor, isIndexable, localeEna
 import { payloadClient, getServed, getPagesIn, getServedPosts } from '@/lib/data'
 import { servedAlternates, productServed, readyCopy } from '@/lib/publish'
 import { publishGuard, containsMarker } from '@/lib/facts'
+import { pageDates } from '@/lib/product-dates'
 import { postPath, postAlternates, dateModifiedOf } from '@/lib/journal'
 
 export const revalidate = 300
@@ -53,6 +54,7 @@ export async function GET() {
     const docs = locale === 'fr' ? [...french.values()] : (await payload.find({ collection: 'products', where: listed, locale, limit: 1000, depth: 0 })).docs
     readyIn[locale] = new Set(docs.filter((d) => productServed(d, { strict: true, servedHere: served[locale], locale, frProduct: french.get(d.id) })).map((d) => d.id))
   }
+  const lastChange = await pageDates(payload)
   for (const p of products.docs) {
     const alternates = {}
     for (const locale of LOCALES) {
@@ -63,7 +65,7 @@ export async function GET() {
     }
     if (alternates['fr-CA']) alternates['x-default'] = alternates['fr-CA']
     for (const [lang, loc] of Object.entries(alternates)) {
-      if (lang !== 'x-default') urls.push({ loc, lastmod: p.updatedAt, alternates })
+      if (lang !== 'x-default') urls.push({ loc, lastmod: lastChange(p), alternates })
     }
   }
   // Journal posts: their real content date (dateModifiedOf), never updatedAt (a worker stamp or a typo fix is not

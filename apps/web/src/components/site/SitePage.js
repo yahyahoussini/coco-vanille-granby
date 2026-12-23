@@ -16,6 +16,7 @@ import { Breadcrumb } from './Contract'
 import { TEMPLATES } from '../templates'
 import { ogPath } from './og-path'
 import { closureNotice } from '@/lib/studio/closure'
+import { Q } from '@/lib/ordering/paths'
 import { upcomingSpecialDays } from './hours'
 import { RelatedPages } from './Related'
 import { JournalLinks } from './JournalLinks'
@@ -201,6 +202,9 @@ export async function SitePage({ locale, segments = [], query }) {
     crumbs = crumbsFor(page.key, locale, doc?.h1, strict ? served[locale] : null)
   }
 
+  // A confirmation or a checkout exists only with its code: the other language's link keeps it.
+  const code = hit.kind === 'page' && ['checkout', 'thanks'].includes(hit.page.template) ? new URLSearchParams(['boite', Q.day, Q.window, Q.order, Q.quote, Q.request].filter((k) => typeof query?.[k] === 'string').map((k) => [k, query[k]])).toString() : ''
+
   // Payment pages run only the processor's scripts (10 §1.4): no chat there.
   const checkout = hit.kind === 'page' && hit.page.template === 'checkout'
   const chat = !checkout && shop?.chat?.enabled !== false
@@ -231,7 +235,7 @@ export async function SitePage({ locale, segments = [], query }) {
       // The same dates as the visible meta line (Contract.js MetaLine, a post's byline): content changes, not any
       // database write.
       datePublished: post ? published : doc ? [doc.createdAt, doc.contentUpdatedAt].filter(Boolean).sort()[0] : props.product?.createdAt,
-      dateModified: post ? modified : doc?.contentUpdatedAt || doc?.updatedAt || props.product?.updatedAt,
+      dateModified: post ? modified : doc?.contentUpdatedAt || doc?.updatedAt || props.product?.contentUpdatedAt,
       mentions: hit.kind === 'page' && hit.page.key === 'zoo-de-granby' ? ZOO_DE_GRANBY : undefined,
       // The About page is the source of truth about the shop; the Visit page holds the address, phones and hours.
       ...(hit.kind === 'page' && PAGE_TYPE[hit.page.key] ? { type: PAGE_TYPE[hit.page.key] } : {}),
@@ -252,7 +256,7 @@ export async function SitePage({ locale, segments = [], query }) {
       {Object.entries(languages).map(([lang, href]) => (
         <link key={lang} rel="alternate" hrefLang={lang} href={href} />
       ))}
-      <Header locale={locale} pageKey={pageKey} served={served} alternates={languages} business={business} shop={shop} product={hit.kind === 'product'} post={hit.kind === 'post'} />
+      <Header locale={locale} pageKey={pageKey} served={served} alternates={languages} business={business} shop={shop} product={hit.kind === 'product'} post={hit.kind === 'post'} code={code} />
       <main id="contenu" className="site-main">
         <div className="wrap">
           {notice && (

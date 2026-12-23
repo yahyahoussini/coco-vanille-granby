@@ -85,7 +85,7 @@ export const FACTS = [
   { id: 'reservation-vitrine', group: 'delais', q: 'Peut-on réserver un produit de la vitrine?', fr: ['réservation des produits de la vitrine offerte ou non'], en: ['display-case reservations offered or not'] },
 
   // Fêtes et bûches
-  { id: 'heures-fetes', group: 'fetes', q: 'Vos heures du temps des Fêtes 2026 (24 décembre au 2 janvier)', hint: 'Les jours fermés se mettent aussi dans Boutique & heures.', fr: ['heures des Fêtes 2026'], en: ['2026 holiday hours'] },
+  { id: 'heures-fetes', group: 'fetes', q: 'Vos heures du temps des Fêtes 2026 (24 décembre au 2 janvier)', hint: 'Les heures de chaque jour se mettent dans Boutique & heures › Jours spéciaux : le tableau du site les affiche. Ici, une phrase sans heures suffit.', fr: ['heures des Fêtes 2026'], en: ['2026 holiday hours'] },
   { id: 'buches-oui-non', group: 'fetes', q: 'Offrez-vous des bûches de Noël en 2026?', fr: ['bûches offertes en 2026', 'bûches offertes, oui ou non, avant le 1er novembre'], en: ['Yule logs offered in 2026', 'Yule logs offered, yes or no, before November 1'] },
   { id: 'buches-saveurs', group: 'fetes', q: 'Les saveurs de bûches', fr: ['saveurs de bûches'], en: ['Yule log flavours'] },
   { id: 'buches-portions', group: 'fetes', q: 'Les portions par format de bûche', fr: ['portions par format de bûche'], en: ['servings per Yule log size'] },

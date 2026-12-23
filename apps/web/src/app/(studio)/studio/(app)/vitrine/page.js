@@ -104,6 +104,7 @@ export default async function Vitrine({ searchParams }) {
             </ActionForm>
           )}
         </div>
+        <p className="meta">La liste se vide chaque nuit à 3 h; « Reprendre hier » la remet.</p>
         {!shown.length && <p className="empty">Rien à la vitrine aujourd’hui.{yesterdayList ? ' « Reprendre hier » remet la vitrine d’hier.' : ''}</p>}
         <ul className="rows card" aria-label="Produits de la vitrine">
           {shown.map((p) => {

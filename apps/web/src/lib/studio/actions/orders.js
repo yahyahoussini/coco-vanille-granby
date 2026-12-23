@@ -3,6 +3,7 @@
 // the undo window closes; money actions are owner-only with an effects preview and a step-up.
 import { assertTransition, canTransition } from '../../ordering/state.js'
 import { createOrder } from '../../ordering/create-order.js'
+import { phoneDisplay } from '../../ordering/customer.js'
 import { notifyReady } from '../../messaging/notify.js'
 import { cancelQueued, enqueueMessage } from '../../messaging/queue.js'
 import { recordCounterPayment } from '../../payments/settle.js'
@@ -12,7 +13,7 @@ import { customerName, money } from '../format.js'
 import { clockFr, shortDay } from '../time.js'
 import { sentence } from '../audit.js'
 import { studioSms } from '../texts.js'
-import { refuse, load, timelineEntry, pushTimeline, holdMessages, str, bool, int, textsLeave } from './util.js'
+import { refuse, load, timelineEntry, pushTimeline, holdMessages, str, bool, int, textsLeave, leaving } from './util.js'
 
 const SYS = { overrideAccess: true, depth: 0 }
 const REFUND_DAYS = 15
@@ -40,6 +41,15 @@ async function markReady(ctx, order) {
   return { updated, messages }
 }
 
+// After « Prête »: the message that really leaves, otherwise how to reach the customer.
+function readyNote(order, messages) {
+  const who = customerName(order.customer)
+  const [sent] = leaving(messages)
+  if (sent) return `${sent.channel === 'email' ? 'courriel' : 'texto'} à ${who} dans 30 s`
+  if (order.customer?.phone) return `appelez ${who} si besoin`
+  return order.customer?.email ? `écrivez à ${who} si besoin` : 'pas de téléphone ni de courriel au dossier'
+}
+
 async function revert(ctx, id, before, note) {
   const order = await ctx.payload.findByID({ collection: 'orders', id, ...SYS })
   await ctx.payload.update({
@@ -60,14 +70,13 @@ export const orderActions = {
     async run(ctx, input) {
       const order = await load(ctx, 'orders', input.orderId)
       const { messages } = await markReady(ctx, order)
-      const who = customerName(order.customer)
       return {
         entity: 'orders',
         entityId: order.id,
         before: snapshot(order),
         after: { status: 'ready' },
         summary: sentence(ctx.user, ctx.device, `a marqué la commande ${order.number} prête`, ctx.now),
-        message: !textsLeave() ? `Commande ${order.number} prête · appelez ${who} si besoin` : messages.length ? `Commande ${order.number} prête · texto à ${who} dans 30 s` : `Commande ${order.number} prête · pas de téléphone ni de courriel au dossier`,
+        message: `Commande ${order.number} prête · ${readyNote(order, messages)}`,
         data: { orderId: order.id, status: 'ready', messages: messages.map((m) => m.id) },
       }
     },
@@ -86,13 +95,15 @@ export const orderActions = {
       if (!ids.length) refuse('none', 'Cochez au moins une commande.', 422)
       const done = []
       const skipped = []
+      let told = 0
       for (const id of ids) {
         const order = await ctx.payload.findByID({ collection: 'orders', id, ...ctx.as, depth: 0, disableErrors: true }).catch(() => null)
         if (!order || order.status !== 'paid' || !canTransition(order.status, 'ready', ctx.user.role)) {
           if (order) skipped.push(order.number)
           continue
         }
-        await markReady(ctx, order)
+        const { messages } = await markReady(ctx, order)
+        told += leaving(messages).length
         done.push({ id: order.id, number: order.number, before: snapshot(order) })
       }
       if (!done.length) refuse('none', 'Aucune des commandes cochées ne peut être marquée prête.', 409)
@@ -102,7 +113,7 @@ export const orderActions = {
         before: { orders: done.map((d) => ({ id: d.id, ...d.before })) },
         after: { status: 'ready', orders: done.map((d) => d.number) },
         summary: sentence(ctx.user, ctx.device, `a marqué ${done.length} commandes prêtes (${done.map((d) => d.number).join(', ')})`, ctx.now),
-        message: `${done.length} ${done.length > 1 ? 'commandes prêtes' : 'commande prête'}${textsLeave() ? ' · textos dans 30 s' : ''}${skipped.length ? ` · ${skipped.length} ignorée(s)` : ''}`,
+        message: `${done.length} ${done.length > 1 ? 'commandes prêtes' : 'commande prête'}${told ? ` · ${told} ${told > 1 ? 'clients prévenus' : 'client prévenu'} dans 30 s` : ''}${skipped.length ? ` · ${skipped.length} ignorée(s)` : ''}`,
         data: { orderIds: done.map((d) => d.id) },
       }
     },
@@ -162,6 +173,7 @@ export const orderActions = {
         if (int(qty) > 0) items.push({ productId: int(productId), variantIndex: int(variantIndex) || 0, qty: int(qty), message: str(input[`message_${productId}_${variantIndex}`], 80) })
       }
       const byLink = input.payment === 'lien'
+      if (byLink && !textsLeave()) refuse('no_texts', 'Le lien de paiement part par texto, et aucun texto ne part encore : choisissez « Au comptoir ».', 422)
       const result = await createOrder(ctx.payload, {
         source: 'phone',
         items,
@@ -193,7 +205,7 @@ export const orderActions = {
         before: null,
         after: { number: order.number, status: order.status, source: 'phone', payment: byLink ? 'lien' : 'comptoir' },
         summary: sentence(ctx.user, ctx.device, `a pris la commande téléphone ${order.number}`, ctx.now),
-        message: `Commande ${order.number} créée · ${byLink ? 'lien de paiement par texto' : 'à payer au comptoir'}${textsLeave() ? ' · confirmation au client dans 30 s' : ''}`,
+        message: `Commande ${order.number} créée · ${byLink ? 'lien de paiement par texto' : 'à payer au comptoir'}${leaving(queued.docs).some((m) => m.template === 'order_confirmed') ? ' · confirmation au client dans 30 s' : ''}`,
         data: { orderId: order.id, number: order.number, redirect: `/commandes/${order.id}/` },
       }
     },
@@ -207,24 +219,32 @@ export const orderActions = {
     },
   },
 
-  // « Proposer un autre créneau »: the customer chooses; Studio never moves a confirmed pickup (G12).
+  // « Proposer un autre créneau »: the customer chooses; Studio never moves a confirmed pickup (G12). While no text
+  // leaves, nothing is queued (so nothing to undo): the team calls, and the order's history says so.
   'order.otherSlot': {
     async run(ctx, input) {
       const order = await load(ctx, 'orders', input.orderId)
       if (!['paid', 'ready'].includes(order.status)) refuse('state', `la commande ${order.number} n’est plus prévue.`)
       if (!order.customer?.phone) refuse('no_phone', 'Pas de téléphone au dossier : appelez ou écrivez au client.', 422)
-      const f = await facts(ctx.payload)
-      const m = await enqueueMessage(ctx.payload, { channel: 'sms', template: 'other_slot', to: order.customer.phone, language: order.locale, orderId: order.id, body: studioSms('other_slot', order.locale, { number: order.number, phone: f.phone }) })
-      await holdMessages(ctx.payload, [m], ctx.undoUntil)
-      await ctx.payload.update({ collection: 'orders', id: order.id, data: { timeline: pushTimeline(order, timelineEntry(ctx, order.status, 'Autre créneau proposé par texto')) }, ...ctx.write, depth: 0 })
+      const byText = textsLeave()
+      let m = null
+      if (byText) {
+        const f = await facts(ctx.payload)
+        m = await enqueueMessage(ctx.payload, { channel: 'sms', template: 'other_slot', to: order.customer.phone, language: order.locale, orderId: order.id, body: studioSms('other_slot', order.locale, { number: order.number, phone: f.phone }) })
+        await holdMessages(ctx.payload, [m], ctx.undoUntil)
+      }
+      await ctx.payload.update({ collection: 'orders', id: order.id, data: { timeline: pushTimeline(order, timelineEntry(ctx, order.status, byText ? 'Autre créneau proposé par texto' : 'Autre créneau : client à appeler')) }, ...ctx.write, depth: 0 })
       return {
         entity: 'orders',
         entityId: order.id,
         before: null,
         after: { message: m?.id || null },
-        summary: sentence(ctx.user, ctx.device, `a proposé un autre créneau pour la commande ${order.number}`, ctx.now),
-        message: `Texto à ${customerName(order.customer)} dans 30 s : on lui demande d’appeler pour choisir une heure.`,
+        summary: sentence(ctx.user, ctx.device, byText ? `a proposé un autre créneau pour la commande ${order.number}` : `a noté un appel à faire pour changer l’heure de la commande ${order.number}`, ctx.now),
+        message: byText
+          ? `Texto à ${customerName(order.customer)} dans 30 s : on lui demande d’appeler pour choisir une heure.`
+          : `Appelez ${customerName(order.customer)} au ${phoneDisplay(order.customer.phone)} pour choisir une autre heure : aucun texto ne part encore.`,
         data: { messageId: m?.id || null },
+        noUndo: !byText,
       }
     },
     async undo(ctx, entry) {

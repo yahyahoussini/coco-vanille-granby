@@ -1,7 +1,8 @@
 import { headers } from 'next/headers'
 import { studioAuth } from '@/lib/studio/session'
-import { PIN_ROLES, ROLE_LABELS } from '@/lib/studio/roles'
+import { PIN_ROLES, ROLE_LABELS, canSee } from '@/lib/studio/roles'
 import { PinPad } from '@/components/studio/PinPad'
+import { OrderBell } from '@/components/studio/OrderBell'
 
 export const metadata = { title: 'Qui utilise la tablette? · Coco Studio' }
 export const dynamic = 'force-dynamic'
@@ -47,6 +48,7 @@ export default async function Qui({ searchParams }) {
     <main className="st-auth" id="contenu">
       <h1>Qui utilise la tablette?</h1>
       {user && <p className="st-lead">En ce moment : {user.name}</p>}
+      {canSee(user, 'commandes') ? <OrderBell notice /> : <p className="meta">Personne n’est connecté : la tablette ne sonne pas pour les nouvelles commandes.</p>}
       {error && (
         <div className="error-summary" tabIndex={-1}>
           {error}

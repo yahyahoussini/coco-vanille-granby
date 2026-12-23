@@ -6,6 +6,8 @@ import { whenFr } from '@/lib/studio/format'
 import { statusOf, visitorName } from '@/lib/chat/inbox'
 import { findConversation, markShopRead } from '@/lib/chat/server'
 import { contactKind, LIMITS } from '@/lib/chat/validate'
+import { relayChannel, silentChannel } from '@/lib/chat/relay'
+import { phoneDisplay } from '@/lib/ordering/customer'
 import { LangBadge } from '@/components/studio/OrderCard'
 import { ActionForm } from '@/components/studio/ActionForm'
 import { Flash } from '@/components/studio/Flash'
@@ -16,7 +18,8 @@ export const metadata = { title: 'Message du site · Coco Studio' }
 
 // One conversation of « Écrivez-nous »: what the visitor wrote, the shop's replies, the reply form. Opening it marks
 // the visitor's messages as read. The reply shows at once in the visitor's chat window; a texto or courriel copy
-// only when they asked for one and left a phone or an email (transactional, after the undo window).
+// only when they asked for one and left a phone or an email (transactional, after the undo window). While nothing leaves
+// on that phone or email, the page says to call or write instead.
 export default async function Conversation({ params, searchParams }) {
   const ctx = await studioPage('messages', { back: '/messages/' })
   const { id } = await params
@@ -26,8 +29,11 @@ export default async function Conversation({ params, searchParams }) {
   const now = new Date()
   const back = `/messages/${c.id}/`
   const st = statusOf(c.status)
-  const kind = c.contact ? contactKind(c.contact) : null
-  const canRelay = Boolean(c.replyByConsent && c.contact)
+  const byEmail = contactKind(c.contact) === 'email'
+  const word = byEmail ? 'courriel' : 'texto'
+  const relay = relayChannel(c)
+  const silent = silentChannel(c)
+  const contact = byEmail ? <a href={`mailto:${c.contact}`}>{c.contact}</a> : <a href={`tel:${c.contact}`}>{phoneDisplay(c.contact)}</a>
   const started = c.startedOnPath ? String(c.startedOnPath) : null
 
   return (
@@ -52,10 +58,10 @@ export default async function Conversation({ params, searchParams }) {
         <dl className={styles.contact}>
           <dt>Prénom</dt>
           <dd>{c.name || 'non indiqué'}</dd>
-          <dt>{kind === 'email' ? 'Courriel' : 'Téléphone'}</dt>
-          <dd>{c.contact ? kind === 'email' ? <a href={`mailto:${c.contact}`}>{c.contact}</a> : <a href={`tel:${c.contact}`}>{c.contact}</a> : 'non indiqué'}</dd>
-          <dt>Réponse par {kind === 'email' ? 'courriel' : 'texto'}</dt>
-          <dd>{canRelay ? 'oui, demandée' : 'non demandée : la réponse reste sur le site'}</dd>
+          <dt>{byEmail ? 'Courriel' : 'Téléphone'}</dt>
+          <dd>{c.contact ? contact : 'non indiqué'}</dd>
+          <dt>Réponse par {word}</dt>
+          <dd>{relay ? 'oui, demandée' : silent ? `${c.replyByConsent ? 'demandée, mais ' : ''}aucun ${word} ne part encore : à vous ${byEmail ? 'd’écrire' : 'd’appeler'}` : 'non : la réponse reste sur le site'}</dd>
           {started && (
             <>
               <dt>Écrit depuis</dt>
@@ -88,11 +94,21 @@ export default async function Conversation({ params, searchParams }) {
             <textarea id="reponse" name="text" required maxLength={LIMITS.text} placeholder="Bonjour! …" />
             <span className="hint">Visible dans la fenêtre « Écrivez-nous » du visiteur, sur le même navigateur. {LIMITS.text} caractères au plus.</span>
           </div>
-          {canRelay && (
+          {relay && (
             <label className="choice">
               <input type="checkbox" name="relay" value="true" defaultChecked />
-              <span>Envoyer aussi par {kind === 'email' ? 'courriel' : 'texto'} (le visiteur l’a demandé)</span>
+              <span>Envoyer aussi par {word} (le visiteur l’a demandé)</span>
             </label>
+          )}
+          {silent === 'sms' && (
+            <p>
+              Aucun texto ne part encore : appelez aussi {c.name || 'le visiteur'} au {contact}.
+            </p>
+          )}
+          {silent === 'email' && (
+            <p>
+              Aucun courriel ne part encore : écrivez aussi {c.name ? `à ${c.name}` : 'au visiteur'}, à l’adresse {contact}.
+            </p>
           )}
           <button className="btn btn-primary" type="submit">
             Envoyer la réponse

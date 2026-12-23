@@ -1,4 +1,4 @@
-// Products that can be ordered online, each with its « Prête dès … » line from the engine (08 P1) and a plain
+// Products that can be ordered online, each with its « Disponible dès … » line from the engine (08 P1) and a plain
 // form that adds it to « Ma boîte » (works without JavaScript). Prices as text, taxes extra (07 C-9): said once, above
 // the list. Grouped by family in the menu's order, each family a <details> with its count, the first one open, so the
 // long list stays scannable and the request form below stays within reach; an anchor into a closed family opens it

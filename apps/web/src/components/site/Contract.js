@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { t, longDate } from '@/lib/i18n'
+import { t, longDate, signature } from '@/lib/i18n'
 import { Fold } from '../catalogue/Fold'
 import { Icon } from './Icon'
 import { ReadMore } from './ReadMore'
@@ -191,7 +191,6 @@ export function ConversionBand({ primary, secondary }) {
 // « Publié » is the earlier of the record's creation and its copy's date (the seed dates the copy, the database
 // dates the record), so an update never reads as older than the publication; « Mis à jour » shows only when the
 // copy changed on a later day.
-const TEAM = { fr: 'l’équipe Coco Vanille', en: 'the Coco Vanille team', es: 'el equipo de Coco Vanille' }
 const dayOf = (iso) => (iso ? longDate(iso, 'en') : '')
 
 export function MetaLine({ doc, locale }) {
@@ -203,7 +202,7 @@ export function MetaLine({ doc, locale }) {
   return (
     <>
       <p className="meta-line">
-        {s.by} {doc.author || TEAM[locale] || TEAM.fr} · {s.published} <time dateTime={published}>{longDate(published, locale)}</time>
+        {s.by} {signature(doc.author, locale)} · {s.published} <time dateTime={published}>{longDate(published, locale)}</time>
         {updated && (
           <>
             {' '}· {s.updated} <time dateTime={updated}>{longDate(updated, locale)}</time>

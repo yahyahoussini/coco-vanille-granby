@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { pages } from '../../src/seed/content.js'
 import { NEW_PRODUCTS, EXISTING_PRODUCTS } from '../../src/seed/catalogue-data.js'
 import { OFFERS, SHOP_PRODUCTS, ORDERING, POOLS, SEASON } from '../../src/seed/launch-data.js'
-import { FACTS, factIdFor } from '../../src/lib/facts-catalog.js'
+import { FACTS, factById, factIdFor } from '../../src/lib/facts-catalog.js'
 import { paymentAnswers } from '../../src/lib/payment-facts.js'
 import { PROPOSALS, NO_PROPOSAL, REPEATS_PRODUCTS } from '../../src/lib/facts-proposals.js'
 import { answerMap, resolveFacts, containsMarker } from '../../src/lib/facts.js'
@@ -40,6 +40,14 @@ describe('the proposed answers', () => {
       const text = `${a.fr} ${a.en}`
       assert.doesNotMatch(text.replace(/garanti sans allergène|guaranteed free of allergens/g, ''), /sans (gluten|noix|arachide|lactose|lait|œuf|allerg)|gluten-free|nut-free|lactose-free|vegan|halal/i, key)
     }
+  })
+
+  test('the holidays: no hours in the answer, the table of the page gives them, and Studio says where to change them', () => {
+    for (const locale of ['fr', 'en']) assert.doesNotMatch(PROPOSALS['heures-fetes'][locale], /\d (h|[ap]\.m\.)|décembre|December/, locale)
+    assert.match(factById('heures-fetes').hint, /Boutique & heures › Jours spéciaux/)
+    const answer = (locale, question) => filled(locale).find((p) => p.key === 'nous-trouver').copy.faq.find((f) => f.question === question).answer.replace(/\u00a0/g, ' ')
+    assert.equal(answer('fr', 'Êtes-vous ouverts pendant le temps des Fêtes?'), 'Ça dépend du jour : les heures des Fêtes sont dans le tableau de cette page; en cas de doute, appelez au 450-372-7177 avant de vous déplacer.')
+    assert.equal(answer('en', 'Are you open over the holidays?'), 'It depends on the day: the holiday hours are in the table on this page; if in doubt, call 450-372-7177 before you come.')
   })
 
   test('every page reads whole in French and English: no slot left but the chef’s, no sentence waiting for an answer', () => {

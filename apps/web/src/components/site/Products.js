@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { t, money, longDate } from '@/lib/i18n'
+import { t, money, longDate, keepTogether } from '@/lib/i18n'
 import { containsMarker, publishGuard } from '@/lib/facts'
 import { productReady } from '@/lib/publish'
 import { mediaFile } from '@/lib/media'
@@ -8,7 +8,7 @@ import { Fact } from './Fact'
 import { Icon } from './Icon'
 import { StockPhoto } from './StockPhoto'
 import { productPhotoKey } from '@/lib/photos'
-import { sizeText, portionsText, priceText, perPortionText, fromPriceCents, leadTimeText, offerBadge, servings, firstSentence } from './offer'
+import { sizeText, portionsText, priceText, perPortionText, fromPriceCents, leadTimeText, offerBadge, onMenu, seasonLine, atCounter, servings, firstSentence } from './offer'
 import { catalogueCopy } from '../catalogue/copy'
 import { AddPlus, pricedVariants } from '../catalogue/AddToBox'
 import { Fold } from '../catalogue/Fold'
@@ -71,16 +71,17 @@ export function CardMedia({ product, className = '', size = 'card', priority = f
   )
 }
 
-// The engine's availability line (« Prête dès … », « Épuisé », « De retour le … »).
-export function OfferBadge({ state, orderingEnabled = false, skip = [] }) {
-  const badge = offerBadge(state, { orderingEnabled })
+// The engine's availability line (« Disponible dès … », « Épuisé », « De retour le … »), or the season's line while its
+// pre-orders are not open (offer.js seasonLine).
+export function OfferBadge({ state, orderingEnabled = false, season = null, skip = [] }) {
+  const badge = offerBadge(state, { orderingEnabled, season })
   if (!badge || skip.includes(badge.tone)) return null
   return (
     <p className={`badge badge-${badge.tone}`} data-fact="availability">
       {containsMarker(badge.text) ? (
         <span className="fact-needed" data-marker={badge.text} data-nosnippet="" />
       ) : (
-        badge.text
+        keepTogether(badge.text)
       )}
     </p>
   )
@@ -125,7 +126,8 @@ export function PriceNote({ products = [], locale }) {
 }
 
 // Card for category, menu and vitrine lists: the title link is the card's name and its whole hit area; price as
-// text, servings, lead time, the engine's badge, and a « + » when the product can be booked online in one size.
+// text, servings, lead time (or « Au comptoir … », or the season's line: offer.js), the engine's badge, and a « + » when the
+// product can be booked online in one size.
 // The grid's layout (catalogue.css) decides the shape: a row (list), a tall card (rail) or a tile (grid).
 export function ProductCard({ product, locale, state, orderingEnabled, showPlanned = false, level = 3 }) {
   const Heading = `h${level}`
@@ -133,17 +135,21 @@ export function ProductCard({ product, locale, state, orderingEnabled, showPlann
   const k = catalogueCopy(locale)
   const href = productPath(product, locale)
   const portions = portionsLabel((product.variants || [])[0] || {}, locale)
-  const lead = leadTimeText(product.leadTimeHours, locale)
+  const season = seasonLine(product, locale)
+  const lead = season || atCounter(product) ? null : leadTimeText(product.leadTimeHours, locale)
+  // The day's display case (home, showPlanned) shows what is there now: its cards say neither « Au comptoir, selon la
+  // vitrine du jour » nor « De retour en … ».
+  const counter = !showPlanned && atCounter(product)
   const planned = showPlanned && typeof product.vitrinePlanned === 'number' && product.vitrinePlanned > 0 ? product.vitrinePlanned : null
-  const tone = offerBadge(state, { orderingEnabled })?.tone
+  const tone = offerBadge(state, { orderingEnabled, season })?.tone
   const canAdd = Boolean(orderingEnabled && state?.orderable)
   return (
     <li className={`product-card family-${familyOf(product)}${tone === 'soldout' ? ' is-soldout' : ''}`} data-spotlight="" data-reveal="">
       <CardMedia product={product} locale={locale} className="product-card-media" />
       <Heading className="product-card-title">{href ? <Link href={href}>{product.title}</Link> : product.title}</Heading>
       {product.summary && <p className="product-card-summary">{firstSentence(product.summary)}</p>}
-      <OfferBadge state={state} orderingEnabled={orderingEnabled} />
-      {(portions || lead || planned) && (
+      <OfferBadge state={state} orderingEnabled={orderingEnabled} season={season} skip={showPlanned && !onMenu(product) ? ['later'] : []} />
+      {(portions || lead || counter || planned) && (
         <p className="product-card-meta">
           {portions && (
             <span>
@@ -156,6 +162,12 @@ export function ProductCard({ product, locale, state, orderingEnabled, showPlann
               <Icon name="clock" size={16} />
               {/* « 24 h », « 2 jours »: the number never ends a line without its unit. */}
               {k.ahead(lead.replace(/ /g, ' '))}
+            </span>
+          )}
+          {counter && (
+            <span>
+              <Icon name="store" size={16} />
+              {s.offer.atCounter}
             </span>
           )}
           {planned && (
@@ -339,6 +351,7 @@ export function PriceTable({ products = [], locale, caption, foldAfter }) {
           const sizes = product.variants || []
           const several = sizes.length > 1
           const href = productPath(product, locale)
+          const season = seasonLine(product, locale)
           return (
             <tbody key={product.id} role="rowgroup" className={several ? 'price-group price-group-sizes' : 'price-group'}>
               {sizes.map((variant, i) => {
@@ -351,6 +364,7 @@ export function PriceTable({ products = [], locale, caption, foldAfter }) {
                     {i === 0 && (
                       <th scope={several ? 'rowgroup' : 'row'} rowSpan={several ? sizes.length : undefined} role="rowheader" className="price-name">
                         {href ? <Link href={href}>{product.title}</Link> : product.title}
+                        {season && <span className="price-season"> {season}</span>}
                       </th>
                     )}
                     <Size scope={several ? 'row' : undefined} role={several ? 'rowheader' : 'cell'} className="price-size">

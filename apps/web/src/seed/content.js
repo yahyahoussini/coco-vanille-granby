@@ -28,7 +28,9 @@ const UPDATED_1101 = '2026-11-01T16:00:00.000Z'
 // Pages changed on 2026-11-03 for the launch: a reservation online, paid at pickup; approximate answers and prices the
 // owner checks in Studio (operator's request); no sentence left waiting for an answer; the host named as it is.
 const UPDATED_1103 = '2026-11-03T16:00:00.000Z'
-// The shop's hours read again, its own price list, the end of the Yule-log pre-orders (tidy-2026-12-23.js).
+// The shop's hours read again, its own price list, the end of the Yule-log pre-orders (tidy-2026-12-23.js). The same
+// day, the words that contradicted the site itself: no allergen list has been checked yet, the shop's own table is the
+// reference for its hours, and a sentence on the Yule logs that is true all year (migration 20261223_200000).
 const UPDATED_1223 = '2026-12-23T16:00:00.000Z'
 
 // Regular hours: the shop's Google listing, first supplied by the operator on 2026-10-27 (research/01 « Update
@@ -156,7 +158,7 @@ const carte = {
   locales: {
     fr: {
       title: 'Carte à Granby : pains, croissants, gâteaux · Coco Vanille',
-      description: 'La carte de la Pâtisserie Coco Vanille à Granby : viennoiseries, pains et baguettes, pâtisseries et gâteaux, avec formats, prix et allergènes affichés en texte.',
+      description: 'La carte de la Pâtisserie Coco Vanille à Granby : viennoiseries, pains et baguettes, pâtisseries et gâteaux, avec formats, portions et prix écrits en texte.',
       h1: 'Carte : viennoiseries, pains, pâtisseries et gâteaux à Granby',
       answer:
         'La carte de la Pâtisserie Coco Vanille, à Granby, réunit quatre familles de produits : viennoiseries, pains et baguettes, pâtisseries et gâteaux. Chaque produit a sa propre page avec ses formats, ses portions et son prix écrit en texte. Une allergie? Appelez avant de commander. Tout se récupère au 3, rue Court, au centre-ville.',
@@ -164,7 +166,7 @@ const carte = {
         s('Que trouve-t-on sur la carte de la Pâtisserie Coco Vanille?', `La carte de la Pâtisserie Coco Vanille présente des viennoiseries, des pains et baguettes, des pâtisseries et des gâteaux, classés par famille, avec un lien vers la page de chaque produit. En boutique : ${fn('liste complète des produits confirmée par le propriétaire')}.`),
         s('Les prix sont-ils affichés sur la carte?', 'Oui : chaque prix est écrit en texte, avant taxes, sans frais ajoutés en ligne. Un prix marqué « indicatif » peut encore changer, mais le prix écrit dans votre récapitulatif est celui que vous payez. La page Prix réunit tous les formats dans un tableau daté.'),
         s('Comment savoir ce qu’il reste en vitrine aujourd’hui?', 'La vitrine du jour, sur la page d’accueil, liste les produits que l’équipe inscrit pour la journée. Un produit vendu porte la mention « Épuisé aujourd’hui » sur sa page comme sur la carte.'),
-        s('Où voir les allergènes de chaque produit?', 'Les allergènes vérifiés par une personne de l’équipe sont sur la page du produit et dans le tableau de la page Allergènes. Sans cette vérification, la page vous invite à appeler la boutique au lieu d’afficher une liste incomplète.'),
+        s('Où voir les allergènes de chaque produit?', 'Demandez-les à la boutique, au 450-372-7177, avant de commander. Quand une personne de l’équipe a vérifié la liste d’un produit, cette liste paraît sur la page du produit et sur la page Allergènes; sans cette vérification, la page vous invite à appeler au lieu d’afficher une liste incomplète.'),
       ],
       faq: [
         q('Les produits changent-ils selon la saison?', `Chaque produit saisonnier a une page permanente qui indique son état : bientôt offert, en précommande, complet ou de retour plus tard. Produits saisonniers : ${fn('produits saisonniers offerts')}.`),
@@ -180,7 +182,7 @@ const carte = {
     },
     en: {
       title: 'Menu in Granby: croissants, bread and cakes · Coco Vanille',
-      description: 'The menu of Pâtisserie Coco Vanille in Granby, Québec: viennoiseries, bread and baguettes, pastries and cakes, with sizes, prices and allergens shown as text.',
+      description: 'The menu of Pâtisserie Coco Vanille in Granby, Québec: viennoiseries, bread and baguettes, pastries and cakes, with sizes, servings and prices shown as text.',
       h1: 'Menu: viennoiseries, bread, pastries and cakes in Granby',
       answer:
         'The menu of Pâtisserie Coco Vanille in Granby, Québec, has four families of products: viennoiseries, bread and baguettes, pastries and cakes. Each product has its own page with its sizes, servings and price written as text. An allergy? Call before you order. Everything is picked up at 3 rue Court, downtown.',
@@ -188,7 +190,7 @@ const carte = {
         s('What is on the Pâtisserie Coco Vanille menu?', `The Pâtisserie Coco Vanille menu lists viennoiseries, bread and baguettes, pastries and cakes, grouped by family, with a link to each product page. In the shop: ${fn('full product list confirmed by the owner')}.`),
         s('Are prices shown on the menu?', 'Yes: every price is written as text, before taxes, with no fees added online. A price marked “indicative” may still change, but the price in your summary is the one you pay. The Prices page brings every size into one dated table.'),
         s('How do I know what is left in the display case today?', 'Today’s display case, on the home page, lists the products the team enters for the day. A product that has sold out says “Sold out today” on its page and on the menu.'),
-        s('Where are the allergens for each product?', 'Allergens checked by a team member are on the product’s page and in the Allergens table. Without that check, the page invites you to call the shop instead of showing an incomplete list.'),
+        s('Where are the allergens for each product?', 'Ask the shop, at 450-372-7177, before you order. Once a team member has checked a product’s list, it appears on the product’s page and on the Allergens page; without that check, the page invites you to call instead of showing an incomplete list.'),
       ],
       faq: [
         q('Does the menu change with the seasons?', `Each seasonal product has a permanent page that shows its state: coming soon, open for pre-order, sold out or back later. Seasonal products: ${fn('seasonal products offered')}.`),
@@ -282,7 +284,7 @@ const nousTrouver = {
       description: 'Adresse, heures et stationnement de la Pâtisserie Coco Vanille, au 3, rue Court, au centre-ville de Granby. Itinéraire Google Maps ou Plans et téléphone.',
       h1: 'Nous trouver au 3, rue Court, au centre-ville de Granby',
       answer:
-        `La Pâtisserie Coco Vanille est au 3, rue Court, au centre-ville de Granby, au Québec; téléphone : 450-372-7177. Heures, selon sa fiche Google relevée le 23 décembre 2026 : ${HOURS_FR}. Stationnement et itinéraires ci-dessous.`,
+        `La Pâtisserie Coco Vanille est au 3, rue Court, au centre-ville de Granby, au Québec; téléphone : 450-372-7177. Heures : ${HOURS_FR}. Stationnement et itinéraires ci-dessous.`,
       sections: [
         s('Quelles sont les heures d’ouverture de la Pâtisserie Coco Vanille?', `La Pâtisserie Coco Vanille est ouverte ${OPEN_FR}; elle est fermée ${CLOSED_FR}. Le tableau de cette page, tenu à jour par la boutique, signale aussi les jours fériés et les fermetures exceptionnelles. Les annuaires en ligne affichent parfois d’autres horaires; le tableau de cette page fait foi.`),
         s('Comment se rendre au 3, rue Court?', `Le 3, rue Court est au centre-ville de Granby; les boutons Itinéraire ouvrent l’adresse dans Google Maps ou dans Plans d’Apple. Repère pour trouver la porte : ${fn('repère visuel près de la boutique, approuvé par le propriétaire')}.`),
@@ -292,7 +294,7 @@ const nousTrouver = {
       ],
       faq: [
         q('Êtes-vous ouverts le dimanche?', `Oui : la boutique est ouverte ${SUNDAY_FR}. Les dimanches fériés et les fermetures exceptionnelles sont signalés dans le tableau des heures de cette page.`),
-        q('Êtes-vous ouverts pendant le temps des Fêtes?', `Les heures des jours fériés et du temps des Fêtes sont publiées sur cette page avant chaque congé : ${fn('heures des Fêtes 2026')}.`),
+        q('Êtes-vous ouverts pendant le temps des Fêtes?', `Ça dépend du jour : ${fn('heures des Fêtes 2026')}.`),
         q('Y a-t-il des places assises?', `Oui : la boutique se décrit comme un endroit chaleureux où l’on peut s’installer pour prendre un café. Nombre de places : ${fn('nombre de places assises')}.`),
         q('La boutique est-elle accessible en fauteuil roulant?', fn('marches, largeur de porte et accès en fauteuil roulant')),
         q('Pourquoi Google Maps écrit-il « Cocovanille »?', 'Google Maps écrit « Pâtisserie Cocovanille » en un mot, mais c’est bien la même boutique : la Pâtisserie Coco Vanille, au 3, rue Court, à Granby, au 450-372-7177.'),
@@ -307,7 +309,7 @@ const nousTrouver = {
       description: 'Address, opening hours and parking for Pâtisserie Coco Vanille at 3 rue Court in downtown Granby, Québec. Google Maps or Apple Maps directions and phone number.',
       h1: 'Visit us at 3 rue Court, in downtown Granby',
       answer:
-        `Pâtisserie Coco Vanille is at 3 rue Court in downtown Granby, Québec; phone: 450-372-7177. Hours, from its Google listing as read on December 23, 2026: ${HOURS_EN}. Parking and directions below.`,
+        `Pâtisserie Coco Vanille is at 3 rue Court in downtown Granby, Québec; phone: 450-372-7177. Hours: ${HOURS_EN}. Parking and directions below.`,
       sections: [
         s('What are Pâtisserie Coco Vanille’s opening hours?', `Pâtisserie Coco Vanille is open ${OPEN_EN}; it is closed ${CLOSED_EN}. The table on this page, kept up to date by the shop, also shows statutory holidays and exceptional closures. Online directories sometimes show other hours; the table on this page is the reference.`),
         s('How do I get to 3 rue Court?', `3 rue Court is in downtown Granby; the Directions buttons open the address in Google Maps or Apple Maps. Landmark to find the door: ${fn('visual landmark near the shop, approved by the owner')}.`),
@@ -317,7 +319,7 @@ const nousTrouver = {
       ],
       faq: [
         q('Are you open on Sunday?', `Yes: the shop is open ${SUNDAY_EN}, and Sunday statutory holidays and exceptional closures are shown in the hours table on this page.`),
-        q('Are you open over the holidays?', `Holiday and statutory-holiday hours are posted on this page before each holiday: ${fn('2026 holiday hours')}.`),
+        q('Are you open over the holidays?', `It depends on the day: ${fn('2026 holiday hours')}.`),
         q('Is there seating?', `Yes: the shop describes itself as a warm place where you can sit down for a coffee. Number of seats: ${fn('number of seats')}.`),
         q('Is the shop wheelchair accessible?', fn('steps, door width and wheelchair access')),
         q('Why does Google Maps say “Cocovanille”?', 'Google Maps writes “Pâtisserie Cocovanille” as one word, but it is the same shop: Pâtisserie Coco Vanille, 3 rue Court, Granby, 450-372-7177.'),
@@ -487,19 +489,19 @@ const allergenes = {
   locales: {
     fr: {
       title: 'Allergies et allergènes à Granby · Pâtisserie Coco Vanille',
-      description: 'Allergènes des produits de la Pâtisserie Coco Vanille, à Granby, vérifiés par une personne de l’équipe. Une allergie? Appelez la boutique avant de commander.',
+      description: 'Une allergie? Appelez la boutique, à Granby, au 450-372-7177 avant de commander : ce site n’affiche les allergènes d’un produit qu’une fois sa liste vérifiée.',
       h1: 'Allergènes et allergies alimentaires',
       answer:
-        'La Pâtisserie Coco Vanille, à Granby, indique les allergènes prioritaires des produits dont la liste a été vérifiée par une personne de l’équipe. Ce site ne présente aucun produit comme « sans gluten », « sans noix » ou « sans arachides ». En cas d’allergie, appelez au 450-372-7177 avant de commander.',
+        'La Pâtisserie Coco Vanille, à Granby, affiche les allergènes d’un produit seulement quand une personne de l’équipe a vérifié sa liste. Sans liste vérifiée, demandez-les au 450-372-7177 avant de commander. Ce site ne présente aucun produit comme « sans gluten », « sans noix » ou « sans arachides ».',
       sections: [
-        s('Quels allergènes la Pâtisserie Coco Vanille indique-t-elle?', 'La Pâtisserie Coco Vanille indique les allergènes prioritaires reconnus par Santé Canada et l’Agence canadienne d’inspection des aliments, plus les sources de gluten. Source : la page de l’Agence sur l’étiquetage des allergènes alimentaires, sur inspection.canada.ca, lue le 25 octobre 2026.', {
+        s('Quels allergènes la Pâtisserie Coco Vanille indique-t-elle?', 'Une liste vérifiée nomme les allergènes prioritaires reconnus par Santé Canada et l’Agence canadienne d’inspection des aliments, plus les sources de gluten. Source : la page de l’Agence sur l’étiquetage des allergènes alimentaires, sur inspection.canada.ca, lue le 25 octobre 2026.', {
           list: ['Œufs', 'Lait', 'Moutarde', 'Arachides', 'Crustacés et mollusques', 'Poisson', 'Sésame', 'Soya', 'Sulfites', 'Noix', 'Blé et triticale', 'Sources de gluten : orge, avoine, seigle'],
         }),
         s('Avez-vous des produits sans gluten ou sans noix?', 'Ce site ne présente aucun produit comme « sans gluten », « sans noix » ou « sans arachides ». Au Canada, « sans gluten » est une allégation encadrée : le produit ne doit contenir aucune protéine de gluten, et le gluten venu d’une contamination croisée ne doit pas dépasser 20 ppm.', {
           body: 'Sources : la position de Santé Canada sur les allégations « sans gluten », sur canada.ca, et la page de l’Agence canadienne d’inspection des aliments sur le contrôle de ces allégations, sur inspection.canada.ca, lues le 25 octobre 2026.',
         }),
         s('Y a-t-il un risque de contamination croisée?', `Oui : ${fn('allergènes manipulés dans la cuisine et précautions contre la contamination croisée')}. La mention « Peut contenir » n’apparaît que lorsqu’un risque réel demeure.`),
-        s('Comment les allergènes sont-ils vérifiés?', 'Chaque liste d’allergènes est vérifiée et datée par une personne de l’équipe, jamais générée automatiquement. Sans cette vérification, la page du produit vous invite à appeler la boutique au lieu d’afficher une liste incomplète.'),
+        s('Comment les allergènes sont-ils vérifiés?', 'Par une personne de l’équipe, qui vérifie et date la liste d’un produit avant sa publication; aucune liste n’est générée automatiquement. Sans cette vérification, la page du produit vous invite à appeler la boutique au lieu d’afficher une liste incomplète.'),
         s('Que faire en cas d’allergie grave?', 'Appelez la boutique au 450-372-7177 avant de commander pour parler des ingrédients et de la préparation. Dans le formulaire de commande, la note d’allergie est facultative et sert seulement à préparer votre commande.'),
       ],
       faq: [
@@ -510,24 +512,24 @@ const allergenes = {
         q('Où trouver la liste des ingrédients?', `La page d’un produit affiche ses allergènes quand une personne de l’équipe les a vérifiés. Liste complète des ingrédients : ${fn('liste des ingrédients par produit')}.`),
         q('Les allergènes sont-ils affichés en boutique?', fn('affichage des allergènes en boutique')),
       ],
-      changeNote: 'Risque de contamination croisée et vérification des allergènes précisés. Aucune allégation « sans gluten » sur ce site.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: 'Façon d’obtenir les allergènes d’un produit précisée : appeler la boutique tant que sa liste n’est pas vérifiée.',
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Allergies and allergens in Granby · Pâtisserie Coco Vanille',
-      description: 'Allergens of Pâtisserie Coco Vanille products in Granby, Québec, checked by a member of the team. If you have an allergy, call the shop before you order.',
+      description: 'An allergy? Call the shop in Granby, Québec, at 450-372-7177 before you order: this website shows a product’s allergens only once its list has been checked.',
       h1: 'Allergens and food allergies',
       answer:
-        'Pâtisserie Coco Vanille in Granby, Québec, shows the priority allergens of the products whose list a team member has checked. This website presents no product as “gluten-free”, “nut-free” or “peanut-free”. If you have an allergy, call 450-372-7177 before you order, to talk about ingredients and preparation.',
+        'Pâtisserie Coco Vanille in Granby, Québec, shows a product’s allergens only once a team member has checked its list. Without a checked list, call 450-372-7177 before you order, to talk about ingredients and preparation. This website presents no product as “gluten-free”, “nut-free” or “peanut-free”.',
       sections: [
-        s('Which allergens does Pâtisserie Coco Vanille list?', 'Pâtisserie Coco Vanille lists the priority allergens recognised by Health Canada and the Canadian Food Inspection Agency, plus gluten sources. Source: the Agency’s page on food allergen labelling, on inspection.canada.ca, read on October 25, 2026.', {
+        s('Which allergens does Pâtisserie Coco Vanille list?', 'A checked list names the priority allergens recognised by Health Canada and the Canadian Food Inspection Agency, plus gluten sources. Source: the Agency’s page on food allergen labelling, on inspection.canada.ca, read on October 25, 2026.', {
           list: ['Eggs', 'Milk', 'Mustard', 'Peanuts', 'Crustaceans and molluscs', 'Fish', 'Sesame', 'Soy', 'Sulphites', 'Tree nuts', 'Wheat and triticale', 'Gluten sources: barley, oats, rye'],
         }),
         s('Do you have gluten-free or nut-free products?', 'This website does not label any product “gluten-free”, “nut-free” or “peanut-free”. In Canada, “gluten-free” is a regulated claim: the food must contain no gluten protein, and gluten from cross-contact must not exceed 20 ppm.', {
           body: 'Sources: Health Canada’s position on gluten-free claims, on canada.ca, and the Canadian Food Inspection Agency’s page on enforcing those claims, on inspection.canada.ca, read on October 25, 2026.',
         }),
         s('Is there a risk of cross-contact?', `Yes: ${fn('allergens handled in the kitchen and cross-contact precautions')}. “May contain” only appears when a real risk remains.`),
-        s('How are allergens checked?', 'Each allergen list is checked and dated by a team member, never generated automatically. Without that check, the product’s page invites you to call the shop instead of showing an incomplete list.'),
+        s('How are allergens checked?', 'By a team member, who checks and dates a product’s list before it is published; no list is generated automatically. Without that check, the product’s page invites you to call the shop instead of showing an incomplete list.'),
         s('What should I do if I have a severe allergy?', 'Call the shop at 450-372-7177 before you order to talk about ingredients and preparation. On the order form, the allergy note is optional and is only used to prepare your order.'),
       ],
       faq: [
@@ -538,8 +540,8 @@ const allergenes = {
         q('Where can I find the ingredient list?', `A product’s page shows its allergens when a team member has checked them. Full ingredient list: ${fn('ingredient list per product')}.`),
         q('Are allergens posted in the shop?', fn('allergen display in the shop')),
       ],
-      changeNote: 'Cross-contact risk and allergen checks made clear. No “gluten-free” claim on this website.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: 'How to get a product’s allergens made clear: call the shop until its list has been checked.',
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -558,7 +560,7 @@ const faq = {
       sections: [
         s('Comment commander à la Pâtisserie Coco Vanille?', `Vous commandez sur la page Commander et payez ${fn('façon de payer une commande du site')}, ou vous appelez au 450-372-7177, ou vous passez au comptoir du 3, rue Court. Pour un gâteau personnalisé, la même page reçoit votre demande, avec une photo de référence.`),
         s('Combien coûte un gâteau de fête?', `Le prix d’un gâteau de fête dépend du format et du nombre de portions : ${fn('prix des gâteaux par format')}. La page Prix affiche chaque format avec son prix en texte, avant taxes, et la date de mise à jour; elle sert aussi pour un gâteau d’anniversaire sur commande.`),
-        s('Quelle grosseur de gâteau pour 20 personnes?', `Pour 20 personnes, le bon format dépend du nombre de portions par taille : ${fn('portions par format de gâteau')}. Le calculateur de portions fait le calcul pour votre nombre d’invités.`),
+        s('Quelle grosseur de gâteau pour 20 personnes?', `Pour 20 personnes, choisissez ${fn('format pour 20 portions')}. Le calculateur de portions fait le calcul pour votre nombre d’invités.`),
         s('Quelles sont les heures d’ouverture?', `La boutique est ouverte ${OPEN_FR}; elle est fermée ${CLOSED_FR}. Le tableau de la page Nous trouver, tenu à jour par la boutique, donne aussi les jours fériés et les fermetures exceptionnelles.`),
         s('Offrez-vous des ateliers?', `Oui : la Pâtisserie Coco Vanille offre des ateliers créatifs sur réservation, les vendredis, samedis et dimanches : de la peinture, ou de la décoration de perles et de strass, sur un objet de votre choix. Un atelier dure 2 h 30 et coûte 37 $ par personne, avec le matériel, une boisson et une part de gâteau; les places sont limitées. Pour réserver, appelez le 438-528-7818. Âges et heures de début : ${fn('âges et heures de début des ateliers')}.`),
         s('Y a-t-il une pâtisserie près du Zoo de Granby?', `Oui : la Pâtisserie Coco Vanille est au centre-ville de Granby, au 3, rue Court, à ${ZOO_FR}. La page Depuis le Zoo de Granby donne le trajet en autobus, le stationnement et les règles du Zoo pour le lunch.`),
@@ -568,7 +570,7 @@ const faq = {
         q('Est-ce que mon gâteau va ressembler à la photo?', 'Vous joignez une photo de référence à votre demande, et la boutique confirme les détails avec vous avant la préparation. Rien n’est préparé sans votre accord.'),
         q('Faut-il un dépôt? Puis-je annuler?', `Une commande passée en ligne se paie ${fn('façon de payer une commande du site')}, sans dépôt; pour un gâteau personnalisé ou une grosse commande, la boutique peut demander un acompte. Vous pouvez annuler sans frais jusqu’à 24 heures avant votre cueillette : les conditions de vente donnent le détail.`),
         q('Faites-vous la livraison?', `Livraison : ${DELIVERY_FR}, au 3, rue Court, à Granby.`),
-        q('Avez-vous des gâteaux sans noix ou sans gluten?', 'Ce site ne fait aucune allégation « sans noix » ou « sans gluten ». Les allergènes vérifiés sont sur la page Allergènes; en cas d’allergie, appelez avant de commander.'),
+        q('Avez-vous des gâteaux sans noix ou sans gluten?', 'Ce site ne fait aucune allégation « sans noix » ou « sans gluten ». La page Allergènes indique, produit par produit, si la liste a été vérifiée; en cas d’allergie, appelez avant de commander.'),
         q('Où se stationner près de la Pâtisserie Coco Vanille?', `${PARKING_FR} La page Nous trouver donne les limites de temps et un deuxième stationnement, à environ 120 m.`),
         q('Vendez-vous des cartes-cadeaux?', 'Le site ne vend pas de cartes-cadeaux pour l’instant; pour savoir si la boutique en offre au comptoir, appelez au 450-372-7177. Au Québec, la carte-cadeau d’un commerce n’a pas de date d’expiration, et aucuns frais ne peuvent être exigés pour sa délivrance ou son utilisation.'),
         q('Peut-on payer comptant à la cueillette?', `Paiement à la cueillette : ${fn('paiement comptant ou par carte à la cueillette')}.`),
@@ -585,7 +587,7 @@ const faq = {
       sections: [
         s('How do I order from Pâtisserie Coco Vanille?', `You order on the Order page and pay ${fn('how a website order is paid')}, or you call 450-372-7177, or you come to the counter, 3 rue Court. For a custom cake, the same page takes your request, with a reference photo.`),
         s('How much is a custom birthday cake?', `The price of a birthday cake depends on the size and the number of servings: ${fn('cake prices per size')}. The Prices page shows each size with its price as text, before taxes, and the date it was updated.`),
-        s('What size cake for 20 people?', `For 20 people, the right size depends on the number of servings per size: ${fn('servings per cake size')}. The serving calculator does the maths for your number of guests.`),
+        s('What size cake for 20 people?', `For 20 people, choose ${fn('size for 20 servings')}. The serving calculator does the maths for your number of guests.`),
         s('What are the opening hours?', `The shop is open ${OPEN_EN}; it is closed ${CLOSED_EN}. The table on the Visit page, kept up to date by the shop, also shows statutory holidays and exceptional closures.`),
         s('Do you offer workshops?', `Yes: Pâtisserie Coco Vanille offers creative workshops by reservation on Fridays, Saturdays and Sundays: painting, or decorating an item of your choice with beads and rhinestones. A workshop lasts 2.5 hours and costs $37 per person, with the materials, one drink and one slice of cake; places are limited. To book, call 438-528-7818. Ages and start times: ${fn('workshop ages and start times')}.`),
         s('Is there a bakery near the Granby Zoo?', `Yes: Pâtisserie Coco Vanille, a pastry shop and bakery at 3 rue Court in downtown Granby, is ${ZOO_EN}. The From the Granby Zoo page gives the bus route, parking and the Zoo’s rules for bringing lunch.`),
@@ -595,7 +597,7 @@ const faq = {
         q('Will my cake look like the photo?', 'You attach a reference photo to your request, and the shop confirms the details with you before anything is made. Nothing is made without your agreement.'),
         q('Is there a deposit? Can I cancel?', `An order placed online is paid ${fn('how a website order is paid')}, with no deposit; for a custom cake or a large order, the shop may ask for one. You can cancel at no charge up to 24 hours before your pickup: the terms of sale give the details.`),
         q('Do you deliver?', `Delivery: ${DELIVERY_EN}, 3 rue Court, Granby.`),
-        q('Do you have nut-free or gluten-free cakes?', 'This website makes no “nut-free” or “gluten-free” claims. Checked allergens are on the Allergens page; if you have an allergy, call before you order.'),
+        q('Do you have nut-free or gluten-free cakes?', 'This website makes no “nut-free” or “gluten-free” claims. The Allergens page shows, product by product, whether the list has been checked; if you have an allergy, call before you order.'),
         q('Where can I park near Pâtisserie Coco Vanille?', `${PARKING_EN} The Visit page gives the time limits and a second lot, about 120 m away.`),
         q('Do you sell gift cards?', 'The website does not sell gift cards for now; to find out whether the shop offers them at the counter, call 450-372-7177. In Québec, a shop’s gift card has no expiry date, and no fee can be charged to issue or use it.'),
         q('Can I pay cash at pickup?', `Payment at pickup: ${fn('cash or card payment at pickup')}.`),
@@ -665,7 +667,7 @@ const viennoiseries = {
   locales: {
     fr: {
       title: 'Croissants et viennoiseries à Granby · Coco Vanille',
-      description: 'Croissants et viennoiseries de la Pâtisserie Coco Vanille, au 3, rue Court, au centre-ville de Granby, à récupérer en boutique. Prix et allergènes en texte.',
+      description: 'Croissants et viennoiseries de la Pâtisserie Coco Vanille, au 3, rue Court, au centre-ville de Granby, à récupérer en boutique. Prix écrits en texte.',
       h1: 'Croissants et viennoiseries à Granby',
       answer:
         `La Pâtisserie Coco Vanille, au 3, rue Court, au centre-ville de Granby, propose des viennoiseries et des croissants, selon la liste de son offre publiée en août 2026. Chaque viennoiserie a sa page avec son prix écrit en texte; tout se récupère en boutique. Liste du jour et heures de sortie du four : ${fn('viennoiseries offertes et heures de cuisson')}.`,
@@ -687,7 +689,7 @@ const viennoiseries = {
     },
     en: {
       title: 'Croissants and viennoiseries in Granby · Coco Vanille',
-      description: 'Croissants and viennoiseries from Pâtisserie Coco Vanille, 3 rue Court in downtown Granby, Québec, for pickup at the shop. Prices and allergens as text.',
+      description: 'Croissants and viennoiseries from Pâtisserie Coco Vanille, 3 rue Court in downtown Granby, Québec, for pickup at the shop. Prices written as text.',
       h1: 'Croissants and viennoiseries in Granby',
       answer:
         `Pâtisserie Coco Vanille, at 3 rue Court in downtown Granby, Québec, makes viennoiseries and croissants, according to the list of its offer published in August 2026. Each viennoiserie has its own page with its price written as text; everything is picked up at the shop. Today’s list and baking times: ${fn('viennoiseries offered and baking times')}.`,
@@ -716,7 +718,7 @@ const pains = {
   locales: {
     fr: {
       title: 'Pains et baguettes à Granby · Pâtisserie Coco Vanille',
-      description: 'Pains frais de la Pâtisserie Coco Vanille, au 3, rue Court, au centre-ville de Granby, à récupérer en boutique. Variétés, prix et allergènes écrits en texte.',
+      description: 'Pains frais de la Pâtisserie Coco Vanille, au 3, rue Court, au centre-ville de Granby, à récupérer en boutique. Variétés et prix écrits en texte.',
       h1: 'Pains et baguettes à Granby',
       answer:
         `La Pâtisserie Coco Vanille, au 3, rue Court, au centre-ville de Granby, vend des pains frais à récupérer en boutique, selon la liste de son offre publiée en août 2026. La page de chaque pain affiche son prix écrit en texte. Variétés de pains et heures de sortie du four : ${fn('pains offerts et heures de cuisson')}.`,
@@ -730,15 +732,15 @@ const pains = {
         q('Peut-on congeler du pain ou des baguettes?', 'Oui : emballez le pain bien serré le jour de l’achat, puis congelez-le. Quelques minutes au four lui redonnent du croustillant.'),
         q('À quelle heure les baguettes sont-elles prêtes?', fn('heure de sortie des baguettes')),
         q('Combien coûte une baguette?', `Le prix de chaque pain est écrit en texte sur sa page : ${fn('prix des pains')}.`),
-        q('Faites-vous du pain sans gluten?', 'Ce site ne présente aucun pain comme « sans gluten ». Les allergènes vérifiés sont sur la page Allergènes; en cas d’allergie, appelez avant de commander.'),
+        q('Faites-vous du pain sans gluten?', 'Ce site ne présente aucun pain comme « sans gluten ». La page Allergènes indique si la liste d’un pain a été vérifiée; en cas d’allergie, appelez avant de commander.'),
         q('Peut-on commander du pain en grande quantité?', fn('commandes de pain en quantité, minimum et délai')),
       ],
-      changeNote: 'Pains offerts, heures de sortie du four et commande précisés.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: 'Réponse sur le pain sans gluten et les allergènes précisée.',
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Bread and baguettes in Granby · Pâtisserie Coco Vanille',
-      description: 'Fresh bread from Pâtisserie Coco Vanille, 3 rue Court in downtown Granby, Québec, for pickup at the shop. Varieties, prices and allergens written as text.',
+      description: 'Fresh bread from Pâtisserie Coco Vanille, 3 rue Court in downtown Granby, Québec, for pickup at the shop. Varieties and prices written as text.',
       h1: 'Bread and baguettes in Granby',
       answer:
         `Pâtisserie Coco Vanille, at 3 rue Court in downtown Granby, Québec, sells fresh bread for pickup at the shop, according to the list of its offer published in August 2026. Each bread’s page shows its price written as text. Bread varieties and the times they come out of the oven: ${fn('breads offered and baking times')}.`,
@@ -752,11 +754,11 @@ const pains = {
         q('Can I freeze bread or baguettes?', 'Yes: wrap the bread tightly on the day you buy it, then freeze it. A few minutes in the oven bring back the crust.'),
         q('What time are the baguettes ready?', fn('time the baguettes are ready')),
         q('How much is a baguette?', `Each bread’s price is written as text on its page: ${fn('bread prices')}.`),
-        q('Do you make gluten-free bread?', 'This website does not label any bread “gluten-free”. Checked allergens are on the Allergens page; if you have an allergy, call before you order.'),
+        q('Do you make gluten-free bread?', 'This website does not label any bread “gluten-free”. The Allergens page shows whether a bread’s list has been checked; if you have an allergy, call before you order.'),
         q('Can I order bread in large quantities?', fn('bulk bread orders, minimum and lead time')),
       ],
-      changeNote: 'Breads offered, baking times and ordering made clear.',
-      contentUpdatedAt: UPDATED_1103,
+      changeNote: 'Answer about gluten-free bread and allergens made clear.',
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -820,7 +822,7 @@ const patisseries = {
   locales: {
     fr: {
       title: 'Pâtisseries sucrées et salées à Granby · Coco Vanille',
-      description: 'Pâtisseries sucrées et salées de la Pâtisserie Coco Vanille, au 3, rue Court, à Granby : classiques, feuilletés et pastillas, avec prix et allergènes en texte.',
+      description: 'Pâtisseries sucrées et salées de la Pâtisserie Coco Vanille, au 3, rue Court, à Granby : classiques, feuilletés et pastillas, avec leur prix en texte.',
       h1: 'Pâtisseries sucrées et salées à Granby',
       answer:
         `La Pâtisserie Coco Vanille, au 3, rue Court, au centre-ville de Granby, propose des pâtisseries sucrées et du salé, selon la liste de son offre et ses publications de 2026. Chaque pâtisserie a sa page avec son prix écrit en texte. Pâtisseries offertes cette saison : ${fn('liste des pâtisseries offertes')}.`,
@@ -843,7 +845,7 @@ const patisseries = {
     },
     en: {
       title: 'Sweet and savoury pastries in Granby · Coco Vanille',
-      description: 'Sweet and savoury pastries from Pâtisserie Coco Vanille, 3 rue Court, Granby, Québec: classics, puff pastries and pastillas, with prices and allergens as text.',
+      description: 'Sweet and savoury pastries from Pâtisserie Coco Vanille, 3 rue Court, Granby, Québec: classics, puff pastries and pastillas, with prices as text.',
       h1: 'Sweet and savoury pastries in Granby',
       answer:
         `Pâtisserie Coco Vanille, at 3 rue Court in downtown Granby, Québec, makes sweet pastries and savoury food, according to its offer list and its 2026 posts. Each pastry has its own page with its price written as text. Pastries offered this season: ${fn('list of pastries offered')}.`,
@@ -1153,13 +1155,13 @@ const accessibilite = {
       ],
       faq: [
         q('Puis-je commander sans utiliser le site?', 'Oui : appelez la boutique au 450-372-7177 ou passez au comptoir du 3, rue Court, pendant les heures d’ouverture.'),
-        q('Le site fonctionne-t-il sans JavaScript?', 'Oui pour le contenu : les heures, les prix, la FAQ et les allergènes sont dans le HTML de chaque page. JavaScript ajoute seulement des améliorations.'),
+        q('Le site fonctionne-t-il sans JavaScript?', 'Oui pour le contenu : les heures, les prix et la FAQ sont dans le HTML de chaque page. JavaScript ajoute seulement des améliorations.'),
         q('Puis-je agrandir le texte?', 'Oui : le texte s’agrandit avec le zoom du navigateur, jusqu’à 200 %, sans perte de contenu.'),
         q('Les animations peuvent-elles être désactivées?', 'Oui : le site respecte le réglage « réduire les animations » de votre appareil et reste complet sans animation.'),
         q('Le site est-il offert en anglais?', 'Oui, en français et en anglais. La version française est la version de référence.'),
       ],
-      changeNote: 'Commande sans le site précisée : par téléphone ou au comptoir.',
-      contentUpdatedAt: UPDATED_1101,
+      changeNote: 'Contenu offert sans JavaScript précisé.',
+      contentUpdatedAt: UPDATED_1223,
     },
     en: {
       title: 'Website accessibility · Pâtisserie Coco Vanille, Granby',
@@ -1178,20 +1180,20 @@ const accessibilite = {
             'Respect for your device’s “reduce motion” setting',
           ],
         }),
-        s('How is accessibility checked?', `Every version of the site goes through automated accessibility tests and a colour-contrast check before it goes live. A manual check with a screen reader is made before launch, then every year; its date is published here.`),
+        s('How is accessibility checked?', `Every version of the site goes through automated accessibility tests and a colour-contrast check before it goes live. A manual check with a screen reader is added once a year.`),
         s('What are the known limits?', 'Known limits are published here after each check. The automated WCAG 2.2 level AA tests find none so far.'),
         s('How do I report an accessibility problem?', `Call 450-372-7177 or use the “Message us” button on this website, describing the page and the problem. Response time: 5 business days at most.`),
         s('Is the shop accessible in person?', fn('steps, door width and wheelchair access')),
       ],
       faq: [
         q('Can I order without using the website?', 'Yes: call the shop at 450-372-7177 or come to the counter at 3 rue Court during opening hours.'),
-        q('Does the site work without JavaScript?', 'Yes for the content: hours, prices, the FAQ and allergens are in the HTML of every page. JavaScript only adds enhancements.'),
+        q('Does the site work without JavaScript?', 'Yes for the content: hours, prices and the FAQ are in the HTML of every page. JavaScript only adds enhancements.'),
         q('Can I make the text bigger?', 'Yes: text grows with your browser zoom, up to 200%, without losing content.'),
         q('Can animations be turned off?', 'Yes: the site follows your device’s “reduce motion” setting and stays complete without animation.'),
         q('Is the site available in French?', 'Yes: French is the main version of the site, and the French text prevails.'),
       ],
-      changeNote: 'Ordering without the website made clear: by phone or at the counter.',
-      contentUpdatedAt: UPDATED_1101,
+      changeNote: 'Manual checks and content without JavaScript made clear.',
+      contentUpdatedAt: UPDATED_1223,
     },
   },
 }
@@ -1239,7 +1241,7 @@ const prix = {
         `Pâtisserie Coco Vanille, at 3 rue Court in Granby, Québec, shows its prices as text, before taxes, in a dated table: size, servings, price and price per serving. No fees are added online; only GST and QST are added where they apply. Price grid: ${PRICE_GRID_EN}.`,
       sections: [
         s('How much is a birthday cake?', `The price of a birthday cake depends on the size: from ${fn('price of the smallest size')} for ${fn('servings of the smallest size')} servings, according to the shop’s grid. The table on this page gives the price of every size.`),
-        s('How much is a serving of cake?', 'The price per serving is the price of a size divided by its number of servings. The table shows it once the shop has confirmed both numbers, so you can compare sizes.'),
+        s('How much is a serving of cake?', 'The price per serving is the price of a size divided by its number of servings. The table shows it for every size, so you can compare them.'),
         s('Are taxes included in the prices?', 'No: prices are shown before taxes. GST and QST are added only where they apply, depending on the product and quantity, and the total with each tax is shown before you pay.'),
         s('Why does the price of a custom cake vary?', `The price of a custom cake depends on the size, the flavour and the decoration you ask for: ${fn('decoration and flavour supplements')}. The shop gives you the exact price before confirming.`),
         s('Do prices change?', 'Every price is dated: the “Prices as of” line under the table shows the last update. A price marked “indicative” may still change; the price in your summary no longer changes.'),
@@ -1444,7 +1446,7 @@ const buches = {
       answer:
         `La Pâtisserie Coco Vanille, au 3, rue Court, à Granby, publie sur cette page permanente ses bûches de Noël, leurs formats, leurs portions et leurs prix, avec l’état des précommandes : bientôt, ouvertes, complet ou saison terminée. Bûches offertes en 2026 : ${fn('bûches offertes, oui ou non, avant le 1er novembre')}.`,
       sections: [
-        s('Où acheter une bûche de Noël à Granby?', `À la Pâtisserie Coco Vanille, au 3, rue Court. Bûches offertes en 2026 : ${fn('bûches offertes en 2026')}. Elles se précommandent sur cette page et se récupèrent en boutique.`),
+        s('Où acheter une bûche de Noël à Granby?', `À la Pâtisserie Coco Vanille, au 3, rue Court. Bûches offertes en 2026 : ${fn('bûches offertes en 2026')}. Les précommandes ouvrent chaque année en novembre; cette page donne les dates de la saison, et les bûches se récupèrent en boutique.`),
         s('Quand faut-il commander sa bûche de Noël?', `Les dates sont affichées en haut de cette page. Précommandes : ${fn('dates d’ouverture et de fermeture des précommandes')}. Une fois les places prises, la page affiche « Complet ».`),
         s('Combien coûte une bûche de Noël?', `Le prix de chaque bûche est écrit en texte sur sa page, avant taxes : ${fn('prix des bûches par format')}.`),
         s('Combien de personnes nourrit une bûche de Noël?', `Le nombre de portions dépend du format de la bûche : ${fn('portions par format de bûche')}.`),
@@ -1467,7 +1469,7 @@ const buches = {
       answer:
         `Pâtisserie Coco Vanille, at 3 rue Court in Granby, Québec, posts its Yule logs on this permanent page, with their sizes, servings and prices and the state of pre-orders: coming soon, open, sold out or season over. Yule logs offered in 2026: ${fn('Yule logs offered, yes or no, before November 1')}.`,
       sections: [
-        s('Where can I buy a Yule log in Granby?', `At Pâtisserie Coco Vanille, 3 rue Court. Yule logs offered in 2026: ${fn('Yule logs offered in 2026')}. They are pre-ordered on this page and picked up at the shop.`),
+        s('Where can I buy a Yule log in Granby?', `At Pâtisserie Coco Vanille, 3 rue Court. Yule logs offered in 2026: ${fn('Yule logs offered in 2026')}. Pre-orders open each year in November; this page gives the season’s dates, and the logs are picked up at the shop.`),
         s('When should I order my Yule log?', `The dates are shown at the top of this page. Pre-orders: ${fn('pre-order opening and closing dates')}. Once every spot is taken, the page shows “Sold out”.`),
         s('How much is a Yule log?', `Each Yule log’s price is written as text on its page, before taxes: ${fn('Yule log prices per size')}.`),
         s('How many people does a Yule log serve?', `The number of servings depends on the size of the log: ${fn('servings per Yule log size')}.`),

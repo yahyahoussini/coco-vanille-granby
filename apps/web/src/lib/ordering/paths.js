@@ -11,4 +11,4 @@ export const termsPath = (locale) => (locale === 'en' ? p('conditions-de-vente',
 export const privacyPath = (locale) => (locale === 'en' ? p('confidentialite', 'en') : p('confidentialite', 'fr'))
 
 // Query keys stay French on every locale (they are not indexed).
-export const Q = { day: 'jour', window: 'plage', order: 'commande', quote: 'soumission', request: 'demande', error: 'erreur' }
+export const Q = { day: 'jour', window: 'plage', order: 'commande', quote: 'soumission', request: 'demande', error: 'erreur', again: 'deja' }

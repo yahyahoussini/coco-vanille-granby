@@ -9,6 +9,8 @@ import { ActionForm } from '@/components/studio/ActionForm'
 import { PrintButton } from '@/components/studio/PrintButton'
 import { Flash } from '@/components/studio/Flash'
 import { MESSAGE_WORDS } from '@/lib/studio/todo'
+import { liveChannels } from '@/lib/messaging/senders'
+import { phoneDisplay } from '@/lib/ordering/customer'
 
 export const metadata = { title: 'Commande · Coco Studio' }
 
@@ -34,7 +36,11 @@ export default async function Commande({ params, searchParams }) {
   const paidCents = p.kind === 'deposit' ? order.totals?.depositCents || p.amountCents : p.amountCents || order.totals?.totalCents
   const refundDue = p.refundDueBy && p.status !== 'refunded' ? new Date(p.refundDueBy) : null
   const refundLate = refundDue && refundDue.getTime() - now.getTime() < 5 * 86400000
-  const futureMessages = await ctx.payload.find({ collection: 'messages', where: { and: [{ order: { equals: order.id } }, { status: { in: ['queued', 'failed'] } }] }, limit: 10, depth: 0, overrideAccess: true })
+  const live = liveChannels()
+  const messages = await ctx.payload.find({ collection: 'messages', where: { and: [{ order: { equals: order.id } }, { status: { in: ['queued', 'failed'] } }] }, limit: 10, depth: 0, overrideAccess: true })
+  // A message queued for a channel with no service will not reach the customer: it is not announced.
+  const toShow = messages.docs.filter((m) => m.status === 'failed' || live[m.channel])
+  const planned = toShow.some((m) => m.status === 'queued')
 
   return (
     <>
@@ -66,6 +72,7 @@ export default async function Commande({ params, searchParams }) {
         )}
         <p className="meta">
           {order.source === 'phone' ? 'Commande par téléphone' : order.source === 'request' ? 'Gâteau sur demande' : 'Commande en ligne'}
+          {order.customer?.phone ? ` · ${phoneDisplay(order.customer.phone)}` : ''}
         </p>
       </div>
 
@@ -123,9 +130,9 @@ export default async function Commande({ params, searchParams }) {
           </p>
         )}
         <ForwardButton order={order} back={back} />
-        {futureMessages.docs.length > 0 && (
+        {toShow.length > 0 && (
           <p className="meta">
-            {futureMessages.docs.map((m) => `${m.status === 'failed' ? 'Texto non livré' : 'À envoyer'} : ${MESSAGE_WORDS[m.template] || 'message au client'}${m.status === 'queued' && m.sendAfter ? ` (${clockOf(m.sendAfter)})` : ''}`).join(' · ')}
+            {toShow.map((m) => `${m.status === 'queued' ? 'À envoyer' : m.channel === 'email' ? 'Courriel non livré' : 'Texto non livré'} : ${MESSAGE_WORDS[m.template] || 'message au client'}${m.status === 'queued' && m.sendAfter ? ` (${clockOf(m.sendAfter)})` : ''}`).join(' · ')}
           </p>
         )}
       </div>
@@ -136,7 +143,7 @@ export default async function Commande({ params, searchParams }) {
           <p>Ça va :</p>
           <ul>
             <li>annuler la commande et libérer sa place du {shortDay(day)}</li>
-            <li>annuler les textos et courriels prévus</li>
+            {planned && <li>annuler les textos et courriels prévus</li>}
             {p.status === 'paid' ? <li>lancer un délai de 15 jours pour rembourser {money(paidCents)}</li> : <li>aucun paiement à rembourser</li>}
           </ul>
           <ActionForm type="order.cancel" fields={{ orderId: order.id }} back={back} needsNetwork>
@@ -187,8 +194,9 @@ export default async function Commande({ params, searchParams }) {
           {['paid', 'ready'].includes(order.status) && (
             <ActionForm type="order.otherSlot" fields={{ orderId: order.id }} back={back} needsNetwork>
               <button className="btn" type="submit" style={{ inlineSize: '100%' }}>
-                Proposer un autre créneau
+                {live.sms ? 'Proposer un autre créneau' : 'Changer l’heure : appeler le client'}
               </button>
+              <p className="meta">{live.sms ? 'Un texto demande au client d’appeler pour choisir une heure.' : 'Aucun texto ne part encore : Studio vous donne le numéro et note l’appel à faire dans l’historique.'}</p>
             </ActionForm>
           )}
           {ctx.can('order.cancel') && ['pending_payment', 'paid', 'ready', 'not_picked_up'].includes(order.status) && (

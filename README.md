@@ -29,7 +29,6 @@ cd apps/web
 cp .env.example .env            # set DATABASE_URI and PAYLOAD_SECRET
 npm ci
 npm run migrate && npm run seed && npm run seed:catalogue && npm run seed:launch && npm run seed:journal
-SEED_DEMO=true npm run seed:demo-catalogue   # optional: 6 test products + photos (local only; SEED_DEMO=clean … then npm run seed removes them)
 npm run build && npm start      # public: http://localhost:3000 · Studio: http://admin.localhost:3000
                                 # on a busy laptop or a small VPS: NEXT_BUILD_WORKERS=2 npm run build
 npm test                        # unit tests

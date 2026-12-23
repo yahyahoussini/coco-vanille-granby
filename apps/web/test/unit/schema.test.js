@@ -133,12 +133,22 @@ describe('page nodes', () => {
 describe('productNode', () => {
   const url = `${SITE_ORIGIN}/gateaux/gateau-aux-framboises/`
 
-  test('no price → no offer (never an invented price)', () => {
-    const product = { title: 'Gâteau aux framboises', variants: [{ label: 'Format standard' }], availability: 'instock' }
-    const out = graph([productNode({ product, url })])
-    assert.deepEqual(problems(out), [])
-    assert.equal(out['@graph'][0].offers, undefined)
-    assert.equal(out['@graph'][0].image, undefined)
+  test('no confirmed price → a MenuItem, never a Product without its offer (Google calls it invalid)', () => {
+    const product = { title: 'Gâteau aux framboises', summary: 'Un gâteau rond.', availability: 'instock' }
+    const said = { '@type': 'MenuItem', '@id': `${url}#product`, name: 'Gâteau aux framboises', description: 'Un gâteau rond.', url }
+    const node = (over, imageUrls) => graph([productNode({ product: { ...product, ...over }, url, imageUrls })])['@graph'][0]
+    assert.deepEqual(node({ variants: [{ label: 'Format standard' }] }), said)
+    // An indicative price is on the page only.
+    assert.deepEqual(node({ variants: [{ label: '8 po', priceCents: 4800 }], priceEstimated: true }), said)
+    assert.deepEqual(node({ variants: [] }, [`${SITE_ORIGIN}/media/gateau.avif`]).image, [`${SITE_ORIGIN}/media/gateau.avif`])
+    assert.equal(node({ variants: [{ label: '8 po', priceCents: 4800 }], priceEstimated: false })['@type'], 'Product')
+  })
+
+  test('the ordering engine’s availability goes into the offer as it is', () => {
+    const product = { title: 'Éclair', availability: 'instock', variants: [{ label: 'À l’unité', priceCents: 495 }] }
+    const node = productNode({ product, url, offer: { state: 'disponible', reason: 'not_online', schemaAvailability: 'https://schema.org/InStoreOnly' } })
+    assert.equal(node.offers[0].availability, 'https://schema.org/InStoreOnly')
+    assert.equal(node.offers[0].availabilityStarts, undefined)
   })
 
   test('real prices become CAD offers sold by the bakery', () => {

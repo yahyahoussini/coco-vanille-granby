@@ -1,6 +1,7 @@
 // Custom-cake request form (10 §5.2). Plain HTML POST to /svc/demande/ (multipart, works with JavaScript off);
 // errors come back through a short-lived draft cookie and show at the top and next to each field.
-import { localParts, addDays } from '@/lib/studio/time'
+import { localParts, addDays, WEEKDAYS } from '@/lib/studio/time'
+import { t } from '@/lib/i18n'
 import { REQUEST_LIMITS } from '@/lib/ordering/requests'
 import { errorText } from '@/lib/ordering/errors'
 import { privacyPath } from '@/lib/ordering/paths'
@@ -23,13 +24,23 @@ function Legend({ icon, children }) {
   )
 }
 
-export function RequestForm({ locale = 'fr', business, draft, now = new Date() }) {
+// « Fermé le lundi et le mardi. »: beside the date, so nobody picks a day the shop is closed.
+const closedDays = (shop) => ((shop?.hours || []).length ? WEEKDAYS.filter((d) => !shop.hours.some((h) => h.day === d)) : [])
+function closedLine(days, locale) {
+  if (!days.length) return ''
+  const names = days.map((d) => `${{ fr: 'le ', es: 'el ' }[locale] || ''}${t(locale).weekdays[d]}`)
+  const list = new Intl.ListFormat({ fr: 'fr-CA', en: 'en-CA', es: 'es' }[locale] || 'fr-CA').format(names)
+  return ` ${{ en: 'Closed on', es: 'Cerrado' }[locale] || 'Fermé'} ${list}.`
+}
+
+export function RequestForm({ locale = 'fr', business, shop, draft, now = new Date() }) {
   const c = orderingCopy(locale).request
   const values = draft?.v || {}
   const errors = (draft?.e || []).map((e) => ({ field: e.field ? `f-${e.field}` : null, code: e.code, text: errorFor(e.code, locale) }))
   const err = (field) => errors.find((e) => e.field === `f-${field}`)?.text
   const today = localParts(now).iso
   const phone = business?.phoneDisplay
+  const closed = closedDays(shop)
   const field = (id) => ({ id: `f-${id}`, name: id, 'aria-describedby': describedBy(`f-${id}`, { hint: true, error: err(id) }), 'aria-invalid': err(id) ? 'true' : undefined })
   const noHint = (id) => ({ id: `f-${id}`, name: id, 'aria-describedby': err(id) ? `f-${id}-error` : undefined, 'aria-invalid': err(id) ? 'true' : undefined })
   const optional = { fr: '(facultatif)', en: '(optional)', es: '(opcional)' }[locale] || '(facultatif)'
@@ -71,8 +82,8 @@ export function RequestForm({ locale = 'fr', business, draft, now = new Date() }
             <Field id="f-guests" label={c.guests} error={err('guests')}>
               <input {...noHint('guests')} type="number" inputMode="numeric" required min={1} max={REQUEST_LIMITS.guestsMax} step={1} defaultValue={values.guests ?? ''} className="input-short" />
             </Field>
-            <Field id="f-eventDate" label={c.date} hint={c.dateHint} error={err('eventDate')}>
-              <input {...field('eventDate')} type="date" required min={addDays(today, 1)} max={addDays(today, REQUEST_LIMITS.daysAhead)} defaultValue={values.eventDate || ''} className="input-date" />
+            <Field id="f-eventDate" label={c.date} hint={`${c.dateHint}${closedLine(closed, locale)}`} error={err('eventDate')}>
+              <input {...field('eventDate')} type="date" required min={addDays(today, 1)} max={addDays(today, REQUEST_LIMITS.daysAhead)} defaultValue={values.eventDate || ''} className="input-date" data-closed={closed.map((d) => WEEKDAYS.indexOf(d)).join(' ')} />
             </Field>
           </div>
           <Field id="f-flavour" label={c.flavour} hint={c.flavourHint} error={err('flavour')}>
@@ -85,7 +96,7 @@ export function RequestForm({ locale = 'fr', business, draft, now = new Date() }
             <MessagePreview inputId="f-cakeMessage" initial={values.cakeMessage || ''} caption={c.preview} max={REQUEST_LIMITS.cakeMessage} />
           </div>
           <Field id="f-details" label={c.details} optional optionalLabel={optional} error={err('details')}>
-            <textarea {...noHint('details')} rows={4} maxLength={REQUEST_LIMITS.details} defaultValue={values.details || ''} />
+            <textarea {...noHint('details')} rows={4} maxLength={REQUEST_LIMITS.typed} defaultValue={values.details || ''} />
           </Field>
           <Field id="f-photos" label={c.photos} hint={c.photosHint} error={err('photos')} className="field-file">
             <input {...field('photos')} type="file" multiple accept="image/jpeg,image/png,image/webp" />

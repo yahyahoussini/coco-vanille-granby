@@ -43,6 +43,24 @@ export function productLine(product, variantIndex = 0, qty = 1, { message = '', 
   }
 }
 
+// Larger quantities need more notice: the rule the site publishes (facts « boites-groupes », « pain-quantite »,
+// « patisseries-evenement »). → the slowest rule this box meets, or null.
+export const BULK_LEAD = {
+  viennoiseries: { from: 12, hours: 48 },
+  pains: { from: 6, hours: 48 },
+  patisseries: { from: 12, hours: 72 },
+}
+export function bulkLead(lines = []) {
+  const count = {}
+  for (const l of lines) count[l.productionCategory] = (count[l.productionCategory] || 0) + l.qty * (positive(l.packCount) ? l.packCount : 1)
+  return (
+    Object.entries(BULK_LEAD)
+      .filter(([category, rule]) => count[category] >= rule.from)
+      .map(([category, rule]) => ({ category, ...rule }))
+      .sort((a, b) => b.hours - a.hours)[0] || null
+  )
+}
+
 // « Épuisé » lasts until soldOutUntil, or by default until the next opening after it was set.
 export function effectiveAvailability(product, shop = {}, now = new Date()) {
   const a = product?.availability || 'instock'
@@ -65,7 +83,7 @@ export function lineBlockers(product, line, { source = 'web', shop = {}, now = n
   if (!product.variants?.[line.variantIndex]) out.push('variant_missing')
   if (!positive(line.cents) || !Number.isInteger(line.cents)) out.push('price_missing')
   const tax = taxBlocker(line)
-  if (tax) out.push(tax)
+  if (tax) out.push(source === 'phone' && tax === 'tax_class_pending' ? 'tax_to_choose' : tax)
   if (!positive(line.leadTimeHours)) out.push('lead_time_missing')
   if (!line.productionCategory) out.push('category_missing')
   if (!Number.isInteger(line.qty) || line.qty < 1 || line.qty > MAX_QTY) out.push('qty_invalid')

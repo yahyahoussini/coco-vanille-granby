@@ -56,7 +56,7 @@ async function post(action) {
       credentials: 'same-origin',
     })
   }
-  const body = await res.json().catch(() => ({ ok: false, code: 'server', message: 'Problème de notre côté. Rien n’est perdu. L’agence est avertie.' }))
+  const body = await res.json().catch(() => ({ ok: false, code: 'server', message: 'Problème de notre côté. Rien n’est perdu. Si ça continue, appelez l’agence.' }))
   return { status: res.status, body }
 }
 

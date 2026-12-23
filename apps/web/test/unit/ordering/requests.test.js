@@ -7,7 +7,7 @@ import { allow, full } from '../../../src/lib/ordering/rate-limit.js'
 import { notifyRequestReceived } from '../../../src/lib/messaging/notify.js'
 import { normalizePhone } from '../../../src/lib/ordering/customer.js'
 import { fakePayload } from './fake-payload.js'
-import { local } from './fixtures.js'
+import { shop, local } from './fixtures.js'
 
 const NOW = local('2026-10-27', '10:00')
 const input = (over = {}) => ({ occasion: 'Anniversaire', guests: '20', eventDate: '2026-11-14', flavour: 'Vanille', cakeMessage: 'Bonne fête Léo', details: 'Rose', hasAllergy: 'on', firstName: 'Léa', phone: '450 555-0123', email: 'lea@example.test', ...over })
@@ -31,6 +31,24 @@ describe('request form', () => {
     assert.deepEqual(codes({ eventDate: '2027-12-01' }), ['date_too_far'])
     assert.deepEqual(codes({ phone: '' }), ['phone_required'])
     assert.deepEqual(codes({ email: 'x@' }), ['email_invalid'])
+  })
+
+  test('no pickup on a day the shop is closed: a weekday with no hours, or a closed special day', () => {
+    const open = shop({ specialDays: [{ date: '2026-11-14T12:00:00.000Z', state: 'closed' }] })
+    const codes = (eventDate, s = open) => cleanRequest(input({ eventDate }), { now: NOW, shop: s }).errors.map((e) => e.code)
+    assert.deepEqual(codes('2026-11-09'), ['date_closed']) // a Monday
+    assert.deepEqual(codes('2026-11-14'), ['date_closed'])
+    assert.deepEqual(codes('2026-11-13'), [])
+    assert.deepEqual(codes('2026-11-09', shop({ hours: [] })), [], 'hours not known: nothing is refused')
+  })
+
+  test('the message on a cake: 30 characters as the site promises; a longer one is said, never cut', () => {
+    const check = (cakeMessage) => cleanRequest(input({ cakeMessage }), { now: NOW })
+    assert.deepEqual(check(' Bonne  fête Léa ').values.cakeMessage, 'Bonne fête Léa')
+    assert.deepEqual(check('é'.repeat(30)).errors, [])
+    const long = check('Joyeux anniversaire Marie-Pierre')
+    assert.deepEqual(long.errors.map((e) => [e.code, e.field]), [['message_too_long', 'cakeMessage']])
+    assert.equal(long.values.cakeMessage, 'Joyeux anniversaire Marie-Pierre')
   })
 
   test('photos: three at most, JPEG/PNG/WebP, 10 MB each', () => {

@@ -4,12 +4,12 @@
 import { sendQuote, confirmRequest } from '../../ordering/create-order.js'
 import { enqueueMessage, cancelQueued } from '../../messaging/queue.js'
 import { senderFacts } from '../../messaging/templates.js'
-import { parseMoney, money, customerName } from '../format.js'
+import { parseMoney, money, customerName, silentWords } from '../format.js'
 import { phoneDisplay } from '../../ordering/customer.js'
 import { shortDay } from '../time.js'
 import { sentence } from '../audit.js'
-import { answerMessage } from '../requests.js'
-import { refuse, load, str, bool, holdMessages, timelineEntry, pushTimeline } from './util.js'
+import { answerMessage, reachable } from '../requests.js'
+import { refuse, load, str, bool, holdMessages, timelineEntry, pushTimeline, leaving } from './util.js'
 import { liveChannels } from '../../messaging/senders.js'
 
 const SYS = { overrideAccess: true, depth: 0 }
@@ -23,21 +23,21 @@ async function restore(ctx, entry, note) {
   return r
 }
 
+// On a channel that works for this customer. When none does, the row only keeps the words on file: the worker closes it as
+// « pas parti », and the team calls (leaves: false).
 async function send(ctx, request, text) {
   const f = senderFacts(await ctx.payload.findGlobal({ slug: 'business', locale: 'fr', ...SYS }))
-  const m = answerMessage(request, text, { phone: f.phone })
+  const m = answerMessage({ ...request, customer: reachable(request.customer) }, text, { phone: f.phone }) || answerMessage(request, text, { phone: f.phone })
   if (!m) refuse('no_contact', 'Ni courriel ni téléphone au dossier : appelez ou écrivez au client.', 422)
   const doc = await enqueueMessage(ctx.payload, { ...m, template: 'request_answer', language: request.customer?.language || 'fr', requestId: request.id })
   await holdMessages(ctx.payload, [doc], ctx.undoUntil)
-  return m
+  return { channel: m.channel, leaves: leaving([doc]).length > 0 }
 }
 
-// While no email or text can leave, the answer is noted and the team calls.
-const answered = (request, m, what) => {
-  const live = liveChannels()
-  if (m.channel === 'email' ? live.email : live.sms) return null
-  return `${what} noté · appelez ${customerName(request.customer)}${request.customer?.phone ? ` au ${phoneDisplay(request.customer.phone)}` : ''} : aucun courriel ni texto ne part encore`
-}
+// While no message can reach the customer, the answer is noted and the team calls: said on screen and in the history.
+const answered = (request, m, what) =>
+  m.leaves ? null : `${what} noté · appelez ${customerName(request.customer)}${request.customer?.phone ? ` au ${phoneDisplay(request.customer.phone)}` : ''} : aucun ${silentWords(liveChannels())} ne part encore`
+const followUp = (m) => (m.leaves ? 'réponse envoyée' : 'client à appeler')
 
 export const requestActions = {
   // The customer agreed on a price by phone: the cake joins the day's orders, the whole amount due at pickup.
@@ -70,6 +70,8 @@ export const requestActions = {
   'request.quote': {
     async run(ctx, input) {
       const request = await load(ctx, 'requests', input.requestId)
+      const to = reachable(request.customer)
+      if (!to.email && !to.phone) refuse('no_channel', `Le prix ne peut pas partir : aucun ${silentWords(liveChannels()) || 'message'} ne part encore. Appelez le client, puis touchez « Confirmer le prix ».`, 422)
       const totalCents = parseMoney(input.price)
       if (!totalCents) refuse('total_invalid', 'Indiquez un prix total valide (ex. 120 ou 120,50).', 422)
       const taxClass = ['zero', 'taxable'].includes(input.taxClass) ? input.taxClass : request.quote?.taxClass
@@ -106,7 +108,7 @@ export const requestActions = {
       const text = str(input.message, 1000)
       if (text.length < 10) refuse('text_required', 'Écrivez la réponse au client.', 422)
       const m = await send(ctx, request, text)
-      await ctx.payload.update({ collection: 'requests', id: request.id, data: { status: 'declined', timeline: pushTimeline(request, timelineEntry(ctx, 'declined', 'Refusée · réponse envoyée')) }, ...ctx.write, depth: 0 })
+      await ctx.payload.update({ collection: 'requests', id: request.id, data: { status: 'declined', timeline: pushTimeline(request, timelineEntry(ctx, 'declined', `Refusée · ${followUp(m)}`)) }, ...ctx.write, depth: 0 })
       return {
         entity: 'requests',
         entityId: request.id,
@@ -131,7 +133,7 @@ export const requestActions = {
       const text = str(input.message, 1000)
       if (text.length < 10) refuse('text_required', 'Écrivez la réponse au client.', 422)
       const m = await send(ctx, request, text)
-      await ctx.payload.update({ collection: 'requests', id: request.id, data: { answerBy: null, timeline: pushTimeline(request, timelineEntry(ctx, 'new', `Autre date proposée : ${alt}`)) }, ...ctx.write, depth: 0 })
+      await ctx.payload.update({ collection: 'requests', id: request.id, data: { answerBy: null, timeline: pushTimeline(request, timelineEntry(ctx, 'new', `Autre date proposée : ${alt} · ${followUp(m)}`)) }, ...ctx.write, depth: 0 })
       return {
         entity: 'requests',
         entityId: request.id,

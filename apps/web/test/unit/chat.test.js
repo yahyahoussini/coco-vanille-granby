@@ -7,9 +7,18 @@ import { newVisitorSecret, verifySecret, hashSecret, cookieValue, parseCookieVal
 import { chatFacts } from '../../src/lib/chat/facts.js'
 import { quickAnswers } from '../../src/lib/chat/answers.js'
 import { chatStatus, statusLine } from '../../src/lib/chat/schedule.js'
-import { relayMessage } from '../../src/lib/chat/relay.js'
+import { relayMessage, relayChannel, silentChannel } from '../../src/lib/chat/relay.js'
+import { chatCopy, errorText } from '../../src/lib/chat/copy.js'
 import { sortInbox, lastPreview, visitorName } from '../../src/lib/chat/inbox.js'
-import { retentionCutoff, publicThread, RETENTION_DAYS } from '../../src/lib/chat/server.js'
+import { retentionCutoff, publicThread, visitorAlert, RETENTION_DAYS } from '../../src/lib/chat/server.js'
+import { perform } from '../../src/lib/studio/actions/index.js'
+import { fakePayload } from './ordering/fake-payload.js'
+
+// The four states of the two channels.
+const BOTH = { sms: true, email: true }
+const SMS = { sms: true, email: false }
+const EMAIL = { sms: false, email: true }
+const NONE = { sms: false, email: false }
 
 // Placeholder data for tests only, never owner facts.
 const business = {
@@ -62,6 +71,21 @@ describe('what a visitor may send', () => {
     assert.deepEqual(mergeProfile({}, ok), { next: { name: 'Léa', contact: 'lea@exemple.ca', replyByConsent: true } })
   })
 
+  test('with one channel, the consent needs the contact that channel reaches; with none, nothing is asked', () => {
+    const phone = readVisitorPost({ intent: 'profile', contact: '450 555-0199', replyByConsent: true })
+    const email = readVisitorPost({ intent: 'profile', contact: 'lea@exemple.ca', replyByConsent: true })
+    assert.equal(mergeProfile({}, email, SMS).error, 'contact_phone')
+    assert.equal(mergeProfile({}, phone, SMS).error, undefined)
+    assert.equal(mergeProfile({}, phone, EMAIL).error, 'contact_email')
+    assert.equal(mergeProfile({}, email, EMAIL).error, undefined)
+    assert.equal(mergeProfile({}, phone, NONE).error, undefined)
+    // A plain message never fails on what was saved while the other channel worked.
+    const saved = { contact: 'lea@exemple.ca', replyByConsent: true }
+    assert.equal(mergeProfile(saved, readVisitorPost({ text: 'Allo' }), SMS).error, undefined)
+    assert.match(errorText('contact_phone').fr, /numéro de téléphone/)
+    assert.match(errorText('contact_email').en, /email address/)
+  })
+
   test('paths: only this site, no protocol-relative URL', () => {
     assert.equal(cleanPath('//evil.example/x'), null)
     assert.equal(cleanPath('https://evil.example/'), null)
@@ -112,6 +136,24 @@ describe('chatFacts: the widget knows only published facts', () => {
     assert.equal(f.links.order, null)
     assert.equal(f.enabled, true)
     assert.equal(chatFacts({ shop: { chat: { enabled: false } } }).enabled, false)
+  })
+})
+
+describe('the widget promises a copy only on the channels that work', () => {
+  test('chatFacts names them; nothing by default without a provider', () => {
+    assert.equal(chatFacts({ channels: BOTH }).replyBy, 'both')
+    assert.equal(chatFacts({ channels: SMS }).replyBy, 'sms')
+    assert.equal(chatFacts({ channels: EMAIL }).replyBy, 'email')
+    assert.equal(chatFacts({ channels: NONE }).replyBy, null)
+  })
+
+  test('the words, in the three languages', () => {
+    assert.equal(chatCopy('fr').consent('both'), 'M’envoyer aussi la réponse par texto ou courriel')
+    assert.equal(chatCopy('fr').consent('sms'), 'M’envoyer aussi la réponse par texto')
+    assert.equal(chatCopy('en').consent('email'), 'Also send me the reply by email')
+    assert.equal(chatCopy('es').consent('sms'), 'Enviarme también la respuesta por mensaje de texto')
+    assert.equal(chatCopy('fr').saved('email'), 'Merci! On vous répond ici, et aussi par courriel.')
+    for (const [locale, text] of [['fr', 'Merci! On vous répond ici.'], ['en', 'Thank you! We will reply here.'], ['es', '¡Gracias! Le respondemos aquí.']]) assert.equal(chatCopy(locale).saved(null), text)
   })
 })
 
@@ -170,6 +212,60 @@ describe('a reply by texto or courriel', () => {
     assert.equal(sms.channel, 'sms')
     assert.match(sms.body, /STOP/)
   })
+
+  test('only on a channel that works; otherwise the team is told to call or write', () => {
+    const byPhone = { ...conv, contact: '+14505550199' }
+    assert.equal(relayChannel(conv, BOTH), 'email')
+    assert.equal(relayChannel(conv, SMS), null)
+    assert.equal(relayChannel(byPhone, SMS), 'sms')
+    assert.equal(relayChannel({ ...byPhone, replyByConsent: false }, BOTH), null)
+    assert.equal(silentChannel(conv, SMS), 'email')
+    assert.equal(silentChannel({ ...byPhone, replyByConsent: false }, NONE), 'sms')
+    assert.equal(silentChannel(byPhone, BOTH), null)
+    assert.equal(silentChannel({}, NONE), null)
+  })
+
+  test('« Envoyer la réponse » while no text leaves: no copy is queued even if the form asks for one, and Studio says to call', async () => {
+    const before = process.env.SMS_PROVIDER
+    const reply = async (provider) => {
+      process.env.SMS_PROVIDER = provider
+      const payload = fakePayload({ globals: { business: {}, shop: {} }, collections: { conversations: [{ id: 7, status: 'open', ...conv, contact: '+14505550199', messages: [{ id: 'a', from: 'client', text: 'Allo', at: '2026-10-28T12:00:00Z' }] }] } })
+      const r = await perform(payload, { user: { id: 2, role: 'comptoir', name: 'Léa', active: true }, type: 'chat.reply', input: { conversationId: 7, text: 'Oui!', relay: 'true' } })
+      return { r, payload, log: JSON.stringify(payload.store['audit-log']) }
+    }
+    try {
+      const off = await reply('log')
+      assert.equal(off.r.message, 'Réponse envoyée · visible sur le site seulement : appelez aussi le visiteur')
+      assert.equal((off.payload.store.messages || []).length, 0)
+      assert.equal(off.payload.store.conversations[0].messages.at(-1).text, 'Oui!')
+      assert.doesNotMatch(off.log, /450|Oui!/)
+      const on = await reply('twilio')
+      assert.equal(on.r.message, 'Réponse envoyée · visible sur le site · texto dans 30 s')
+      assert.equal(on.payload.store.messages[0].template, 'chat_reply')
+    } finally {
+      if (before === undefined) delete process.env.SMS_PROVIDER
+      else process.env.SMS_PROVIDER = before
+    }
+  })
+})
+
+describe('the alert to the team’s phones', () => {
+  const said = (from, at) => ({ id: at, from, text: 'Allergie aux noix', at: `2026-10-28T${at}Z` })
+  const thread = (...messages) => ({ id: 12, name: 'Léa', contact: 'lea@exemple.ca', messages })
+
+  test('a new message rings, with a link to the conversation and nothing of what was written', () => {
+    const a = visitorAlert(thread(said('client', '12:00:00')))
+    assert.deepEqual(a, { title: 'Nouveau message sur le site', body: 'Un visiteur attend votre réponse.', url: '/messages/12/', tag: 'message-12' })
+  })
+
+  test('messages in a row ring once; later, or after the shop’s reply, it rings again', () => {
+    const first = said('client', '12:00:00')
+    assert.equal(visitorAlert(thread(first, said('client', '12:01:30'))), null)
+    assert.ok(visitorAlert(thread(first, said('client', '12:06:00'))))
+    assert.ok(visitorAlert(thread(first, said('shop', '12:01:00'), said('client', '12:01:30'))))
+    assert.equal(visitorAlert(thread(first, said('shop', '12:01:00'))), null)
+    assert.equal(visitorAlert(thread()), null)
+  })
 })
 
 describe('Studio inbox and retention', () => {
@@ -190,9 +286,16 @@ describe('Studio inbox and retention', () => {
     assert.equal(retentionCutoff(now).toISOString(), '2026-07-30T12:00:00.000Z')
   })
 
-  test('the public thread exposes no contact detail', () => {
-    const t = publicThread({ status: 'open', messages: [{ id: 'a', from: 'client', text: 'Allo', at: '2026-10-28T12:00:00Z' }], name: 'Léa', contact: 'lea@exemple.ca', replyByConsent: true, unreadForVisitor: 1 })
-    assert.deepEqual(t.profile, { name: 'Léa', hasContact: true, replyByConsent: true })
-    assert.doesNotMatch(JSON.stringify(t), /lea@exemple\.ca/)
+  test('the public thread exposes no contact detail, and no copy while no email leaves', () => {
+    const before = process.env.EMAIL_PROVIDER
+    process.env.EMAIL_PROVIDER = 'log'
+    try {
+      const t = publicThread({ status: 'open', messages: [{ id: 'a', from: 'client', text: 'Allo', at: '2026-10-28T12:00:00Z' }], name: 'Léa', contact: 'lea@exemple.ca', replyByConsent: true, unreadForVisitor: 1 })
+      assert.deepEqual(t.profile, { name: 'Léa', hasContact: true, replyBy: null })
+      assert.doesNotMatch(JSON.stringify(t), /lea@exemple\.ca/)
+    } finally {
+      if (before === undefined) delete process.env.EMAIL_PROVIDER
+      else process.env.EMAIL_PROVIDER = before
+    }
   })
 })

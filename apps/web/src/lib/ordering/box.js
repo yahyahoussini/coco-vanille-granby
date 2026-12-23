@@ -7,7 +7,9 @@ export const MAX_QTY = 50
 export const MAX_MESSAGE = 60
 
 const VERSION = 1
-const TOKEN = /^[A-Za-z0-9_-]{4,3000}$/
+// The one shape of a box code: the page (/boite/<code>/, lib/public-paths.js) and the reader accept exactly what
+// encodeBox writes. The longest box (20 lines with a message each) stays under it, and under a cookie's 4 KB.
+export const BOX_TOKEN = /^[A-Za-z0-9_-]{1,3800}$/
 
 const cleanId = (v) => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : typeof v === 'string' && /^[A-Za-z0-9-]{1,40}$/.test(v) ? v : null)
 
@@ -35,7 +37,7 @@ export function encodeBox(items = []) {
 }
 
 export function decodeBox(token) {
-  if (!token || !TOKEN.test(token)) return []
+  if (!token || !BOX_TOKEN.test(token)) return []
   try {
     const data = JSON.parse(Buffer.from(token, 'base64url').toString('utf8'))
     if (data?.v !== VERSION || !Array.isArray(data.i)) return []
@@ -47,7 +49,9 @@ export function decodeBox(token) {
 
 // Box edits posted by the forms on the order page and « Ma boîte » (they work without JavaScript).
 export function applyBoxAction(items, action = {}) {
-  const list = normalizeItems(items)
+  // Every cake message typed on the page comes with the edit (`messages`, by line). Two lines that become the same are
+  // added together only at the end: until then each keeps its place, so « Retirer » takes off the line it stands under.
+  const list = normalizeItems(items).map((l, i) => (action.messages?.[i] === undefined ? l : { ...l, message: action.messages[i] }))
   const productId = cleanId(typeof action.productId === 'string' && /^\d+$/.test(action.productId) ? Number(action.productId) : action.productId)
   const variantIndex = Number.isInteger(Number(action.variantIndex)) ? Number(action.variantIndex) : 0
   const at = Number.isInteger(Number(action.line)) ? Number(action.line) : -1
@@ -55,14 +59,14 @@ export function applyBoxAction(items, action = {}) {
     case 'add':
       return normalizeItems([...list, { productId, variantIndex, qty: Number(action.qty) || 1, message: action.message }])
     case 'set':
-      if (at < 0 || at >= list.length) return list
       return normalizeItems(list.map((l, i) => (i === at ? { ...l, qty: Number(action.qty), message: action.message ?? l.message } : l)))
     case 'remove':
-      return list.filter((_, i) => i !== at)
+      return normalizeItems(list.filter((_, i) => i !== at))
     case 'clear':
       return []
+    // « Enregistrer le message », « Continuer »: the messages alone.
     default:
-      return list
+      return normalizeItems(list)
   }
 }
 

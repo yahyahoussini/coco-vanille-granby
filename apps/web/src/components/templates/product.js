@@ -1,4 +1,5 @@
 import { t } from '@/lib/i18n'
+import { PAGES } from '@/lib/routes'
 import { productNode } from '@/lib/schema'
 import { mediaUrl, mediaFile } from '@/lib/media'
 import { Fact } from '../site/Fact'
@@ -7,11 +8,11 @@ import { StockPhoto } from '../site/StockPhoto'
 import { productPhotoKey } from '@/lib/photos'
 import { AnswerBlock, ConversionBand, MetaLine, Unbroken } from '../site/Contract'
 import { SizesTable, AllergenBlock, Photo, OfferBadge, PriceLine, familyOf, portionsLabel } from '../site/Products'
-import { leadTimeText, offerBadge, fromPriceCents } from '../site/offer'
+import { leadTimeText, offerBadge, fromPriceCents, seasonLine, atCounter } from '../site/offer'
 import { AddToBoxForm, AddLabel, pricedVariants } from '../catalogue/AddToBox'
 import { LivePrice } from '../catalogue/LivePrice'
 import { catalogueCopy } from '../catalogue/copy'
-import { phoneAction, mapsAction, addressLine } from './shared'
+import { phoneAction, mapsAction, addressLine, pageHref } from './shared'
 
 // The picture: the owner's first photo in an arch-topped frame, her other angles below, or, until she adds them, an illustration
 // photo of the kind of product (src/lib/photos.js). The
@@ -48,19 +49,30 @@ function ProductMedia({ product, locale }) {
   )
 }
 
-// ---------- Product: sizes table, verified allergens, lead time, the engine's availability (« Prête dès … ») ----------
+// Pre-orders not open: the way on is the season's page (its dates), while the site answers it in this language.
+function seasonAction(product, locale, served) {
+  const page = PAGES.find((p) => p.template === 'seasonal' && p.season === product.season?.key)
+  const href = page && pageHref(served, locale, page.key)
+  return href ? { href, label: t(locale).pageNames[page.key], icon: 'calendar' } : null
+}
+
+// ---------- Product: sizes table, verified allergens, lead time, the engine's availability (« Disponible dès … ») ----------
 export function ProductTemplate({ product, offer, shop, locale, business, served }) {
   const s = t(locale)
   const o = s.offer
   const lead = leadTimeText(product.leadTimeHours, locale)
   const portions = portionsLabel((product.variants || [])[0] || {}, locale)
   const orderingEnabled = Boolean(shop?.ordering?.enabled)
-  const ready = offerBadge(offer, { orderingEnabled })?.tone === 'ready'
+  // While its pre-orders are not open, the season's line stands in for the lead time and the phone button.
+  const season = seasonLine(product, locale)
+  const insteadOfLead = [atCounter(product) && o.atCounter, season].filter(Boolean)
+  const ready = offerBadge(offer, { orderingEnabled, season })?.tone === 'ready'
   const canAdd = Boolean(orderingEnabled && offer?.orderable)
   // Not orderable online (online ordering off, or this product not offered online): the actions are about THIS
   // product, by phone or at the shop, never the generic order page, which is about cakes and the online box.
   const phone = phoneAction(business, locale)
-  const callToOrder = phone && { ...phone, label: `${s.actions.callToOrder} · ${business.phoneDisplay || business.phone}` }
+  const callToOrder = phone && { ...phone, label: `${s.actions.callToOrder} · ${business.phoneDisplay || business.phone}`, icon: 'phone' }
+  const main = season ? seasonAction(product, locale, served) : callToOrder
   const maps = mapsAction(business, locale)
   const formId = `pp-${product.id}-form`
   // The buy bar (phones) needs the form it submits: a product with no priced size has neither.
@@ -92,7 +104,7 @@ export function ProductTemplate({ product, offer, shop, locale, business, served
               )}
             </div>
             <div className="product-badges">
-              <OfferBadge state={offer} orderingEnabled={orderingEnabled} />
+              <OfferBadge state={offer} orderingEnabled={orderingEnabled} season={season} />
             </div>
             {canAdd ? (
               <>
@@ -100,13 +112,13 @@ export function ProductTemplate({ product, offer, shop, locale, business, served
                 <LivePrice formId={formId} locale={locale} />
               </>
             ) : (
-              (callToOrder || maps) && (
+              (main || maps) && (
                 <>
                   <p className="product-actions">
-                    {callToOrder && (
-                      <a className="btn btn-primary" href={callToOrder.href} data-event={callToOrder.event} data-magnetic="">
-                        <Icon name="phone" size={20} />
-                        {callToOrder.label}
+                    {main && (
+                      <a className="btn btn-primary" href={main.href} data-event={main.event} data-magnetic="">
+                        <Icon name={main.icon} size={20} />
+                        {main.label}
                       </a>
                     )}
                     {maps && (
@@ -116,7 +128,7 @@ export function ProductTemplate({ product, offer, shop, locale, business, served
                       </a>
                     )}
                   </p>
-                  <p className="product-offline-note">{o.notOnline(addressLine(business, locale))}</p>
+                  {!season && <p className="product-offline-note">{o.notOnline(addressLine(business, locale))}</p>}
                 </>
               )
             )}
@@ -149,12 +161,16 @@ export function ProductTemplate({ product, offer, shop, locale, business, served
             <h2 id="product-ready">{o.readyTitle}</h2>
           </div>
           {ready && <OfferBadge state={offer} orderingEnabled={orderingEnabled} />}
-          <p>{lead ? o.leadTime(lead) : onRequest ? o.leadOnRequest : <Fact value={null} label="délai de préparation" id="leadTimeHours" />}</p>
+          {insteadOfLead.length > 0 ? (
+            insteadOfLead.map((line) => <p key={line}>{line}.</p>)
+          ) : (
+            <p>{lead ? o.leadTime(lead) : onRequest ? o.leadOnRequest : <Fact value={null} label="délai de préparation" id="leadTimeHours" />}</p>
+          )}
         </section>
         <AllergenBlock product={product} business={business} locale={locale} />
       </div>
       {/* A product that can be added keeps one action, its form: no second « Commander » that leaves the page. */}
-      {!canAdd && <ConversionBand primary={callToOrder} secondary={maps} />}
+      {!canAdd && <ConversionBand primary={main} secondary={maps} />}
       <MetaLine doc={product} locale={locale} />
     </article>
   )

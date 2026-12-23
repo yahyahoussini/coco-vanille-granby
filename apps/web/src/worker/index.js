@@ -1,6 +1,7 @@
 // Background worker process (APP_ROLE=worker): `npm run worker`. Every 5 s: due messages, expired holds and
-// quotes, orders not picked up after closing. Once a minute: Journal posts due today. Once a night (first tick after
-// 3 h, Granby time): retention, and yesterday's display case.
+// quotes, orders not picked up after closing. Once a minute: Journal posts due today, and the public pages when their dated
+// words have just changed (midnight, the opening, the hour limit for the next day). Once a night (first tick after 3 h,
+// Granby time): retention, and yesterday's display case.
 // WORKER_ONCE=1 runs every job once (nightly included) and exits: used by the e2e test and by cron checks.
 import { getPayload } from 'payload'
 import config from '../payload.config.js'
@@ -15,6 +16,7 @@ const payload = await getPayload({ config })
 const senders = makeSenders()
 let lastNightly = null
 let lastMinutely = 0
+let starting = true
 let running = false
 let stopping = false
 
@@ -25,9 +27,10 @@ async function run() {
     const now = new Date()
     const here = localParts(now)
     const nightly = once || (lastNightly !== here.iso && here.hh >= 3)
-    // Journal posts due today (6 h) are released at most once a minute.
+    // Journal posts due today (6 h) and dated pages: looked at once a minute at most.
     const minutely = once || now.getTime() - lastMinutely >= 60_000
-    const summary = await tick(payload, { now, senders, nightly, minutely })
+    const summary = await tick(payload, { now, senders, nightly, minutely, starting })
+    starting = false
     if (nightly) lastNightly = here.iso
     if (minutely) lastMinutely = now.getTime()
     if (once || Object.values(summary).some((n) => n > 0)) payload.logger.info({ worker: summary }, 'worker tick')

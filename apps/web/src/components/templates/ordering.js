@@ -59,7 +59,7 @@ async function OrderTemplate({ locale, business, shop, doc }) {
       </p>
       <PageHero doc={doc} locale={locale} />
       {enabled && <ProductOrderList locale={locale} products={products} states={states} shop={shop} boxToken={ctx.boxToken} boxItems={ctx.boxItems} />}
-      <RequestForm locale={locale} business={business} draft={ctx.draft} />
+      <RequestForm locale={locale} business={business} shop={shop} draft={ctx.draft} />
       <Sections sections={doc?.sections} locale={locale} />
       <Faq items={doc?.faq} locale={locale} />
       <MetaLine doc={doc} locale={locale} />
@@ -127,7 +127,18 @@ function RequestThanks({ request, locale, business }) {
   )
 }
 
-function OrderThanks({ order, locale, business }) {
+// The order keeps the French names (the shop prepares from them); a customer who ordered in another language reads the
+// product's name and size in that language, as long as the catalogue still holds what was ordered.
+async function inLanguage(payload, order, locale) {
+  const ids = [...new Set((order.items || []).map((it) => it.product).filter(Boolean))]
+  if (locale === 'fr' || !ids.length) return order
+  const found = (await payload.find({ collection: 'products', where: { id: { in: ids } }, locale: 'all', limit: ids.length, ...SYS }).catch(() => ({ docs: [] }))).docs
+  const byId = new Map(found.map((p) => [p.id, p]))
+  const said = (field, stored) => (field && typeof field === 'object' && field.fr === stored && field[locale]) || stored
+  return { ...order, items: order.items.map((it) => ({ ...it, title: said(byId.get(it.product)?.title, it.title), variantLabel: said(byId.get(it.product)?.variants?.[it.variantIndex]?.label, it.variantLabel) })) }
+}
+
+function OrderThanks({ order, locale, business, again = false }) {
   const s = orderingCopy(locale)
   const t = s.thanks
   const facts = senderFacts(business)
@@ -144,6 +155,7 @@ function OrderThanks({ order, locale, business }) {
     <article className="wrap page ordering thanks">
       <h1>{title}</h1>
       {cancelled && <p className="notice">{t.cancelled}</p>}
+      {again && !cancelled && <p className="notice">{t.already}</p>}
       {!paid && !cancelled && (
         <div className="thanks-pending">
           <p className="answer">{t.pendingText}</p>
@@ -240,6 +252,8 @@ function OrderThanks({ order, locale, business }) {
             </li>
           ))}
         </ul>
+        {/* That there is a note, never its words: this page is a link anyone can be handed. */}
+        {order.allergyNote && !cancelled && <p className="small">{t.allergyNoted}</p>}
         <TotalsTable totals={order.totals} locale={locale} id="merci-totaux" />
       </section>
       {/* One link a line on a phone (the dot only joins them on a wide screen). */}
@@ -289,14 +303,14 @@ async function ThanksTemplate({ locale, business, query = {} }) {
   const s = orderingCopy(locale)
   if (orderToken && /^[\w-]{10,64}$/.test(orderToken)) {
     const order = (await payload.find({ collection: 'orders', where: { accessToken: { equals: orderToken } }, limit: 1, ...SYS })).docs[0]
-    if (order) return <OrderThanks order={order} locale={locale} business={business} />
+    if (order) return <OrderThanks order={await inLanguage(payload, order, locale)} locale={locale} business={business} again={one(query[Q.again]) === '1'} />
   }
   if (requestToken && /^[\w-]{10,64}$/.test(requestToken)) {
     const request = (await payload.find({ collection: 'requests', where: { accessToken: { equals: requestToken } }, limit: 1, ...SYS })).docs[0]
     // Deposit paid → the order it became. Back from Stripe before the webhook → waiting state.
     if (request?.order) {
       const order = await payload.findByID({ collection: 'orders', id: request.order, ...SYS, disableErrors: true }).catch(() => null)
-      if (order) return <OrderThanks order={order} locale={locale} business={business} />
+      if (order) return <OrderThanks order={await inLanguage(payload, order, locale)} locale={locale} business={business} />
     }
     if (request && request.status === 'quoted' && one(query.payment_intent)) {
       return (

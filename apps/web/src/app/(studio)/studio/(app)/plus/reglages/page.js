@@ -40,7 +40,7 @@ export default async function Reglages({ searchParams }) {
         <section aria-labelledby="alertes" id="alertes-section">
           <h2 id="alertes">Alertes de commandes</h2>
           <div className="card">
-            <p>Une notification sur ce téléphone, cette tablette ou cet ordinateur à chaque réservation et à chaque demande de gâteau, même quand Studio est fermé.</p>
+            <p>Une notification sur ce téléphone, cette tablette ou cet ordinateur à chaque réservation, à chaque demande de gâteau et quand un visiteur écrit sur le site, même quand Studio est fermé.</p>
             <PushToggle publicKey={vapidKeys()?.publicKey || null} />
           </div>
         </section>

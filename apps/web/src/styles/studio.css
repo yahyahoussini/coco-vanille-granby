@@ -750,6 +750,16 @@ fieldset.field {
   display: none;
 }
 
+/* « Ajouter un jour » : a last day for « Fermée », the hours for « Ouverte à d’autres heures » */
+.day-form {
+  margin-block-start: 0.75rem;
+}
+
+.day-form:has(input[value='special']:checked) .day-to,
+.day-form:has(input[value='closed']:checked) .day-hours {
+  display: none;
+}
+
 /* Sticky save bar for multi-field forms (16a P5) */
 .savebar {
   position: sticky;

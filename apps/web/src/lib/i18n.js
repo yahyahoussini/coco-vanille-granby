@@ -27,7 +27,6 @@ const strings = {
     taxesExtra: 'taxes en sus',
     soldOut: 'Épuisé aujourd’hui',
     backSoon: 'De retour le',
-    readyFrom: 'Prête dès',
     legal: 'Informations légales',
     privacy: 'Confidentialité',
     terms: 'Conditions de vente',
@@ -145,10 +144,10 @@ const strings = {
       verifiedOn: 'Liste vérifiée le',
       allergyCall: (p) => `Une question d’allergie? Appelez-nous au ${p} avant de commander.`,
       leadTime: (d) => `Commandez au moins ${d} d’avance.`,
+      atCounter: 'Au comptoir, selon la vitrine du jour',
       inStock: 'En vente',
       soldOut: 'Épuisé aujourd’hui',
       backOn: 'De retour le',
-      preorderFrom: 'Précommande · prêt dès le',
       from: 'à partir de',
       viewProduct: 'Voir le produit',
     },
@@ -192,7 +191,7 @@ const strings = {
       over: (m) => `De retour en ${m}`,
       opensOn: 'Les précommandes ouvrent le',
       closesOn: 'Précommandes jusqu’au',
-      closedOn: 'Précommandes fermées depuis le',
+      closedOn: 'Précommandes terminées depuis le',
       title: 'Où en sont les précommandes?',
       pickups: 'Dates de cueillette',
       products: 'Quelles bûches cette saison?',
@@ -224,7 +223,6 @@ const strings = {
     taxesExtra: 'plus taxes',
     soldOut: 'Sold out today',
     backSoon: 'Back on',
-    readyFrom: 'Ready from',
     legal: 'Legal',
     privacy: 'Privacy',
     terms: 'Terms of sale',
@@ -341,10 +339,10 @@ const strings = {
       verifiedOn: 'List checked on',
       allergyCall: (p) => `An allergy question? Call us at ${p} before you order.`,
       leadTime: (d) => `Order at least ${d} ahead.`,
+      atCounter: 'At the counter, depending on the day’s display case',
       inStock: 'For sale',
       soldOut: 'Sold out today',
       backOn: 'Back on',
-      preorderFrom: 'Pre-order · ready from',
       from: 'from',
       viewProduct: 'See the product',
     },
@@ -418,7 +416,6 @@ const strings = {
     taxesExtra: 'impuestos aparte',
     soldOut: 'Agotado hoy',
     backSoon: 'Vuelve el',
-    readyFrom: 'Lista desde',
     legal: 'Información legal',
     privacy: 'Privacidad',
     terms: 'Condiciones de venta',
@@ -534,10 +531,10 @@ const strings = {
       verifiedOn: 'Lista verificada el',
       allergyCall: (p) => `¿Una pregunta sobre alergias? Llámenos al ${p} antes de pedir.`,
       leadTime: (d) => `Pida con al menos ${d} de anticipación.`,
+      atCounter: 'En el mostrador, según la vitrina del día',
       inStock: 'A la venta',
       soldOut: 'Agotado hoy',
       backOn: 'Vuelve el',
-      preorderFrom: 'Reserva · listo desde el',
       from: 'desde',
       viewProduct: 'Ver el producto',
     },
@@ -594,6 +591,11 @@ export const t = (locale) => strings[locale] || strings.fr
 // title, the owner's, is said in English on English pages. Any other title shows as written.
 const OWNER_TITLE = { en: 'Owner', es: 'Propietaria o propietario' }
 export const officerTitle = (title, locale = 'fr') => (title === 'Propriétaire' && OWNER_TITLE[locale]) || title
+
+// A page's signature is one field for every language too, « L’équipe Coco Vanille » unless someone wrote a name
+// (collections/Content.js): the team signs in the page's language, a name shows as written.
+const TEAM = { fr: 'l’équipe Coco Vanille', en: 'the Coco Vanille team', es: 'el equipo de Coco Vanille' }
+export const signature = (author, locale = 'fr') => (!author || author === 'L’équipe Coco Vanille' ? TEAM[locale] || TEAM.fr : author)
 
 // For text shown on a page only (never texts or emails, where a non-breaking space would make an SMS a 70-character
 // message): « 10 h 39 », « 30 octobre », « J2G 4Y6 » and « 3, rue Court » never break across two lines.

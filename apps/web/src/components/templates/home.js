@@ -6,6 +6,7 @@ import { HoursTable } from '../site/HoursTable'
 import { OpenNow } from '../site/OpenNow'
 import { AnswerBlock, KeyFacts, Sections, Faq, ConversionBand, MetaLine, Unbroken } from '../site/Contract'
 import { ProductGrid, Photo } from '../site/Products'
+import { seasonLine } from '../site/offer'
 import { ReadMore } from '../site/ReadMore'
 import { hoursSummary, pillSchedule } from '../site/hours'
 import { vitrinePhotoOf } from '@/lib/studio/vitrine'
@@ -352,7 +353,8 @@ export async function HomeTemplate(props) {
         )}
       </div>
 
-      <CakeTurntable products={products} locale={locale} />
+      {/* Cakes to order: a cake whose season's pre-orders are closed waits for the next one. */}
+      <CakeTurntable products={products.filter((p) => !seasonLine(p, locale))} locale={locale} />
 
       {request && (
         <section className="cake-band" aria-labelledby="home-cakes">

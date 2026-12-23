@@ -1,6 +1,7 @@
+import { after } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { submitRequest } from '@/lib/ordering/requests'
+import { submitRequest, REQUEST_LIMITS } from '@/lib/ordering/requests'
 import { notifyRequestReceived } from '@/lib/messaging/notify'
 import { pushToTeam } from '@/lib/studio/push'
 import { orderPath, thanksPath, Q } from '@/lib/ordering/paths'
@@ -26,8 +27,9 @@ export async function POST(request) {
   const locale = ['fr', 'en', 'es'].includes(form.get('locale')) ? form.get('locale') : 'fr'
   const input = Object.fromEntries(FIELDS.map((f) => [f, typeof form.get(f) === 'string' ? form.get(f) : '']))
   input.language = locale
-  // Draft kept small: the details are cut so the cookie stays under 4 KB.
-  const draftValues = { ...input, details: String(input.details || '').slice(0, 1200) }
+  // The draft is a cookie, 4 KB at most: only a text too long for it is cut, and only as much as needed.
+  const draftValues = { ...input, details: input.details.slice(0, REQUEST_LIMITS.details) }
+  while (draftValues.details && draftValue(draftValues).length > 3400) draftValues.details = draftValues.details.slice(0, -50)
 
   // Honeypot filled → pretend it worked, store nothing.
   if (String(form.get('site_web') || '').trim()) return seeOther(`${thanksPath(locale)}?${Q.request}=envoyee`)
@@ -42,6 +44,6 @@ export async function POST(request) {
   allow(`demande-recue:${ip}`)
 
   await notifyRequestReceived(payload, saved).catch((e) => payload.logger.error({ err: e }, 'request_received not queued'))
-  await pushToTeam(payload, { title: 'Nouvelle demande de gâteau', body: `${saved.occasion}${saved.guests ? ` · ${saved.guests} personnes` : ''}`, url: '/demandes/', tag: `demande-${saved.id}` })
+  after(() => pushToTeam(payload, { title: 'Nouvelle demande de gâteau', body: `${saved.occasion}${saved.guests ? ` · ${saved.guests} personnes` : ''}`, url: '/demandes/', tag: `demande-${saved.id}` }))
   return seeOther(`${thanksPath(locale)}?${Q.request}=${saved.accessToken}`, [clearCookie(DRAFT)])
 }

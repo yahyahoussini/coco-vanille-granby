@@ -40,7 +40,8 @@ export const Messages = {
       options: [
         { value: 'queued', label: 'En attente' },
         { value: 'sending', label: 'En cours d’envoi' },
-        { value: 'cancelled', label: 'Annulé' },
+        // « Annuler » in time, or never sent: « Erreur » then gives the worker's reason (no sending service connected…).
+        { value: 'cancelled', label: 'Annulé ou pas parti' },
         { value: 'sent', label: 'Envoyé' },
         { value: 'delivered', label: 'Reçu' },
         { value: 'failed', label: 'Échec' },

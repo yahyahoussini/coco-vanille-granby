@@ -170,7 +170,10 @@ const AVAILABILITY = {
 const DATED = ['https://schema.org/BackOrder', 'https://schema.org/PreOrder']
 
 export function productNode({ product, url, imageUrls = [], offer = null }) {
-  const availability = offer?.schemaAvailability || AVAILABILITY[product.availability] || AVAILABILITY.instock
+  // Pre-orders closed but in today's display case (the last Yule logs): the page says « Au comptoir » (site/offer.js
+  // atCounter), and so does the offer.
+  const lastOnes = offer?.reason === 'season_closed' && product.vitrine
+  const availability = (lastOnes && 'https://schema.org/InStoreOnly') || offer?.schemaAvailability || AVAILABILITY[product.availability] || AVAILABILITY.instock
   const starts = offer ? (DATED.includes(availability) && offer.availabilityDate) || undefined : ['backorder', 'preorder'].includes(product.availability) ? product.availabilityDate : undefined
   // A price the owner has not checked yet stays on the page, marked « indicatif », and out of the structured data.
   const offers = (product.priceEstimated ? [] : product.variants || [])
@@ -185,6 +188,9 @@ export function productNode({ product, url, imageUrls = [], offer = null }) {
       url,
       seller: { '@id': BAKERY_ID },
     }))
+  // No confirmed price, so no offer: Google reports a Product without one as invalid. A MenuItem requires nothing and
+  // still says what the shop makes; the Product comes back by itself with the price.
+  if (!offers.length) return { '@type': 'MenuItem', '@id': `${url}#product`, name: product.title, description: product.summary, url, image: imageUrls }
   return {
     '@type': 'Product',
     '@id': `${url}#product`,

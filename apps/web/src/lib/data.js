@@ -12,6 +12,7 @@ import { factIdFor } from '@/lib/facts-catalog'
 import { servedByLocale, productReady } from '@/lib/publish'
 import { servedPosts, withJournal } from '@/lib/journal'
 import { onMenu } from '@/components/site/offer'
+import { pageDate } from '@/lib/product-dates'
 
 export const payloadClient = cache(async () => getPayload({ config }))
 
@@ -116,15 +117,16 @@ export const getCategories = cache(async (locale = 'fr') => {
 
 // Under strict, an English or Spanish product page also needs its French version ready (lib/publish.js):
 // each product carries `frenchReady` so cards and tables never link to a page that would answer 404.
-// Out of season, a product leaves the menu, the order page and the price list on its own (onMenu); `offSeason` keeps it
-// (allergens: someone may still have it at home).
+// Out of season, a product leaves the menu, the order page and the price list on its own (onMenu), unless it is in
+// today's display case (the last Yule logs, sold at the counter: its card says so, offer.js seasonLine and atCounter, and
+// nothing lets it be ordered). `offSeason` keeps them all (allergens: someone may still have it at home).
 export const getProducts = cache(async ({ locale = 'fr', productionCategory, categoryId, offSeason = false } = {}) => {
   const payload = await payloadClient()
   const where = { _status: { equals: 'published' }, availability: { not_equals: 'discontinued' } }
   if (productionCategory) where.productionCategory = { equals: productionCategory }
   if (categoryId) where.category = { equals: categoryId }
   const found = (await payload.find({ collection: 'products', where, locale, limit: 200, depth: 1, sort: 'title' })).docs
-  const docs = offSeason ? found : found.filter((d) => onMenu(d))
+  const docs = offSeason ? found : found.filter((d) => d.vitrine || onMenu(d))
   if (locale === 'fr' || publishGuard() !== 'strict' || !docs.length) return docs
   const fr = await payload.find({ collection: 'products', where: { id: { in: docs.map((d) => d.id) } }, locale: 'fr', limit: 200, depth: 0 })
   const ready = new Set(fr.docs.filter(productReady).map((d) => d.id))
@@ -141,7 +143,8 @@ export const getProductBySlugs = cache(async (locale, categorySlug, productSlug)
     limit: 5,
     depth: 2,
   })
-  return res.docs.find((p) => p.category && p.category.slug === categorySlug) || null
+  const product = res.docs.find((p) => p.category && p.category.slug === categorySlug)
+  return product ? { ...product, contentUpdatedAt: await pageDate(payload, product) } : null
 })
 
 export const getAllergens = cache(async (locale = 'fr') => {

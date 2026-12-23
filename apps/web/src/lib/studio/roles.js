@@ -50,7 +50,6 @@ export const ACTIONS = {
   'product.soldoutDays': [P, G, C],
   'product.soldoutIndefinite': [P],
   'product.restock': [P, G, C],
-  'product.price': [P, G],
   'product.allergens': [P, G],
   'product.tax': [P],
   'product.pricesOk': [P, G],
@@ -113,7 +112,7 @@ export const ACTIONS = {
 }
 
 // Money, prices, allergens, taxes, people and who vouches for the domain need a fresh identity check (16b §4 #4).
-export const STEP_UP = new Set(['payment.connect', 'payment.methods', 'payment.disconnect', 'order.refund', 'product.price', 'product.pricesOk', 'product.formats', 'product.create', 'product.allergens', 'product.tax', 'settings.deposit', 'settings.siteCodes', 'users.create', 'users.pin', 'users.active'])
+export const STEP_UP = new Set(['payment.connect', 'payment.methods', 'payment.disconnect', 'order.refund', 'product.pricesOk', 'product.formats', 'product.create', 'product.allergens', 'product.tax', 'settings.deposit', 'settings.siteCodes', 'users.create', 'users.pin', 'users.active'])
 
 // Actions that may wait in the offline outbox; everything else needs the network (16 §3.0 offline policy).
 export const OFFLINE_OK = new Set(['product.soldout', 'product.restock', 'order.ready', 'order.pickup', 'vitrine.photo', 'question.create', 'order.phone'])

@@ -192,12 +192,17 @@ for path in "${paths[@]}"; do
   done
   if [ "$code" != 200 ]; then failed+=("${code} ${path}"); fi
 done
-# The box is out of the sitemap (nothing to index), and no order can be placed without it.
+# The box is out of the sitemap (nothing to index), and no order can be placed without it. Its address holds the whole box
+# (/boite/<code>/, src/lib/ordering/box.js), so a long code is tried too: on 2026-12-23 every box of 4 products answered 404.
+# These 7 products don't exist, one has a message (letters, digits, - and _ in the code): the page answers 200 all the same.
+box_code="$(printf '{"v":1,"i":[[900000001,0,1],[900000002,1,2],[900000003,0,6],[900000004,2,1],[900000005,0,12],[900000006,1,1],[900000007,0,1,"Bonne fête ???>>>"]]}' | base64 | tr '+/' '-_' | tr -d '=\n')"
 for pair in "/commander/ /boite/" "/en/order/ /en/box/"; do
   read -r order box <<<"$pair"
-  if printf '%s\n' "${paths[@]}" | grep -qxF "$order"; then
-    code="$(http_status "$web_port" "$public_host" "$box")"
-    if [ "$code" != 200 ]; then failed+=("${code} ${box} (no customer could order)"); fi
+  if [[ " ${paths[*]} " == *" ${order} "* ]]; then
+    for path in "$box" "${box}${box_code}/"; do
+      code="$(http_status "$web_port" "$public_host" "$path")"
+      if [ "$code" != 200 ]; then failed+=("${code} ${path} (no customer could order)"); fi
+    done
   fi
 done
 if [ "${#failed[@]}" -gt 0 ]; then

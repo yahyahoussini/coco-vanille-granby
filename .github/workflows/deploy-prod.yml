@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 40
     environment:
       name: production
-      url: https://cocovanillegranby.com
+      url: https://cocovanille.ca
     env:
       SHA: ${{ inputs.sha }}
     steps:
@@ -93,11 +93,11 @@ jobs:
       # After every deploy, from outside the VPS (17 §2.2): live status/canonical/hreflang per sitemap
       # URL, and what each search and AI crawler receives. A failure means: decide on rollback.sh.
       - name: Post-deploy · check-urls
-        run: node tools/check-urls.mjs https://cocovanillegranby.com/sitemap.xml --json post-deploy-urls.json
+        run: node tools/check-urls.mjs https://cocovanille.ca/sitemap.xml --json post-deploy-urls.json
 
       - name: Post-deploy · crawler-access
         if: always()
-        run: node tools/crawler-access.mjs --sitemap https://cocovanillegranby.com/sitemap.xml --max 5 --json post-deploy-crawlers.json
+        run: node tools/crawler-access.mjs --sitemap https://cocovanille.ca/sitemap.xml --max 5 --json post-deploy-crawlers.json
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -4,20 +4,29 @@
 import { capacityLimit } from '../../ordering/capacity.js'
 import { enqueueMessage, cancelQueued } from '../../messaging/queue.js'
 import { senderFacts } from '../../messaging/templates.js'
-import { localParts, addDays, closingOf, zonedTime, toMinutes, dayOf, shortDay, clockFr, dayBounds, WEEKDAYS } from '../time.js'
-import { whenFr } from '../format.js'
+import { localParts, addDays, closingOf, zonedTime, toMinutes, dayOf, shortDay, clockFr, dayBounds, hoursFor, WEEKDAYS } from '../time.js'
+import { whenFr, plural } from '../format.js'
 import { sentence } from '../audit.js'
 import { studioSms } from '../texts.js'
-import { closurePlan, affectedOrders, withPhone, CLOSURE_LABEL, CLOSURE_MARK, CLOSURE_UNDONE } from '../closure.js'
+import { closurePlan, affectedOrders, ordersToMove, withPhone, CLOSURE_LABEL, CLOSURE_MARK, CLOSURE_UNDONE } from '../closure.js'
 import { refuse, str, int, holdMessages, textsLeave } from './util.js'
 
 const SYS = { overrideAccess: true, depth: 0 }
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 const REASON_FR = { tempete: 'tempête', maladie: 'maladie', bris: 'bris', autre: 'autre raison' }
 
 const readShop = (ctx) => ctx.payload.findGlobal({ slug: 'shop', locale: 'fr', depth: 0, ...ctx.as })
 const writeShop = (ctx, data) => ctx.payload.updateGlobal({ slug: 'shop', locale: 'fr', data, depth: 0, ...ctx.write })
 const restoreShop = (ctx, data) => ctx.payload.updateGlobal({ slug: 'shop', locale: 'fr', data, ...SYS, context: { studioAudited: true } })
+
+// « Annuler » on special days puts back only the days that change touched: a colleague's day saved meanwhile stays.
+async function restoreDays(ctx, before, days) {
+  const touched = (d) => days.includes(dayOf(d.date))
+  const rows = [...((await readShop(ctx)).specialDays || []).filter((d) => !touched(d)), ...(before || []).filter(touched)]
+  rows.sort((a, b) => String(a.date).localeCompare(String(b.date)))
+  await restoreShop(ctx, { specialDays: rows })
+}
 
 // Undoable shop toggles share one shape: write `next`, keep `before` for « Annuler ».
 const toggle = (field, describe) => ({
@@ -62,6 +71,9 @@ async function facts(payload) {
   return senderFacts(await payload.findGlobal({ slug: 'business', locale: 'fr', ...SYS }))
 }
 
+// « à appeler : 2 clients (commandes 1042, 1043) »
+const reachLine = (how, orders) => `${how} : ${plural(orders.length, 'client', 'clients')} (${orders.length > 1 ? 'commandes' : 'commande'} ${orders.slice(0, 8).map((o) => o.number).join(', ')}${orders.length > 8 ? '…' : ''})`
+
 async function ordersIn(ctx, fromISO, toISO) {
   const res = await ctx.payload.find({
     collection: 'orders',
@@ -71,6 +83,15 @@ async function ordersIn(ctx, fromISO, toISO) {
     ...ctx.as,
   })
   return res.docs
+}
+
+// Orders already booked that a change of hours leaves out. Said at once, then kept on Boutique & heures (ordersToMove);
+// no text leaves for these: the team calls.
+async function leftOut(ctx, before, after, fromISO, toISO) {
+  const orders = await ordersIn(ctx, fromISO, toISO)
+  const already = new Set(ordersToMove(orders, before, ctx.now).map((o) => o.id))
+  const left = ordersToMove(orders, after, ctx.now).filter((o) => !already.has(o.id))
+  return { numbers: left.map((o) => o.number), said: left.length ? ` · ${reachLine('à appeler', left)}` : '', data: left.length ? { link: { href: '/boutique/#a-appeler', label: 'Voir la liste' } } : undefined }
 }
 
 export const shopActions = {
@@ -117,7 +138,8 @@ export const shopActions = {
     },
   },
 
-  // F8: reason + duration, effects preview on the screen, then: banner, online off, Google task, textos after 60 s.
+  // F8: reason + duration, effects preview on the screen, then: banner, online off, Google task, textos after 60 s. While
+  // no text leaves, none is queued: the answer says whom to call, and Boutique & heures keeps the list (ordersToMove).
   'shop.closure': {
     undoSeconds: 60,
     async run(ctx, input) {
@@ -136,38 +158,46 @@ export const shopActions = {
         await writeShop(ctx, { closure: { active: true, reason, until: plan.until.toISOString(), message: null } })
       }
       // Each affected order says so in its history, so the worker never marks it « Non récupérée ».
+      const byText = textsLeave()
       for (const o of orders) {
-        const note = `${CLOSURE_LABEL} (${REASON_FR[reason]}) : ${o.customer?.phone ? 'texto au client' : 'client à joindre'} pour une autre date ou un remboursement`
+        const note = `${CLOSURE_LABEL} (${REASON_FR[reason]}) : ${!o.customer?.phone ? 'client à joindre' : byText ? 'texto au client' : 'client à appeler'} pour une autre date ou une annulation`
         await ctx.payload.update({ collection: 'orders', id: o.id, data: { timeline: [...(o.timeline || []), { at: ctx.now.toISOString(), status: o.status, by: ctx.user.id, source: 'studio', note, reason: CLOSURE_MARK }] }, ...SYS })
       }
       const f = await facts(ctx.payload)
       const messages = []
-      for (const o of withPhone(orders)) {
+      for (const o of byText ? withPhone(orders) : []) {
         const m = await enqueueMessage(ctx.payload, { channel: 'sms', template: 'closure', to: o.customer.phone, language: o.locale || o.customer.language, orderId: o.id, body: studioSms('closure', o.locale || o.customer?.language, { number: o.number, day: dayOf(o.pickupDate), phone: f.phone }) })
         if (m) messages.push(m)
       }
       await holdMessages(ctx.payload, messages, ctx.undoUntil)
+      const toReach = byText ? orders.filter((o) => !o.customer?.phone) : orders
+      const told = [messages.length && `les textos partent dans 60 s (${plural(messages.length, 'client', 'clients')})`, toReach.length && reachLine(byText ? 'à joindre' : 'à appeler', toReach)].filter(Boolean)
       const span = plan.mode === 'special' ? `le ${shortDay(plan.firstDay)}` : `jusqu’à ${whenFr(plan.until, ctx.now)}`
       return {
         entity: 'shop',
         entityId: 'closure',
         before,
         after: { mode: plan.mode, reason, firstDay: plan.firstDay, lastDay: plan.lastDay, until: plan.until.toISOString(), orders: orders.map((o) => o.number), texted: messages.length },
-        summary: sentence(ctx.user, ctx.device, `a fermé la boutique ${span} (${REASON_FR[reason]}), ${messages.length} textos`, ctx.now),
-        message: `Boutique fermée ${span} · ${!messages.length ? 'aucun client à prévenir' : textsLeave() ? `les textos partent dans 60 s (${messages.length} ${messages.length > 1 ? 'clients' : 'client'})` : `à appeler : ${messages.length} ${messages.length > 1 ? 'clients' : 'client'}`} · Google : à faire à la main (1 min)`,
-        data: { texted: messages.length, orders: orders.length },
+        summary: sentence(ctx.user, ctx.device, `a fermé la boutique ${span} (${REASON_FR[reason]}), ${byText ? plural(messages.length, 'texto', 'textos') : plural(orders.length, 'client à appeler', 'clients à appeler')}`, ctx.now),
+        message: `Boutique fermée ${span} · ${told.join(' · ') || 'aucun client à prévenir'} · Google : à faire à la main (1 min)`,
+        data: { texted: messages.length, orders: orders.length, ...(toReach.length ? { link: { href: '/boutique/#a-appeler', label: 'Voir la liste' } } : {}) },
       }
     },
     async undo(ctx, entry) {
+      // A closure that only extended another one: the first comes back, and its orders stay to settle.
+      const c = entry.before.closure
+      const still = Boolean(c?.active && (!c.until || new Date(c.until).getTime() > ctx.now.getTime()))
       for (const number of entry.after?.orders || []) {
         const r = await ctx.payload.find({ collection: 'orders', where: { number: { equals: number } }, limit: 1, ...SYS })
         const o = r.docs[0]
         if (!o) continue
         await cancelQueued(ctx.payload, { orderId: o.id, template: 'closure' })
+        if (still && (!c.until || dayOf(o.pickupDate) < localParts(c.until).iso)) continue
         await ctx.payload.update({ collection: 'orders', id: o.id, data: { timeline: [...(o.timeline || []), { at: ctx.now.toISOString(), status: o.status, by: ctx.user.id, source: 'studio', note: 'Fermeture annulée : la cueillette reste prévue', reason: CLOSURE_UNDONE }] }, ...SYS })
       }
-      await restoreShop(ctx, entry.after?.mode === 'special' ? { specialDays: entry.before.specialDays } : { closure: entry.before.closure || { active: false, reason: null, until: null } })
-      return { message: 'Annulé · la boutique reste ouverte, aucun texto n’est parti.' }
+      if (entry.after?.mode === 'special') await restoreDays(ctx, entry.before.specialDays, [entry.after.firstDay])
+      else await restoreShop(ctx, { closure: entry.before.closure || { active: false, reason: null, until: null } })
+      return { message: still ? 'Annulé · la fermeture précédente reste en place.' : 'Annulé · la boutique reste ouverte, aucun texto n’est parti.' }
     },
   },
 
@@ -185,13 +215,16 @@ export const shopActions = {
         hours.push({ day, opens, closes })
       }
       await writeShop(ctx, { hours })
+      const today = localParts(ctx.now).iso
+      const left = await leftOut(ctx, shop, { ...shop, hours }, today, addDays(today, 400))
       return {
         entity: 'shop',
         entityId: 'hours',
         before: { hours: (shop.hours || []).map(({ day, opens, closes }) => ({ day, opens, closes })) },
-        after: { hours },
+        after: { hours, orders: left.numbers },
         summary: sentence(ctx.user, ctx.device, 'a modifié les heures habituelles', ctx.now),
-        message: hours.length ? 'Heures enregistrées · le site et ses données sont à jour · Google : à faire à la main' : 'Heures retirées · le site affiche « à confirmer »',
+        message: hours.length ? `Heures enregistrées · le site et ses données sont à jour${left.said} · Google : à faire à la main` : 'Heures retirées · le site affiche « à confirmer »',
+        data: left.data,
       }
     },
     async undo(ctx, entry) {
@@ -201,34 +234,50 @@ export const shopActions = {
   },
 
   // One special day: Ouvert (regular hours) · Fermé · Heures spéciales. Holidays stay « à confirmer » until tapped (G18).
+  // One day; « Fermé » also takes a last day (`to`), for a holiday: the days already closed in it stay as they are.
   'shop.special': {
     undoSeconds: 30,
     async run(ctx, input) {
       const date = str(input.date, 10)
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) refuse('date', 'Date invalide.', 422)
+      if (!ISO_DAY.test(date)) refuse('date', 'Choisissez une date.', 422)
       const state = ['open', 'closed', 'special', 'remove'].includes(input.state) ? input.state : null
       if (!state) refuse('state', 'Choisissez Ouvert, Fermé ou Heures spéciales.', 422)
+      const to = (state === 'closed' && str(input.to, 10)) || date
+      if (!ISO_DAY.test(to) || to < date) refuse('date', 'Le dernier jour doit venir après le premier.', 422)
+      if (to < localParts(ctx.now).iso) refuse('date_past', 'Ce jour est déjà passé.', 422)
+      if (to > addDays(date, 60)) refuse('date_far', 'Au plus 60 jours à la fois.', 422)
       const opens = str(input.opens, 5)
       const closes = str(input.closes, 5)
       if (state === 'special' && (!HHMM.test(opens) || !HHMM.test(closes) || toMinutes(opens) >= toMinutes(closes))) refuse('hours_invalid', 'Indiquez l’heure d’ouverture et de fermeture.', 422)
       const shop = await readShop(ctx)
-      const existing = (shop.specialDays || []).find((d) => dayOf(d.date) === date)
-      const rows = (shop.specialDays || []).filter((d) => dayOf(d.date) !== date)
-      if (state !== 'remove') rows.push({ ...(existing?.id ? { id: existing.id } : {}), date: `${date}T12:00:00.000Z`, label: existing?.label || str(input.label, 80) || null, state, opens: state === 'special' ? opens : null, closes: state === 'special' ? closes : null })
+      const days = []
+      for (let d = date; d <= to; d = addDays(d, 1)) {
+        const { intervals, source } = hoursFor(shop, d)
+        if (to === date || intervals.length || source === 'unknown') days.push(d)
+      }
+      if (!days.length) refuse('already_closed', 'La boutique est déjà fermée ces jours-là.', 422)
+      const rowFor = (day) => {
+        const existing = (shop.specialDays || []).find((d) => dayOf(d.date) === day)
+        return { ...(existing?.id ? { id: existing.id } : {}), date: `${day}T12:00:00.000Z`, label: str(input.label, 80) || existing?.label || null, state, opens: state === 'special' ? opens : null, closes: state === 'special' ? closes : null }
+      }
+      const rows = [...(shop.specialDays || []).filter((d) => !days.includes(dayOf(d.date))), ...(state === 'remove' ? [] : days.map(rowFor))]
       rows.sort((a, b) => String(a.date).localeCompare(String(b.date)))
       await writeShop(ctx, { specialDays: rows })
+      const left = await leftOut(ctx, shop, { ...shop, specialDays: rows }, days[0], days.at(-1))
+      const when = to === date ? shortDay(date) : `du ${shortDay(date)} au ${shortDay(to)}`
       const word = { open: 'ouvert (heures habituelles)', closed: 'fermé', special: `ouvert ${clockFr(opens)} – ${clockFr(closes)}`, remove: 'retiré des jours spéciaux' }[state]
       return {
         entity: 'shop',
         entityId: `special:${date}`,
         before: { specialDays: shop.specialDays || [] },
-        after: { date, state, opens: opens || null, closes: closes || null },
-        summary: sentence(ctx.user, ctx.device, `a mis le ${shortDay(date)} : ${word}`, ctx.now),
-        message: `${shortDay(date)} : ${word} · le site est à jour · Google : à faire à la main`,
+        after: { date, ...(to === date ? {} : { to, days }), state, opens: opens || null, closes: closes || null, orders: left.numbers },
+        summary: sentence(ctx.user, ctx.device, `a mis ${to === date ? `le ${when}` : when} : ${word}`, ctx.now),
+        message: `${when.replace(/^d/, 'D')} : ${word} · le site est à jour${left.said} · Google : à faire à la main`,
+        data: left.data,
       }
     },
     async undo(ctx, entry) {
-      await restoreShop(ctx, { specialDays: entry.before.specialDays })
+      await restoreDays(ctx, entry.before.specialDays, entry.after.days || [entry.after.date])
       return { message: 'Annulé.' }
     },
   },

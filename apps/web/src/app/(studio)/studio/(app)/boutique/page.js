@@ -1,12 +1,15 @@
+import Link from 'next/link'
 import { studioPage } from '@/lib/studio/guard'
 import { localParts, addDays, shortDay, clockFr, dayOf, WEEKDAYS, nextOpening } from '@/lib/studio/time'
 import { statusLine, shopBanners } from '@/lib/studio/shop'
-import { whenFr } from '@/lib/studio/format'
-import { closurePlan, affectedOrders, withPhone, REASONS, DURATIONS } from '@/lib/studio/closure'
+import { whenFr, plural, customerName, windowLabel } from '@/lib/studio/format'
+import { closurePlan, affectedOrders, ordersToMove, withPhone, REASONS, DURATIONS } from '@/lib/studio/closure'
 import { ordersBetween } from '@/lib/studio/orders'
-import { holidaySuggestions } from '@/lib/ordering/holidays'
+import { holidaySuggestions, holidayOn } from '@/lib/ordering/holidays'
 import { capacityOn } from '@/lib/ordering'
 import { onlineState } from '@/lib/ordering/availability'
+import { phoneDisplay } from '@/lib/ordering/customer'
+import { liveChannels } from '@/lib/messaging/senders'
 import { PRODUCTION_CATEGORIES } from '@/collections/Catalog'
 import { toGive } from '@/lib/facts'
 import { ActionForm } from '@/components/studio/ActionForm'
@@ -21,15 +24,16 @@ const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'
 const CAT = Object.fromEntries(PRODUCTION_CATEGORIES.map((c) => [c.value, c.label]))
 const STATE_FR = { to_confirm: 'à confirmer', closed: 'fermé', open: 'ouvert (heures habituelles)', special: 'heures spéciales' }
 
-function Effects({ plan, orders, mode, now }) {
-  const texted = withPhone(orders).length
+// `byText`: a text service is connected; without one, the team calls.
+function Effects({ plan, orders, mode, now, byText }) {
+  const told = byText ? withPhone(orders).length : orders.length
   return (
     <ul>
       {mode === 'special' ? <li>afficher « fermé » le {shortDay(plan.firstDay)} sur le site, en français, en anglais et en espagnol</li> : <li>afficher un bandeau sur le site, en français, en anglais et en espagnol</li>}
       {mode === 'special' ? <li>retirer les cueillettes en ligne de ce jour</li> : <li>mettre en pause les commandes en ligne</li>}
       <li>mettre des heures spéciales sur Google : à faire à la main (1 min)</li>
-      <li>{texted ? `texter ${texted} ${texted > 1 ? 'clients' : 'client'} : choisir une autre date ou être remboursé` : 'aucun client à texter'}</li>
-      {orders.length > texted && <li>{orders.length - texted} sans téléphone : à appeler ou écrire</li>}
+      <li>{told ? `${byText ? 'texter' : 'appeler'} ${plural(told, 'client', 'clients')} : choisir une autre date ou annuler` : `aucun client à ${byText ? 'texter' : 'appeler'}`}</li>
+      {orders.length > told && <li>{orders.length - told} sans téléphone : à appeler ou écrire</li>}
       <li>tout remettre {whenFr(plan.until, now)}</li>
     </ul>
   )
@@ -46,6 +50,9 @@ export default async function Boutique({ searchParams }) {
   const banners = shopBanners(shop, now)
   const online = onlineState(shop, now)
   const canClose = ctx.can('shop.closure')
+  const byText = liveChannels().sms
+  // The agency sees no customer.
+  const toMove = ctx.can('order.ready') ? ordersToMove(await ordersBetween(ctx, addDays(today, -14), addDays(today, 400), { statuses: ['paid', 'ready'] }), shop, now) : []
   const editHours = ctx.can('shop.hours')
 
   let preview = null
@@ -138,30 +145,58 @@ export default async function Boutique({ searchParams }) {
                 <>
                   <div className="fx" data-duree="jour">
                     <p className="meta fx-title">Reste de la journée</p>
-                    <Effects plan={preview.jour.plan} orders={preview.jour.orders} mode="closure" now={now} />
+                    <Effects plan={preview.jour.plan} orders={preview.jour.orders} mode="closure" now={now} byText={byText} />
                   </div>
                   <div className="fx" data-duree="demain">
                     <p className="meta fx-title">Demain</p>
-                    <Effects plan={preview.demain.plan} orders={preview.demain.orders} mode="special" now={now} />
+                    <Effects plan={preview.demain.plan} orders={preview.demain.orders} mode="special" now={now} byText={byText} />
                   </div>
                   <div className="fx" data-duree="jusqua">
                     <p className="meta fx-title">Jusqu’au…</p>
                     <ul>
                       <li>afficher un bandeau sur le site et mettre en pause les commandes en ligne</li>
                       <li>mettre des heures spéciales sur Google : à faire à la main (1 min)</li>
-                      <li>texter les clients de ces jours : choisir une autre date ou être remboursés</li>
+                      <li>{byText ? 'texter' : 'appeler'} les clients de ces jours : choisir une autre date ou annuler</li>
                       <li>tout remettre à la première ouverture après la date choisie</li>
                     </ul>
                   </div>
                 </>
               )}
             </div>
-            <p className="meta">Les textos partent 60 secondes après, le temps d’« Annuler ».</p>
+            <p className="meta">{byText ? 'Les textos partent 60 secondes après, le temps d’« Annuler ».' : 'Aucun texto ne part encore : Studio vous donne ensuite la liste des clients à appeler.'}</p>
             <button className="btn btn-primary" type="submit">
               Fermer la boutique
             </button>
           </ActionForm>
         </details>
+      )}
+
+      {toMove.length > 0 && (
+        <section className="card" id="a-appeler" aria-labelledby="a-appeler-titre">
+          <h2 id="a-appeler-titre" style={{ marginTop: 0 }}>
+            {byText ? plural(toMove.length, 'commande à régler', 'commandes à régler') : plural(toMove.length, 'client à appeler', 'clients à appeler')}
+          </h2>
+          <p className="meta">La cueillette tombe un jour fermé ou en dehors des heures : proposez un autre moment ou l’annulation. Une commande quitte la liste quand elle est remise ou annulée.</p>
+          <ul className="rows">
+            {toMove.map((o) => (
+              <li key={o.id}>
+                <span className="grow">
+                  <Link href={`/commandes/${o.id}/`}>
+                    Commande {o.number} · {customerName(o.customer)}
+                  </Link>
+                  <small className="meta" style={{ display: 'block' }}>
+                    {shortDay(o.pickupDate)} · {windowLabel(o)}
+                  </small>
+                </span>
+                {o.customer?.phone && (
+                  <a className="btn" href={`tel:${o.customer.phone}`}>
+                    {phoneDisplay(o.customer.phone)}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <div className="btn-row" style={{ marginBlock: '0.75rem' }}>
@@ -290,7 +325,6 @@ export default async function Boutique({ searchParams }) {
         <h2 id="jours-speciaux-titre">Jours spéciaux</h2>
         {[...special.map((d) => ({ date: dayOf(d.date), label: d.label, state: d.state, opens: d.opens, closes: d.closes, saved: true })), ...suggestions.map((s) => ({ date: s.date, label: s.label, state: 'to_confirm', saved: false }))]
           .sort((x, y) => x.date.localeCompare(y.date))
-          .slice(0, 14)
           .map((d) => (
             <div className="card" key={d.date} data-tone={d.state === 'to_confirm' && d.date <= addDays(today, 30) ? 'warn' : undefined}>
               <div className="card-head">
@@ -327,11 +361,65 @@ export default async function Boutique({ searchParams }) {
                       </button>
                     </ActionForm>
                   </details>
+                  {d.saved && !holidayOn(d.date) && (
+                    <ActionForm type="shop.special" fields={{ date: d.date, state: 'remove' }} back={`${BACK}#jours-speciaux`} needsNetwork>
+                      <button className="btn" type="submit">
+                        Retirer
+                      </button>
+                    </ActionForm>
+                  )}
                 </div>
               )}
             </div>
           ))}
-        <p className="meta">Les jours fériés restent « à confirmer » tant que personne n’a choisi : rien n’est publié avant.</p>
+        {ctx.can('shop.special') && (
+          <details className="card" id="ajouter-un-jour">
+            <summary className="btn">Ajouter un jour ou des vacances</summary>
+            <ActionForm type="shop.special" back={`${BACK}#jours-speciaux`} needsNetwork resetOnDone className="day-form">
+              <fieldset className="field">
+                <legend>La boutique sera</legend>
+                <div className="choices">
+                  <label className="choice">
+                    <input type="radio" name="state" value="closed" defaultChecked />
+                    <span>Fermée</span>
+                  </label>
+                  <label className="choice">
+                    <input type="radio" name="state" value="special" />
+                    <span>Ouverte à d’autres heures</span>
+                  </label>
+                </div>
+              </fieldset>
+              <div className="field">
+                <label htmlFor="jour-date">Date</label>
+                <input id="jour-date" name="date" type="date" required min={today} style={{ inlineSize: '12rem' }} />
+              </div>
+              <div className="field day-to">
+                <label htmlFor="jour-au">Jusqu’au (facultatif)</label>
+                <input id="jour-au" name="to" type="date" min={today} style={{ inlineSize: '12rem' }} />
+                <span className="hint">Pour plusieurs jours de suite.</span>
+              </div>
+              <div className="day-hours">
+                <div className="field">
+                  <label htmlFor="jour-ouvre">Ouverture</label>
+                  <input id="jour-ouvre" name="opens" type="time" step={900} style={{ inlineSize: '8rem' }} />
+                </div>
+                <div className="field">
+                  <label htmlFor="jour-ferme">Fermeture</label>
+                  <input id="jour-ferme" name="closes" type="time" step={900} style={{ inlineSize: '8rem' }} />
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="jour-nom">Nom (facultatif)</label>
+                <input id="jour-nom" name="label" type="text" maxLength={60} />
+                <span className="hint">Il paraît sur le site : « Vacances », « Fête des Mères »…</span>
+              </div>
+              <button className="btn btn-primary" type="submit">
+                Enregistrer
+              </button>
+            </ActionForm>
+          </details>
+        )}
+        <p className="meta">Tant que personne n’a choisi, le site écrit « appelez avant de venir » pour un jour férié et n’y prend aucune commande en ligne.</p>
       </section>
 
       <section aria-labelledby="reservation">

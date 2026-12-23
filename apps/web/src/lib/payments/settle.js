@@ -46,7 +46,8 @@ const refundDate = (now) => new Date(new Date(now).getTime() + REFUND_DAYS * 864
 // worker or not yet) keeps the order only if its window and pools still have room; otherwise, and for an
 // order the shop cancelled, the money is recorded with a full refund due within 15 days (07 A9), and no
 // confirmation leaves.
-export async function markOrderPaid(payload, { orderId, provider, reference = null, amountCents = null, eventId = null, now = new Date() }) {
+// `later`: as in createOrder (ordering/create-order.js), the alert to the team's phones is sent by the route, after its answer.
+export async function markOrderPaid(payload, { orderId, provider, reference = null, amountCents = null, eventId = null, now = new Date(), later = null }) {
   return withCapacityLock(payload, async () => {
     const order = await payload.findByID({ collection: 'orders', id: orderId, ...SYS, disableErrors: true }).catch(() => null)
     if (!order) return { ok: false, code: 'order_missing' }
@@ -97,7 +98,9 @@ export async function markOrderPaid(payload, { orderId, provider, reference = nu
     if (status === 'paid' && COMMITTED_STATUSES.includes(updated.status)) {
       await notifyOrderConfirmed(payload, updated).catch((e) => payload.logger?.error?.({ err: e }, 'order_confirmed not queued'))
       await scheduleReminder(payload, updated, { now }).catch(() => null)
-      await pushToTeam(payload, { title: `Nouvelle commande · ${updated.number}`, body: 'Payée en ligne.', url: `/commandes/${updated.id}/`, tag: `commande-${updated.id}` })
+      const alert = () => pushToTeam(payload, { title: `Nouvelle commande · ${updated.number}`, body: 'Payée en ligne.', url: `/commandes/${updated.id}/`, tag: `commande-${updated.id}` })
+      if (later) later(alert)
+      else await alert()
     }
     return { ok: true, order: updated, ...(refundDueBy ? { refundDue: true } : {}) }
   })
