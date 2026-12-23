@@ -109,7 +109,9 @@ export function seasonState(season, { now = new Date(), products = [] } = {}) {
   const closes = toDate(season.preorderClosesAt)
   const pickups = (season.pickupDates || []).map((p) => toDate(p.date)).filter(valid).sort((a, b) => a - b)
   const lastPickup = pickups.at(-1) || null
-  const base = { opens, closes, pickups, lastPickup }
+  // The days still to come: a pickup day already past is no longer an answer to « when can I pick it up? ».
+  const left = pickups.filter((d) => dayInGranby(d) >= dayInGranby(now))
+  const base = { opens, closes, pickups, left, lastPickup }
   if (!valid(opens) || !valid(closes)) return { ...base, state: 'unknown' }
   const closed = now > closes
   if (closed && !(lastPickup && dayInGranby(now) <= dayInGranby(lastPickup))) {

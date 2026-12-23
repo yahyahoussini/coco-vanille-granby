@@ -4,7 +4,7 @@ import config from '@payload-config'
 // Health check for Docker, the deploy script and the uptime monitor (17 §1.1, §12.2).
 // GET /svc/health/            → one `select 1` against Postgres (2 s timeout)
 // GET /svc/health/?shallow=1  → process only, no database (liveness)
-// Body stays minimal on purpose: the route is public on cocovanillegranby.com.
+// Body stays minimal on purpose: the route is public on cocovanille.ca.
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
 

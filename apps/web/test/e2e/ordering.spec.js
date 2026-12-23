@@ -118,6 +118,77 @@ test.describe('custom-cake request form', () => {
   })
 })
 
+// With JavaScript the same form is played one question at a time (CakeAtelier.js): the way most customers will ask.
+test.describe('« L’atelier »: the request one question at a time', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('twelve steps on a phone, a line changed from the slip, then the request with its drawing', async ({ page }) => {
+    test.setTimeout(180_000)
+    const step = (n) => expect(page.locator('.atelier-level')).toContainText(`Étape ${n} sur 12`)
+    const next = async (n) => {
+      await page.getByRole('button', { name: 'Continuer', exact: true }).click()
+      await step(n)
+    }
+    const date = new Date(Date.now() + 20 * 86400 * 1000).toISOString().slice(0, 10)
+    const email = `e2e-atelier-${Date.now()}@example.test`
+
+    await page.goto(`${PUBLIC_URL}/commander/#demande`)
+    await step(1)
+    expect(await page.evaluate(() => document.activeElement === document.body), 'opening the page leaves the keyboard at its top').toBe(true)
+    // Nothing chosen yet: the button says why instead of doing nothing.
+    await page.getByRole('button', { name: 'Continuer', exact: true }).click({ force: true })
+    await expect(page.locator('#atelier-why')).toHaveText('Choisissez une occasion pour continuer.')
+    expect(await seriousViolations(page), 'first step').toEqual([])
+    await page.getByRole('radio', { name: /^Anniversaire/ }).click()
+    await next(2)
+    await page.getByLabel('Une autre date').fill(date)
+    await next(3)
+    await page.getByRole('button', { name: 'Une personne de plus' }).click()
+    await expect(page.locator('.atelier-count-n')).toHaveValue('11')
+    await expect(page.locator('.atelier-play')).toContainText('Format de la boutique : 12 personnes')
+    await next(4)
+    await page.getByRole('radio', { name: 'Rectangle' }).click()
+    await next(5)
+    await page.getByRole('radio', { name: 'Chocolat' }).click()
+    await next(6)
+    await page.getByRole('radio', { name: 'Perles dorées' }).click()
+    await page.getByRole('radio', { name: 'Rose poudré' }).click()
+    await next(7)
+    await page.locator('.atelier-play .atelier-text').fill('Bonne fête Léa')
+    await next(8)
+    await page.locator('#f-details').fill('Des fleurs roses (test e2e)')
+    await page.locator('#f-photos').setInputFiles({ name: 'inspiration.png', mimeType: 'image/png', buffer: PNG })
+    expect(await seriousViolations(page), 'ideas step').toEqual([])
+    await next(9)
+    await page.getByRole('radio', { name: /^Non, aucune/ }).click()
+    await next(10)
+    await page.locator('#f-firstName').fill('Léa')
+    await next(11)
+    await page.locator('#f-phone').fill('450 555-0123')
+    await page.locator('#f-email').fill(email)
+    await next(12)
+
+    // The slip reads everything back; a line changed comes straight back to it.
+    const slip = page.locator('.atelier-ticket')
+    for (const text of ['Anniversaire', '11 personnes', 'rectangle', 'Chocolat', 'Perles dorées · Rose poudré', '« Bonne fête Léa »', '1 photo', 'aucune', '450 555-0123']) await expect(slip).toContainText(text)
+    await slip.getByRole('button', { name: /Saveur/ }).click()
+    await page.getByRole('radio', { name: 'Framboises' }).click()
+    await page.getByRole('button', { name: 'Retour au bon' }).click()
+    await step(12)
+    await expect(slip).toContainText('Framboises')
+    expect(await seriousViolations(page), 'last step').toEqual([])
+    await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
+
+    await expect(page).toHaveURL(/\/commander\/merci\/\?demande=[\w-]{12}$/, { timeout: 30_000 })
+    await expect(page.locator('h1')).toHaveText('Merci, votre demande est envoyée')
+    if (DB) {
+      const [req] = await query(`select r.occasion, to_char(r.event_date at time zone 'America/Toronto', 'YYYY-MM-DD') as day, r.guests, r.flavour, r.cake_message, r.details, r.has_allergy, count(p.id)::int as photos
+        from requests r left join requests_rels p on p.parent_id = r.id and p.path = 'photos' where r.customer_email = $1 group by r.id`, [email])
+      expect({ ...req, guests: Number(req.guests) }).toEqual({ occasion: 'Anniversaire', day: date, guests: 11, flavour: 'Framboises', cake_message: 'Bonne fête Léa', details: 'Mon dessin dans l’atelier. Forme : rectangle, décor : perles dorées, crème : rose poudré.\nDes fleurs roses (test e2e)', has_allergy: false, photos: 1 })
+    }
+  })
+})
+
 test.describe('accessibility', () => {
   test('the order page and the request form pass axe (WCAG 2.2 AA, serious and critical)', async ({ page }) => {
     await page.goto(`${PUBLIC_URL}/commander/`)
@@ -126,10 +197,13 @@ test.describe('accessibility', () => {
 
   test('the request form after an error keeps a correct structure (summary, invalid fields)', async ({ page }) => {
     await page.goto(`${PUBLIC_URL}/commander/`)
+    // The plain form, for whoever prefers it to the questions one at a time; sent back with errors, it stays plain.
+    await page.getByRole('button', { name: 'Je préfère le formulaire' }).click()
     await page.locator('#demande-form').evaluate((f) => f.setAttribute('novalidate', ''))
     await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
     await expect(page.locator('.error-summary')).toBeVisible()
     await expect(page.locator('.error-summary')).toHaveAttribute('role', 'alert')
+    await expect(page.locator('.atelier-level')).toHaveCount(0)
     expect(await seriousViolations(page)).toEqual([])
   })
 })
@@ -230,6 +304,7 @@ test.describe.serial('« Ma boîte » → checkout → mock payment → worker',
   test('paid in the database; the contract copy is queued, then sent by the worker through the log sender', async () => {
     test.skip(!thanksUrl, 'box flow skipped')
     test.skip(!DB, 'DATABASE_URI is needed to read the queue')
+    test.setTimeout(150_000) // starts a whole worker: about 20 s, over a minute on a busy computer
     const [order] = await query(`select id, number, status, payment_status, payment_provider, allergy_note, consent_terms_version from orders where customer_email = $1`, [email])
     expect([order.status, order.payment_status, order.payment_provider]).toEqual(['paid', 'paid', 'mock'])
     expect(order.consent_terms_version).toBeTruthy()

@@ -115,6 +115,11 @@ describe('seasonal state machine', () => {
     const soldOut = seasonState(season, { ...at('2026-11-15T12:00:00Z'), products: [{ availability: 'soldout' }] })
     assert.deepEqual([soldOut.state, soldOut.closed], ['full', false])
     assert.equal(seasonState(season, at('2026-12-25T04:30:00Z')).state, 'full') // December 24, 23 h 30
+    // A pickup day already past is not listed any more; today’s is.
+    const days = (iso) => seasonState(season, at(iso)).left.map((d) => d.toISOString().slice(0, 10))
+    const all = season.pickupDates.map((p) => p.date.slice(0, 10)).sort()
+    assert.deepEqual(days('2026-11-15T12:00:00Z'), all)
+    assert.deepEqual(days(`${all.at(-1)}T22:00:00Z`), [all.at(-1)])
     assert.equal(seasonState(season, at('2026-12-25T05:30:00Z')).state, 'over') // December 25, 0 h 30
   })
 

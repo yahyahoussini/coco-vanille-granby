@@ -71,6 +71,7 @@ export function CakeAtelier({ locale = 'fr' }) {
   const [s, setS] = useState({ occasion: '', otherOpen: false, date: '', guests: 10, shape: 'rond', flavour: '', decor: 'framboises', cream: c.creams[0][0], message: '', allergy: null })
   const root = useRef(null)
   const heading = useRef(null)
+  const moved = useRef(false) // a step was changed: only then does the focus follow
   const state = useRef({})
   const step = FLOW[idx]
   const typed = Boolean(step.fields)
@@ -176,7 +177,7 @@ export function CakeAtelier({ locale = 'fr' }) {
   }, [live, idx])
 
   useEffect(() => {
-    if (!live || !heading.current) return
+    if (!live || !heading.current || !moved.current) return
     const first = typed && step.id !== 'send' && window.matchMedia('(pointer: fine)').matches ? field(step.fields[0]) : null
     ;(first && first.type !== 'file' ? first : heading.current).focus({ preventScroll: true })
     // The question is what must be in view after a step changes (on a phone the sketch sits above it).
@@ -210,6 +211,7 @@ export function CakeAtelier({ locale = 'fr' }) {
   // From the last step's slip, a line changed brings the person straight back to the slip, not through every step.
   const sendAt = FLOW.findIndex((x) => x.id === 'send')
   const goTo = (n, el) => {
+    moved.current = true
     burst(el)
     setNudge(0)
     setDir(n < idx ? 'back' : 'fwd')

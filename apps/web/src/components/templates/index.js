@@ -379,11 +379,11 @@ async function SeasonalTemplate(props) {
             {(st.state === 'full' || st.state === 'over') && <>{se.closedOn} {date(st.closes)}.</>}
           </p>
         )}
-        {st.pickups?.length > 0 && st.state !== 'over' && (
+        {st.left?.length > 0 && st.state !== 'over' && (
           <>
             <h3>{se.pickups}</h3>
             <ul className="pickup-dates">
-              {st.pickups.map((d) => (
+              {st.left.map((d) => (
                 <li key={d.toISOString()}>{date(d)}</li>
               ))}
             </ul>

@@ -58,6 +58,8 @@ const FR = {
   ],
   // The shop's cake sizes (price list of 2026-12-07): 6, 8, 10 or 12 people; above that the shop suggests a format.
   sizes: (g) => (g <= 12 ? `Format de la boutique : ${[6, 8, 10, 12].find((n) => n >= g)} personnes` : 'Plus de 12 personnes : la boutique vous propose un format'),
+  // The same, short enough to stand beside the drawing.
+  sizeTag: (g) => (g <= 12 ? `Format ${[6, 8, 10, 12].find((n) => n >= g)} personnes` : 'Format à convenir'),
   shapes: [
     ['rond', 'Rond', ''],
     ['rect', 'Rectangle', 'à partager'],
@@ -150,6 +152,7 @@ const EN = {
     ['Office party', 'sheet cake'],
   ],
   sizes: (g) => (g <= 12 ? `Shop size: ${[6, 8, 10, 12].find((n) => n >= g)} people` : 'More than 12 people: the shop suggests a size'),
+  sizeTag: (g) => (g <= 12 ? `Size for ${[6, 8, 10, 12].find((n) => n >= g)} people` : 'Size to agree on'),
   shapes: [
     ['rond', 'Round', ''],
     ['rect', 'Sheet', 'to share'],

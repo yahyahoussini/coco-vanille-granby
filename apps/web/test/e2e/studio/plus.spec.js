@@ -196,7 +196,7 @@ test('allergens: checked by a person, with a dated stamp', async ({ page }) => {
   await page.getByLabel(/J’ai vérifié la recette/).check()
   await page.getByRole('button', { name: 'Enregistrer la vérification' }).click()
   await expect(page.locator('.st-snack')).toContainText('vérifiés le')
-  await expect(page.getByText(/^Vérifié le/)).toBeVisible()
+  await expect(page.getByText(/^Vérifié le .+ par /)).toBeVisible()
 })
 
 test('Plus: grouped by what the owner is there to do; Aide says where to start, how, and who to ask', async ({ page }) => {

@@ -3,8 +3,8 @@ import { isKnownPublicPath, notFoundPathFor } from './lib/public-paths.js'
 import { indexNowHost, indexNowKey } from './lib/indexnow.js'
 
 // Host-based routing (16b §2): one build, two hosts.
-//  admin.cocovanillegranby.com → Studio at "/", Payload « Avancé » at /admin, REST at /api; never indexed.
-//  cocovanillegranby.com       → public site only; /admin, /api, /studio return 404; trailing slash enforced.
+//  admin.cocovanille.ca → Studio at "/", Payload « Avancé » at /admin, REST at /api; never indexed.
+//  cocovanille.ca       → public site only; /admin, /api, /studio return 404; trailing slash enforced.
 const list = (v, d) => (v || d).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
 const ADMIN_HOSTS = list(process.env.ADMIN_HOSTS, 'admin.localhost,admin.cocovanille.ca')
 const ROLE = process.env.APP_ROLE || 'all' // web | studio | all

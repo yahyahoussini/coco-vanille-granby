@@ -32,6 +32,9 @@ for (const [name, viewport] of [['phone', PHONE], ['computer', COMPUTER]]) {
       const closed = page.locator('.order-group > details:not([open]) .order-group-title').first()
       test.skip((await closed.count()) === 0, 'needs the demo data: ordering on and several families')
       const id = await closed.getAttribute('id')
+      // As a customer arrives: from another page. (From the same page, right after its load, the router starting up puts
+      // the first address back and the anchor is lost.)
+      await page.goto('/carte/')
       await page.goto(`/commander/#${id}`)
       await expect(page.locator(`.order-group:has(#${id}) details`)).toHaveAttribute('open', '')
 
@@ -40,8 +43,8 @@ for (const [name, viewport] of [['phone', PHONE], ['computer', COMPUTER]]) {
       await page.waitForURL('**/commander/#demande')
       await page.waitForLoadState('load')
       await page.waitForTimeout(2000)
-      const top = await page.locator('#demande').evaluate((el) => el.getBoundingClientRect().top)
-      expect(top).toBeGreaterThanOrEqual(0)
+      const { top, header } = await page.evaluate(() => ({ top: document.getElementById('demande').getBoundingClientRect().top, header: document.querySelector('.site-header').getBoundingClientRect().bottom }))
+      expect(top, 'the title is not under the header').toBeGreaterThanOrEqual(header - 1)
       expect(top).toBeLessThan(viewport.height / 2)
     })
 

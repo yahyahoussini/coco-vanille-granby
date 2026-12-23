@@ -4,9 +4,9 @@
 |---|---|
 | Pour | La direction de la Pâtisserie Coco Vanille inc. |
 | Par | L'Agence (Yahya, BrandHub.ma) |
-| Date | 3 novembre 2026, veille du lancement |
-| Votre site (adresse temporaire) | https://cocovanille.brandhubos.cloud |
-| Coco Studio (votre tableau de bord) | https://admin-cocovanille.brandhubos.cloud/connexion/ |
+| Date | 3 novembre 2026, mis à jour le 23 décembre 2026 : le site est à sa vraie adresse |
+| Votre site | https://cocovanille.ca |
+| Coco Studio (votre tableau de bord) | https://admin.cocovanille.ca/connexion/ |
 | Votre connexion | votre courriel et un mot de passe, remis à part (jamais par écrit dans ce document) |
 
 ## Ce qu'il faut savoir
@@ -15,7 +15,7 @@ Le site est complet : aucune case « À confirmer » n'apparaît plus aux client
 
 Trois choses à retenir :
 
-1. **Un prix réservé est un prix promis.** Le site affiche « prix indicatif » tant que vous n'avez pas vérifié un produit. Mais le prix écrit dans le récapitulatif d'un client est celui qu'il paie, et la loi québécoise interdit d'exiger plus que le prix annoncé. Vérifiez les prix en premier.
+1. **Un prix réservé est un prix promis.** Les gâteaux classiques et les pâtisseries de votre liste de prix du 7 décembre 2026 portent vos prix. Pour les autres produits, le site affiche « prix indicatif » tant que vous n'avez pas vérifié un produit. Mais le prix écrit dans le récapitulatif d'un client est celui qu'il paie, et la loi québécoise interdit d'exiger plus que le prix annoncé. Vérifiez les prix en premier.
 2. **La commande en ligne est ouverte dès maintenant.** Un client choisit ses produits, sa journée et son heure, et paie à la cueillette. Pour la fermer : Boutique & heures › Commande en ligne. Pour offrir aussi le paiement par carte : Plus › Paiement (voir plus bas).
 3. **Aucun courriel ni texto ne part encore.** Studio vous dit quand appeler le client. **Activez donc les alertes sur votre téléphone** : Plus › Réglages › Alertes de commandes (sur iPhone, ajoutez d'abord Studio à l'écran d'accueil). Gardez aussi Studio ouvert sur la tablette de la boutique : il sonne à chaque nouvelle commande.
 
@@ -49,6 +49,12 @@ Une courte pause? **Pause en ligne**, plus haut sur la même page.
 
 ### 5. Les heures des Fêtes : Boutique & heures › Jours spéciaux
 
+Le site affiche les heures lues sur votre fiche Google le 23 décembre 2026, dont le 25 décembre de 10 h à 14 h. Vérifiez-les, puis choisissez pour le jour de l'An.
+
+### 6. La vitrine du jour : Vitrine
+
+Cochez ce qui est dans la vitrine : l'accueil du site le montre aussitôt. La liste se vide chaque nuit, pour ne jamais annoncer le produit de la veille; **Reprendre hier** la remet en un toucher.
+
 ## Offrir le paiement en ligne : Plus › Paiement
 
 Vous pouvez le faire seule ou seul, quand vous voulez, en 10 minutes une fois le compte Stripe ouvert :
@@ -61,7 +67,7 @@ Dès lors, le client choisit dans son récapitulatif : **à la cueillette (compt
 
 Sur le même écran : décochez une des deux façons de payer pour ne garder que l'autre, ou **Déconnecter Stripe**. Stripe prend environ 2,9 % + 0,30 $ par vente, sans frais mensuels.
 
-Pour essayer d'abord, collez les clés du mode essai (`pk_test_…`, `sk_test_…`) : aucune vraie carte n'est débitée, et le site le dit. Remplacez-les par les clés réelles avant d'ouvrir au public. Quand le site changera d'adresse, touchez **Vérifier la connexion**.
+Pour essayer d'abord, collez les clés du mode essai (`pk_test_…`, `sk_test_…`) : aucune vraie carte n'est débitée, et le site le dit. Remplacez-les par les clés réelles avant d'ouvrir au public.
 
 Cet écran est réservé au compte propriétaire et demande de confirmer que c'est vous.
 
@@ -78,8 +84,8 @@ Cet écran est réservé au compte propriétaire et demande de confirmer que c'e
 | Paiement en ligne | Votre compte Stripe, connecté dans Plus › Paiement (voir plus haut) |
 | Acompte par lien sur un gâteau personnalisé | Stripe connecté, et les textos ou les courriels en service |
 | Textos et courriels aux clients | Les comptes d'envoi (Twilio, Amazon SES) |
-| Le vrai domaine, et le mot de passe oublié par courriel | L'enregistrement de cocovanillegranby.com et sa boîte courriel |
-| Google et Bing | Le vrai domaine : l'adresse temporaire reste « ne pas indexer » |
+| Une adresse courriel à votre domaine, et le mot de passe oublié par courriel | Une boîte courriel sur cocovanille.ca |
+| Bing | L'inscription du site dans Bing Webmaster Tools (le code se colle dans Plus › Google, Pinterest et Meta) |
 | La page du chef | Vos réponses dans Faits du site (Équipe et histoire), avec l'accord de la personne |
 
 Le site n'affiche aucun courriel tant qu'une boîte n'existe pas : il donne le téléphone et « Écrivez-nous ».
@@ -87,7 +93,7 @@ Le site n'affiche aucun courriel tant qu'une boîte n'existe pas : il donne le t
 ## À regarder avec vos conseillers
 
 - **Paiement en ligne.** Quand Stripe est connecté, le prénom, le courriel, la carte et le montant passent par Stripe (Canada et États-Unis), et la politique de confidentialité le dit. L'évaluation de la Loi 25 (docs/26) couvre ce transfert : à relire avant de l'activer.
-- **Hébergement hors du Québec.** Le serveur est à Paris, chez Hostinger, et la politique de confidentialité le dit. La Loi 25 demande une évaluation des facteurs relatifs à la vie privée avant de sortir des renseignements du Québec : l'Agence en a préparé un brouillon à votre nom (docs/26). Un hébergement au Canada réglerait la question : à décider avec le vrai domaine.
+- **Hébergement hors du Québec.** Le serveur est à Paris, chez Hostinger, et la politique de confidentialité le dit. La Loi 25 demande une évaluation des facteurs relatifs à la vie privée avant de sortir des renseignements du Québec : l'Agence en a préparé un brouillon à votre nom (docs/26). Un hébergement au Canada réglerait la question : à décider avec l'Agence.
 - **Taxes.** Les classes de taxe suivent la règle écrite dans Studio › Produits, sans avis d'un comptable. Vos numéros de TPS et de TVQ ne sont pas publiés : le site dit qu'ils sont sur vos reçus.
 - **Conditions de vente.** Écrites par l'Agence pour la réservation payée à la cueillette, sans revue par un avocat.
 

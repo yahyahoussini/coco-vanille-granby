@@ -1024,8 +1024,10 @@ html.cv-enter body::after {
       animation-range: entry 0% cover 38%;
     }
 
-    /* Cards and blocks rise a little and settle (the ones Motion.js already reveals are left to it). */
-    :is(.card, .info-card, .ready-card, .menu-family, .summary-card, .form-group, .sizes, .allergen-block, .atelier, .order-request .request-head):not([data-reveal], [data-reveal] *, [data-reveal-stagger] *) {
+    /* Cards and blocks rise a little and settle (the ones Motion.js already reveals are left to it). Never the block a
+       link points to (/commander/#demande): the browser lines its title up first, and the rise then slid it under the
+       header. */
+    :is(.card, .info-card, .ready-card, .menu-family, .summary-card, .form-group, .sizes, .allergen-block, .atelier, .order-request .request-head):not([data-reveal], [data-reveal] *, [data-reveal-stagger] *, :has(:target)) {
       animation: cv-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 30%;

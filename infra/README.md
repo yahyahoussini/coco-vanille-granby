@@ -108,9 +108,9 @@ For a server that already runs other apps (the agency's Hostinger VPS), before t
 
 ## CyberPanel server (the agency's Hostinger VPS)
 
-The live temporary site runs this way: `https://cocovanille.brandhubos.cloud` and `https://admin-cocovanille.brandhubos.cloud`,
-on srv2062670 (72.60.92.29, AlmaLinux 9), beside the eight Omra sites of that server, which nothing here changes. DNS: two A
-records in hPanel › Domains › brandhubos.cloud; the apex of that domain is untouched.
+The live site runs this way since 2026-12-22: `https://cocovanille.ca` and `https://admin.cocovanille.ca`, on srv2062670
+(72.60.92.29, AlmaLinux 9), beside the agency's other sites on that server, which nothing here changes. DNS: the A records `@`
+and `admin` in hPanel › Domains › cocovanille.ca.
 
 - **Traffic:** OpenLiteSpeed (two CyberPanel websites, their certificates, renewed by CyberPanel) → `coco-edge`, Coco's nginx in
   a container on 127.0.0.1:3080 and :3081 → the blue or green containers. `/opt/coco/host.env` tells deploy.sh and rollback.sh to
@@ -118,13 +118,13 @@ records in hPanel › Domains › brandhubos.cloud; the apex of that domain is u
 - **First install and every new commit, as root** (Web console is enough, no SSH key needed; type, don't paste, its paste is unreliable):
   ```bash
   S=<full sha>; curl -fsSL https://raw.githubusercontent.com/yahyahoussini/coco-vanille-granby/$S/infra/scripts/panel-install.sh -o /root/panel-install.sh
-  nohup bash /root/panel-install.sh $S cocovanille.brandhubos.cloud admin-cocovanille.brandhubos.cloud 72.60.92.29 </dev/null >/root/coco-install.log 2>&1 &
+  GUARD=strict nohup bash /root/panel-install.sh $S cocovanille.ca admin.cocovanille.ca 72.60.92.29 </dev/null >/root/coco-install.log 2>&1 &
   ```
   The database tasks run only the first time (`LIVE_COLOR` empty): a new commit never overwrites what was typed in Studio.
-- **After a commit that changes copy or catalogue data,** as root, once the install has finished: `runuser -u coco -- bash -c "cd /tmp && bash /opt/coco/releases/$S/scripts/run-task.sh production <task> --tag $S"` for `seed`, `seed:catalogue`, then `seed:launch`. They fill what is empty and refresh what is still the agency's proposal; nothing the owner checked or changed in Studio is overwritten. Pages renew within 5 minutes.
+- **After a commit that changes copy or catalogue data:** best, a data migration in `apps/web/src/migrations` (deploy.sh runs it after its own dump, and it changes only what is still the agency's text: see `20261223_170000_after_the_price_list.js`). Otherwise, as root, once the install has finished: `runuser -u coco -- bash -c "cd /tmp && bash /opt/coco/releases/$S/scripts/run-task.sh production <task> --tag $S"` for `seed`, `seed:catalogue`, then `seed:launch`. They fill what is empty and refresh what is still the agency's proposal; nothing the owner checked or changed in Studio is overwritten. Pages renew within 5 minutes.
 - **Accounts:** passwords printed once, in `/root/coco-accounts.txt` (root only). Delete the file once they are in a password manager.
 - **Backups:** nightly dump in `/opt/coco/production/backups`, same disk as the database, until `BACKUP_REMOTES` names an off-site bucket.
-- **To the real domain:** new A records, then the same command with the new hosts and `GUARD=strict`, once the owner's facts are in.
+- **To another domain:** new A records, then the same command with the new hosts (`GUARD=strict`: only complete pages, open to search engines).
 - **To remove Coco:** `docker rm -f coco-edge`, `docker compose -p coco-production down -v`, delete the two websites in CyberPanel, delete `/opt/coco` and the `coco` account. Docker stays unless you remove it too.
 
 ## DNS records
@@ -249,7 +249,7 @@ The restore test fails on: no tables, `users` or `pages` missing, fewer orders t
 
 ## Open points after integration
 
-- **Production publishes nothing yet.** Under `PUBLISH_GUARD=strict` a language goes live with its home page, a page needs its copy in that language with no `[[FACT NEEDED]]` marker, and a product page needs its description, priced and portioned sizes, lead time and checked allergens (`src/lib/publish.js`). With today's seed every page copy still holds a marker, so strict serves no page (gate: 0 pages, empty sitemap) until the owner answers `owner-todo.md`. Facts kept outside the page copy (shop hours, the privacy officer's email) still render as markers on served pages: supply them before the first page goes live.
+- **What strict publishes.** Under `PUBLISH_GUARD=strict` a language goes live with its home page, and a page needs its copy in that language with no `[[FACT NEEDED]]` marker left (`src/lib/publish.js`). With the proposed answers of `seed:launch` every page is served except the chef’s, which waits for the owner. The gate (`owner-todo.md`) lists what is missing.
 - **404 for a missing product or a page hidden by strict.** Unknown URLs get the server-rendered 404 page from `src/proxy.js`; a URL shaped like a product (`/gateaux/<slug>/`) whose product does not exist, or a registry page hidden by strict, still goes through Next's `notFound()`, which answers 404 with a client-rendered body (Next's limitation with several root layouts).
 - **Old URLs.** The `redirects` collection exists in Payload but nothing serves it yet (proxy or nginx map).
 - **Web Push.** VAPID keys are only reported in Agence; Studio's four urgent push alerts are not wired.
