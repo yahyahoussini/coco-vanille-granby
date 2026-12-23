@@ -158,20 +158,20 @@ describe('hours: one record for the seed, the copy and the hours table', () => {
     }
   })
 
-  test('it is the Google listing schedule supplied on 2026-10-27: Wed–Sat 8:30–17:30, Sun 9:30–17:00, closed Mon–Tue', () => {
+  test('it is the Google listing schedule (2026-10-27, Sunday read again 2026-12-23): Wed–Sat 8:30–17:30, Sun 9:30–16:00, closed Mon–Tue', () => {
     assert.deepEqual(HOURS, [
       { day: 'Wednesday', opens: '08:30', closes: '17:30' },
       { day: 'Thursday', opens: '08:30', closes: '17:30' },
       { day: 'Friday', opens: '08:30', closes: '17:30' },
       { day: 'Saturday', opens: '08:30', closes: '17:30' },
-      { day: 'Sunday', opens: '09:30', closes: '17:00' },
+      { day: 'Sunday', opens: '09:30', closes: '16:00' },
     ])
   })
 
   test('the sentences are hoursSummary() of that record, plus the closed days', () => {
     assert.equal(HOURS_FR, `${hoursSummary(HOURS, 'fr')}; fermé le lundi et le mardi`)
     assert.equal(HOURS_EN, `${hoursSummary(HOURS, 'en')}; closed Monday and Tuesday`)
-    assert.equal(HOURS_FR, 'du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 17 h; fermé le lundi et le mardi')
+    assert.equal(HOURS_FR, 'du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 16 h; fermé le lundi et le mardi')
   })
 
   test('the answer blocks that give hours carry the real schedule, never the old marker', () => {

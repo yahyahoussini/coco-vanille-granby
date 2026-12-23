@@ -44,7 +44,7 @@ test('hours appear only when the hours record exists', () => {
 test('the seeded hours read the same in llms.txt as on the site; the unconfirmed mobile number stays out', () => {
   const seeded = { ...business, mobile: '+14385287818', mobileDisplay: '438-528-7818' }
   const text = factLines(seeded, { hours: HOURS }).join('\n')
-  assert.match(text, /Heures : du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 17 h/)
+  assert.match(text, /Heures : du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 16 h/)
   assert.doesNotMatch(text, /438|5287818/, 'mobile use is not confirmed: not an AI-facing fact')
 })
 

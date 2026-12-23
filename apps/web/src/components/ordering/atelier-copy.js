@@ -56,7 +56,8 @@ const FR = {
     ['Shower de bébé', 'tons pastel'],
     ['Fête au bureau', 'format rectangle'],
   ],
-  sizes: (g) => (g <= 8 ? 'Rond de 15 cm (6 po) · 6 à 8 parts' : g <= 12 ? 'Rond de 20 cm (8 po) · 10 à 12 parts' : g <= 20 ? 'Rond de 25 cm (10 po) · 16 à 20 parts' : 'Grand rectangle ou deux étages'),
+  // The shop's cake sizes (price list of 2026-12-07): 6, 8, 10 or 12 people; above that the shop suggests a format.
+  sizes: (g) => (g <= 12 ? `Format de la boutique : ${[6, 8, 10, 12].find((n) => n >= g)} personnes` : 'Plus de 12 personnes : la boutique vous propose un format'),
   shapes: [
     ['rond', 'Rond', ''],
     ['rect', 'Rectangle', 'à partager'],
@@ -148,7 +149,7 @@ const EN = {
     ['Baby shower', 'pastel colours'],
     ['Office party', 'sheet cake'],
   ],
-  sizes: (g) => (g <= 8 ? 'Round 6 in (15 cm) · 6 to 8 slices' : g <= 12 ? 'Round 8 in (20 cm) · 10 to 12 slices' : g <= 20 ? 'Round 10 in (25 cm) · 16 to 20 slices' : 'Large sheet or two tiers'),
+  sizes: (g) => (g <= 12 ? `Shop size: ${[6, 8, 10, 12].find((n) => n >= g)} people` : 'More than 12 people: the shop suggests a size'),
   shapes: [
     ['rond', 'Round', ''],
     ['rect', 'Sheet', 'to share'],

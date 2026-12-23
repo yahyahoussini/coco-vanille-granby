@@ -5,13 +5,11 @@
 // servings, 45–65 $, 48 h), Rose Gâteaux (Granby, from 6,50 $ a serving, 12-serving minimum, 3 weeks), Première Moisson
 // (24–48 h), public prices of a croissant (about 2,55 $), a baguette (about 3,40 $) and an almond croissant (about 3,58 $),
 // raised a little for a small shop. Tax classes follow the rule written in Studio › Produits (lib/ordering/tax.js).
-// Allergens stay out of this file: a person checks them in Studio. Pure module (no imports): the unit tests read it.
+// Allergens stay out of this file: a person checks them in Studio. Pure module: the unit tests read it.
+// 2026-12-23: the classic cakes and the Paris-Brest follow the owner's own price list of 2026-12-07 (price-list-2026-12-07.js).
+import { CAKE_BY_PEOPLE, PARIS_BREST } from './price-list-2026-12-07.js'
 
-const CLASSIC = [
-  { label: '6 po', en: '6-inch', sizeInches: 6, portionsMin: 6, portionsMax: 8, priceCents: 4500 },
-  { label: '8 po', en: '8-inch', sizeInches: 8, portionsMin: 10, portionsMax: 12, priceCents: 6500 },
-  { label: '10 po', en: '10-inch', sizeInches: 10, portionsMin: 16, portionsMax: 20, priceCents: 9500 },
-]
+const CLASSIC = CAKE_BY_PEOPLE
 const DECORATED = [
   { label: '6 po', en: '6-inch', sizeInches: 6, portionsMin: 6, portionsMax: 8, priceCents: 6500 },
   { label: '8 po', en: '8-inch', sizeInches: 8, portionsMin: 10, portionsMax: 12, priceCents: 8500 },
@@ -82,7 +80,7 @@ export const OFFERS = {
   // Sold by the piece or to share
   'bouquet-de-cupcakes': { variants: [{ label: 'Bouquet de 7 cupcakes', en: '7-cupcake bouquet', portionsMin: 7, portionsMax: 7, priceCents: 4500, unitWeightGrams: 90, packCount: 7 }], taxClass: 'rule', leadTimeHours: 72 },
   'couronne-de-choux-aux-rosaces': { variants: [{ label: 'Couronne', en: 'Crown', portionsMin: 8, portionsMax: 10, priceCents: 4800 }], taxClass: 'zero', leadTimeHours: 72 },
-  'paris-brest': { variants: [{ label: 'Individuel', en: 'Individual', portionsMin: 1, portionsMax: 1, priceCents: 750, unitWeightGrams: 120 }, { label: 'À partager', en: 'To share', portionsMin: 6, portionsMax: 8, priceCents: 4000, unitWeightGrams: 700 }], taxClass: 'rule', leadTimeHours: 48 },
+  'paris-brest': { variants: PARIS_BREST.variants, taxClass: 'rule', leadTimeHours: 48 },
   'vol-au-vent': { variants: one(700), taxClass: 'taxable', leadTimeHours: 48 },
   'croissant-aux-amandes': { variants: one(425, { unitWeightGrams: 90 }), taxClass: 'rule', leadTimeHours: 24 },
   baguette: { variants: one(375), taxClass: 'zero', leadTimeHours: 24 },

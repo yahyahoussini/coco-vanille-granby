@@ -5,6 +5,7 @@
 // A fact only the shop can give is a [[FACT NEEDED]] slot here. Its answer comes from the collection site-facts: the owner's
 // own, or until then a proposal the owner checks in Studio (lib/facts-proposals.js). Each sentence reads whole once filled.
 // Checked by test/unit/content.test.js.
+import { HOURS_GOOGLE } from './hours-2026-12-23.js'
 import { marker } from '../lib/facts.js'
 import { frTypo } from '../lib/typo.js'
 import { t } from '../lib/i18n.js'
@@ -29,17 +30,12 @@ const UPDATED_1103 = '2026-11-03T16:00:00.000Z'
 // The note on illustrations, once the mention left the pictures (owner's decision, research/sessions/04 #14).
 const UPDATED_1104 = '2026-11-04T16:00:00.000Z'
 
-// Regular hours: the shop's Google listing, supplied by the operator on 2026-10-27 (research/01 « Update 2026-10-27 »,
-// 15 D26; owner sign-off still welcome, 14 H1). The seed writes this record to the shop global, the single source of
-// truth for the hours table, the « Ouvert » pill and the JSON-LD; the sentences below come from the same record
-// through the site's own hoursSummary(), so copy and table say the same thing. Holiday hours stay a marker.
-export const HOURS = [
-  { day: 'Wednesday', opens: '08:30', closes: '17:30' },
-  { day: 'Thursday', opens: '08:30', closes: '17:30' },
-  { day: 'Friday', opens: '08:30', closes: '17:30' },
-  { day: 'Saturday', opens: '08:30', closes: '17:30' },
-  { day: 'Sunday', opens: '09:30', closes: '17:00' },
-]
+// Regular hours: the shop's Google listing, first supplied by the operator on 2026-10-27 (research/01 « Update
+// 2026-10-27 », 15 D26), read again on 2026-12-23 (Sunday now closes at 16 h: hours-2026-12-23.js). The seed writes
+// this record to the shop global, the single source of truth for the hours table, the « Ouvert » pill and the JSON-LD;
+// the sentences below come from the same record through the site's own hoursSummary(), so copy and table say the same
+// thing. Holiday hours stay a marker.
+export const HOURS = HOURS_GOOGLE
 const closedDays = (locale) => WEEK.filter((day) => !HOURS.some((h) => h.day === day)).map((day) => t(locale).weekdays[day])
 const joinAnd = (items, word) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} ${word} ${items.at(-1)}` : items[0] || '')
 // « du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 17 h » · "Wednesday to Saturday from 8:30 a.m. …"
@@ -49,7 +45,7 @@ const CLOSED_FR = joinAnd(closedDays('fr').map((day) => `le ${day}`), 'et') // �
 const CLOSED_EN = joinAnd(closedDays('en'), 'and') // "Monday and Tuesday"
 export const HOURS_FR = `${OPEN_FR}; fermé ${CLOSED_FR}`
 export const HOURS_EN = `${OPEN_EN}; closed ${CLOSED_EN}`
-const SUNDAY_FR = hoursSummary(HOURS.filter((h) => h.day === 'Sunday'), 'fr') // « le dimanche de 9 h 30 à 17 h »
+const SUNDAY_FR = hoursSummary(HOURS.filter((h) => h.day === 'Sunday'), 'fr') // « le dimanche de 9 h 30 à 16 h »
 const SUNDAY_EN = hoursSummary(HOURS.filter((h) => h.day === 'Sunday'), 'en')
 
 const s = (heading, answer, extra = {}) => ({

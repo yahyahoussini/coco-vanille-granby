@@ -80,10 +80,11 @@ describe('the seeded week in the « Ouvert » pill', () => {
     assert.deepEqual(openState(real, at('2026-10-31', '17:29')), { open: true, closes: '17:30' })
     assert.deepEqual(openState(real, at('2026-10-31', '17:30')), { open: false })
   })
-  test('Sunday: open from 9:30 until 17:00', () => {
+  test('Sunday: open from 9:30 until 16:00', () => {
     assert.deepEqual(openState(real, at('2026-10-25', '09:15')), { open: false })
-    assert.deepEqual(openState(real, at('2026-10-25', '09:30')), { open: true, closes: '17:00' })
-    assert.deepEqual(openState(real, at('2026-10-25', '17:00')), { open: false })
+    assert.deepEqual(openState(real, at('2026-10-25', '09:30')), { open: true, closes: '16:00' })
+    assert.deepEqual(openState(real, at('2026-10-25', '15:59')), { open: true, closes: '16:00' })
+    assert.deepEqual(openState(real, at('2026-10-25', '16:00')), { open: false })
   })
 })
 

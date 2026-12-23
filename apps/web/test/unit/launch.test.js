@@ -92,9 +92,10 @@ describe('the products', () => {
 
   test('the numbers quoted in the answers are the catalogue’s', () => {
     const sizes = OFFERS['gateau-aux-framboises'].variants
-    assert.deepEqual(sizes.map((v) => v.priceCents), [4500, 6500, 9500])
-    assert.match(PROPOSALS['prix-format'].fr, /45 \$.*65 \$.*95 \$/)
-    assert.match(PROPOSALS['prix-format'].en, /\$45.*\$65.*\$95/)
+    assert.deepEqual(sizes.map((v) => v.priceCents), [3200, 4200, 5200, 6300])
+    assert.match(PROPOSALS['prix-format'].fr, /32 \$.*42 \$.*52 \$.*63 \$/)
+    assert.match(PROPOSALS['prix-format'].en, /\$32.*\$42.*\$52.*\$63/)
+    assert.equal(PROPOSALS['prix-plus-petit'].fr, '32 $')
     assert.equal(OFFERS['gateau-theme-plage'].variants[0].priceCents, 6500)
     assert.equal(PROPOSALS['prix-perso-min'].fr, '65 $')
     assert.deepEqual(OFFERS['buche-au-sapin'].variants.map((v) => v.priceCents), [3800, 5800, 7500])

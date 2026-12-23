@@ -25,7 +25,7 @@
     "email": "bonjour@cocovanillegranby.com",
     "email_status": "decided 2026-10-29 by the agency under Yahya's mandate (research/21 A2), published on the site; the mailbox is created on the domain at launch (docs/13 S0-6), so it receives nothing before then",
     "url": "[[FACT NEEDED: domain — cocovanillegranby.com chosen (docs/13 S0-2), not registered on 2026-11-01]]",
-    "openingHours": "Mo–Tu closed; We–Sa 08:30–17:30; Su 09:30–17:00 (Google listing relayed by Yahya 2026-10-27; site-published; owner sign-off welcome, research/14 H1)",
+    "openingHours": "Mo–Tu closed; We–Sa 08:30–17:30; Su 09:30–16:00 (Google listing relayed by Yahya 2026-10-27; Sunday read again on the Google listing 2026-12-23: 09:30–16:00; holiday 2026-12-25 10:00–14:00; site-published; owner sign-off welcome, research/14 H1)",
     "operatingStatus": "Trading: current Google listing hours and Facebook bio relayed by Yahya on 2026-10-27 (owner confirmation welcome, research/14 S1)",
     "foundingDate": "[[FACT NEEDED: shop opening date — corporation registered 2021-11-09]]",
     "founder": "[[FACT NEEDED: owner/chef name, role, background]]",
@@ -721,10 +721,11 @@
     },
     {
       "id": "hours.google_listing",
-      "value": "Mon–Tue closed; Wed–Sat 8:30–17:30; Sun 9:30–17:00",
+      "value": "Mon–Tue closed; Wed–Sat 8:30–17:30; Sun 9:30–16:00",
       "status": "verified (owner-published, relayed)",
       "sources": [
-        { "url": null, "says": "Copied from the Google listing and the shop’s Facebook bio by Yahya (operator), sent in chat", "date": "2026-10-27" }
+        { "url": null, "says": "Copied from the Google listing and the shop’s Facebook bio by Yahya (operator), sent in chat", "date": "2026-10-27" },
+        { "url": "https://www.google.com/maps/place/P%C3%A2tisserie+Cocovanille/@45.3995807,-72.7250821,17z", "says": "Wed 8:30 AM–5:30 PM; Thu (Christmas Eve) 8:30 AM–5:30 PM, hours might differ; Fri (Christmas) 10 AM–2 PM, holiday hours; Sat (Boxing Day) 8:30 AM–5:30 PM, hours might differ; Sun 9:30 AM–4 PM; Mon closed; Tue closed. Read at 13:50 UTC; Friday's regular hours not shown that week", "date": "2026-12-23" }
       ],
       "notes": "Site-published from 2026-10-27 (seed + Studio « Boutique & heures »); supersedes research/01 §3. Closest earlier source: RestoMontreal (Sunday 9:00 there)."
     },

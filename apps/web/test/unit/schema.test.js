@@ -185,7 +185,7 @@ describe('seeded facts of 2026-10-27 in the Bakery node', () => {
     assert.deepEqual(problems(node), [])
     assert.deepEqual(
       node.openingHoursSpecification.map((h) => [h.dayOfWeek, h.opens, h.closes]),
-      [['Wednesday', '08:30', '17:30'], ['Thursday', '08:30', '17:30'], ['Friday', '08:30', '17:30'], ['Saturday', '08:30', '17:30'], ['Sunday', '09:30', '17:00']],
+      [['Wednesday', '08:30', '17:30'], ['Thursday', '08:30', '17:30'], ['Friday', '08:30', '17:30'], ['Saturday', '08:30', '17:30'], ['Sunday', '09:30', '16:00']],
     )
     assert.ok(!node.openingHoursSpecification.some((h) => ['Monday', 'Tuesday'].includes(h.dayOfWeek)), 'closed days have no row')
   })
