@@ -13,5 +13,8 @@ export function allow(key, { max = 5, windowMs = 10 * 60 * 1000, now = Date.now(
   return true
 }
 
+// Would `allow` refuse this key now? Counts nothing.
+export const full = (key, { max = 5, windowMs = 10 * 60 * 1000, now = Date.now() } = {}) => (hits.get(key) || []).filter((t) => now - t < windowMs).length >= max
+
 // X-Real-IP is set by nginx from the connection; X-Forwarded-For can be typed by the client (audit.js ipOf).
 export const clientIp = (request) => String(request.headers.get('x-real-ip') || '').trim() || 'local'

@@ -3,6 +3,7 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
 import { cleanRequest, checkPhotos, submitRequest, photosNotKept } from '../../../src/lib/ordering/requests.js'
+import { allow, full } from '../../../src/lib/ordering/rate-limit.js'
 import { notifyRequestReceived } from '../../../src/lib/messaging/notify.js'
 import { normalizePhone } from '../../../src/lib/ordering/customer.js'
 import { fakePayload } from './fake-payload.js'
@@ -87,6 +88,18 @@ describe('request form', () => {
     assert.equal(broken.errors[0].code, 'photo_unreadable')
     const kept = await submitRequest(fakePayload({ globals: { business: {} } }), { input: input(), files: [photo], now: NOW })
     assert.equal(photosNotKept(kept.request), null)
+  })
+
+  test('the anti-spam limit: looking at a count never adds to it, and it clears after ten minutes', () => {
+    const now = Date.UTC(2026, 11, 23, 15)
+    for (let i = 0; i < 5; i++) {
+      assert.equal(full('demande-recue:203.0.113.7', { now }), false, `before request ${i + 1}`)
+      assert.equal(allow('demande-recue:203.0.113.7', { now }), true, `request ${i + 1}`)
+    }
+    assert.equal(full('demande-recue:203.0.113.7', { now }), true)
+    assert.equal(allow('demande-recue:203.0.113.7', { now }), false)
+    assert.equal(full('demande-recue:203.0.113.8', { now }), false, 'another customer')
+    assert.equal(full('demande-recue:203.0.113.7', { now: now + 10 * 60 * 1000 }), false)
   })
 
   test('without email the confirmation is a one-segment SMS', async () => {

@@ -116,10 +116,13 @@ jobs:
           SEED_DEMO=true npm run seed:demo
           SEED_DEMO=true npm run seed:studio-demo
 
-      - name: Playwright (ordering flow with demo data, then the admin project)
-        run: |
-          npx playwright test --project=public test/e2e/ordering.spec.js
-          npx playwright test --project=admin
+      - name: Playwright (ordering flow with demo data)
+        run: npx playwright test --project=public test/e2e/ordering.spec.js
+
+      # Also when the step above fails: one run shows every failure.
+      - name: Playwright (admin project)
+        if: success() || failure()
+        run: npx playwright test --project=admin
 
       - name: Remove the demo data, put the shop's content back
         if: always()

@@ -5,7 +5,7 @@ import { notifyRequestReceived } from '@/lib/messaging/notify'
 import { pushToTeam } from '@/lib/studio/push'
 import { orderPath, thanksPath, Q } from '@/lib/ordering/paths'
 import { setCookie, clearCookie, draftValue, seeOther } from '@/lib/ordering/cookies'
-import { allow, clientIp } from '@/lib/ordering/rate-limit'
+import { allow, full, clientIp } from '@/lib/ordering/rate-limit'
 
 // POST /svc/demande/: the custom-cake request form (multipart, works with JavaScript off).
 // Success → 303 to the thanks page; errors → 303 back to the form with a 10-minute draft cookie.
@@ -31,12 +31,15 @@ export async function POST(request) {
 
   // Honeypot filled → pretend it worked, store nothing.
   if (String(form.get('site_web') || '').trim()) return seeOther(`${thanksPath(locale)}?${Q.request}=envoyee`)
-  if (!allow(`demande:${clientIp(request)}`)) return back(locale, { v: draftValues, e: [{ code: 'rate_limited' }] })
+  // A customer who corrects a field sends the form again: attempts are counted loosely, saved requests strictly (below).
+  const ip = clientIp(request)
+  if (!allow(`demande:${ip}`, { max: 20 }) || full(`demande-recue:${ip}`)) return back(locale, { v: draftValues, e: [{ code: 'rate_limited' }] })
 
   const payload = await getPayload({ config })
   const files = form.getAll('photos').filter((f) => f && typeof f === 'object' && 'arrayBuffer' in f)
   const { request: saved, errors } = await submitRequest(payload, { input, files, locale })
   if (errors.length) return back(locale, { v: draftValues, e: errors.map(({ code, field }) => ({ code, field })) })
+  allow(`demande-recue:${ip}`)
 
   await notifyRequestReceived(payload, saved).catch((e) => payload.logger.error({ err: e }, 'request_received not queued'))
   await pushToTeam(payload, { title: 'Nouvelle demande de gâteau', body: `${saved.occasion}${saved.guests ? ` · ${saved.guests} personnes` : ''}`, url: '/demandes/', tag: `demande-${saved.id}` })
