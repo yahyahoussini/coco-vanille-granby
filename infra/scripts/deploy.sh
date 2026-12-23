@@ -190,6 +190,14 @@ for path in "${paths[@]}"; do
   done
   if [ "$code" != 200 ]; then failed+=("${code} ${path}"); fi
 done
+# The box is out of the sitemap (nothing to index), and no order can be placed without it.
+for pair in "/commander/ /boite/" "/en/order/ /en/box/"; do
+  read -r order box <<<"$pair"
+  if printf '%s\n' "${paths[@]}" | grep -qxF "$order"; then
+    code="$(http_status "$web_port" "$public_host" "$box")"
+    if [ "$code" != 200 ]; then failed+=("${code} ${box} (no customer could order)"); fi
+  fi
+done
 if [ "${#failed[@]}" -gt 0 ]; then
   printf '    %s\n' "${failed[@]}" >&2
   die "${#failed[@]} URL(s) do not answer 200, or ask search engines to leave, on ${target}: not switching"

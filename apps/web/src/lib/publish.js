@@ -14,6 +14,10 @@ export const readyCopy = (doc) => hasCopy(doc) && !containsMarker(doc)
 
 export const served = (doc, { strict = false, conditional = false } = {}) => (strict ? readyCopy(doc) : !conditional || !containsMarker(doc))
 
+// The box, the checkout and the thanks have no copy of their own (their words are the interface's): each answers wherever
+// the order page does. Without this rule, strict hid them and nobody could finish an order (cocovanille.ca, 2026-12-23).
+const copyKey = (page) => (page.status === 'utility' ? 'commander' : page.key)
+
 // docs: page docs read in `locale` (any order). → Set of registry keys the site answers in that language.
 // Under strict a language goes live with its home page: without it, nothing in that language is served
 // (every page links home from its header). French first (Loi 96): an English or Spanish page is served only
@@ -22,7 +26,7 @@ export function servedKeys(docs = [], locale = 'fr', { strict = false, french = 
   const byKey = new Map(docs.map((d) => [d.key, d]))
   const frenchToo = (key) => locale === 'fr' || !pathFor(key, 'fr') || Boolean(french?.has(key))
   if (strict && !(pathFor('home', locale) && served(byKey.get('home'), { strict }) && frenchToo('home'))) return new Set()
-  return new Set(PAGES.filter((p) => pathFor(p.key, locale) && served(byKey.get(p.key), { strict, conditional: p.status === 'conditional' }) && (!strict || frenchToo(p.key))).map((p) => p.key))
+  return new Set(PAGES.filter((p) => pathFor(p.key, locale) && served(byKey.get(copyKey(p)), { strict, conditional: p.status === 'conditional' }) && (!strict || frenchToo(copyKey(p)))).map((p) => p.key))
 }
 
 // docsByLocale: { fr: [...], en: [...], es: [...] } → { fr: Set, en: Set, es: Set }, French computed first.

@@ -51,8 +51,8 @@ jobs:
       PUBLIC_ORIGIN: http://localhost:3000
       ADMIN_ORIGIN: http://admin.localhost:3000
       ADMIN_HOSTS: admin.localhost
-      # show: markers render (pages stay noindex), so the gate can list every missing fact.
-      PUBLISH_GUARD: show
+      # The live site's own mode: only complete pages. (With « show », CI could not see that strict hid the box.)
+      PUBLISH_GUARD: strict
       ENABLE_ES: 'false'
       # Texts « on »: Studio says what happens when they really leave. Nothing is sent: the test's worker uses the log sender.
       SMS_PROVIDER: twilio
@@ -86,7 +86,8 @@ jobs:
         run: npx next build
 
       - name: Unit tests
-        run: npm test
+        # Without the job's local addresses: the tests check the real ones.
+        run: env -u PUBLIC_ORIGIN -u ADMIN_ORIGIN -u ADMIN_HOSTS -u APP_ROLE -u PUBLISH_GUARD npm test
 
       - name: Gate and infra helper tests
         run: node --test 'scripts/test/*.test.js'
@@ -159,7 +160,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: shellcheck
-        run: shellcheck -x infra/scripts/*.sh apps/web/scripts/*.sh
+        # Warnings and errors; the « info » notes (A && B || C, ls in a listing) are this project’s habits, not faults.
+        run: shellcheck -x --severity=warning infra/scripts/*.sh apps/web/scripts/*.sh
 
       - name: nginx -t on infra/nginx (Ubuntu 24.04 nginx, as on the VPS)
         run: |

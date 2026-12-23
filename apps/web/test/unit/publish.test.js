@@ -29,6 +29,21 @@ describe('served pages (publish guard)', () => {
     assert.deepEqual([...strict].sort(), ['carte', 'home'])
   })
 
+  test('strict: the box, the checkout and the thanks answer wherever the order page does', () => {
+    const own = PAGES.filter((p) => p.status === 'utility').map((p) => p.key)
+    assert.deepEqual([...own].sort(), ['boite', 'merci', 'paiement'])
+    const order = { key: 'commander', title: 'Commander' }
+    const fr = servedKeys([...docs, order], 'fr', { strict: true })
+    for (const key of own) assert.ok(fr.has(key), key)
+    const unready = servedKeys([...docs, { ...order, sections: [{ body: '[[FACT NEEDED: délai]]' }] }], 'fr', { strict: true })
+    for (const key of own) assert.equal(unready.has(key), false, key)
+    // Another language: with its own order page, and the French one (Loi 96).
+    const both = servedByLocale({ fr: [...docs, order], en: [...docs, order] }, { strict: true })
+    for (const key of own) assert.ok(both.en.has(key), key)
+    const noFrench = servedByLocale({ fr: docs, en: [...docs, order] }, { strict: true })
+    for (const key of own) assert.equal(noFrench.en.has(key), false, key)
+  })
+
   test('strict: a language goes live with its home page, or not at all', () => {
     const noHome = docs.map((d) => (d.key === 'home' ? { ...d, sections: [{ body: '[[FACT NEEDED: x]]' }] } : d))
     assert.equal(servedKeys(noHome, 'fr', { strict: true }).size, 0)

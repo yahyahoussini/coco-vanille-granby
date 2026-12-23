@@ -189,10 +189,10 @@ export async function SitePage({ locale, segments = [], query }) {
     const { page } = hit
     pageKey = page.key
     doc = await getPageDoc(page.key, locale)
-    // Strict: the Journal index also needs a served post in its language (lib/journal.js withJournal). In any mode, a
-    // conditional page with a fact still missing (the chef's page) does not exist (lib/publish.js).
-    if (strict && (!readyCopy(doc) || (page.key === 'journal' && !served[locale]?.has('journal')))) notFound()
-    if (page.status === 'conditional' && !served[locale]?.has(page.key)) notFound()
+    // One rule for the page and for the links to it (lib/publish.js, and lib/journal.js withJournal for the Journal
+    // index): under strict the site answers only what it serves; in any mode, a conditional page with a fact still missing
+    // (the chef's page) does not exist.
+    if ((strict || page.status === 'conditional') && !served[locale]?.has(page.key)) notFound()
     // A list page past the last one (/journal/page/9/) does not exist.
     if (page.key === 'journal' && !paginate(posts[locale] || [], hit.listPage)) notFound()
     Template = TEMPLATES[page.template] || TEMPLATES.content

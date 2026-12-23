@@ -76,10 +76,12 @@ info "seeded"
 
 step "docker build ${image}:${TAG}"
 export BUILD_DATABASE_URI="postgres://cv:${pass}@${db_ip}:5432/coco_build"
+# shellcheck disable=SC2054 # docker options hold commas
 secrets=(--secret id=build_database_uri,env=BUILD_DATABASE_URI)
 NEXT_SERVER_ACTIONS_ENCRYPTION_KEY="$(env_get NEXT_SERVER_ACTIONS_ENCRYPTION_KEY)"
 if [ -n "$NEXT_SERVER_ACTIONS_ENCRYPTION_KEY" ]; then
   export NEXT_SERVER_ACTIONS_ENCRYPTION_KEY
+  # shellcheck disable=SC2054 # docker options hold commas
   secrets+=(--secret id=server_actions_key,env=NEXT_SERVER_ACTIONS_ENCRYPTION_KEY)
 else
   warn "no NEXT_SERVER_ACTIONS_ENCRYPTION_KEY in the .env: open Studio forms break at each deploy"
