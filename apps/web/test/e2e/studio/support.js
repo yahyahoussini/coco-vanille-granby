@@ -45,6 +45,12 @@ export async function login(page, who = OWNER, device = 'telephone') {
   await expect(page.locator('h1')).not.toHaveText('Coco Studio')
 }
 
+// A form tapped before React is up posts the plain way (it works, but what was typed is not kept across the check): wait for React.
+export const hydrated = (page) => page.waitForFunction(() => {
+  const el = document.querySelector('form[action="/svc/action/"]') || document.querySelector('.st-tabs a')
+  return el && Object.keys(el).some((k) => k.startsWith('__reactProps'))
+})
+
 // A Studio action from inside the page (same origin, the browser's own cookies and headers).
 export function action(page, type, input = {}, key = null) {
   return page.evaluate(

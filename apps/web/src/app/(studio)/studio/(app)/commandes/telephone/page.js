@@ -11,8 +11,10 @@ import { liveChannels } from '@/lib/messaging/senders'
 import { ActionForm } from '@/components/studio/ActionForm'
 import { Stepper } from '@/components/studio/Stepper'
 import { Flash } from '@/components/studio/Flash'
+import { RowFilter } from '@/components/studio/RowFilter'
+import { NextStepButton } from '@/components/studio/NextStepButton'
 
-export const metadata = { title: 'Commande téléphone · Coco Studio' }
+export const metadata = { title: 'Commande au téléphone · Coco Studio' }
 
 const BASE = '/commandes/telephone/'
 
@@ -45,6 +47,39 @@ export default async function Telephone({ searchParams }) {
   const subtotal = lines.every((l) => l.cents) ? lines.reduce((s, l) => s + l.cents * l.qty, 0) : null
   const days = items.length ? await availableDays(ctx.payload, { items, source: 'phone', limit: 14 }) : null
   const chosen = day && days ? days.days.find((d) => d.date === day) : null
+  const formatName = (title, variants, v) => `${title}${variants.length > 1 || v.label ? ` · ${v.label}` : ''}`
+
+  // The whole list: 100 rows and more. It goes away once something is chosen, or the next steps sit 12,000 px down with a
+  // customer waiting on the line; it is still in the form, so the quantities still count.
+  const picker = (
+    <>
+      <RowFilter list="liste-produits" label="Trouver un produit" placeholder="ex. paris, baguette…" />
+      <ul className="rows filtered" id="liste-produits">
+        {products.flatMap((p) =>
+          (p.variants || []).map((v, vi) => {
+            const soldout = effectiveAvailability(p, shop) === 'soldout'
+            const id = `q-${p.id}-${vi}`
+            const label = formatName(p.title, p.variants, v)
+            const current = items.find((i) => i.productId === p.id && i.variantIndex === vi)?.qty || 0
+            return (
+              <li key={id}>
+                <span className="grow">
+                  {label}
+                  <small className="meta" style={{ display: 'block' }}>
+                    {Number.isInteger(v.priceCents) ? money(v.priceCents) : toGive('prix')}
+                    {soldout ? ' · Épuisé' : ''}
+                  </small>
+                </span>
+                <Stepper id={id} name={`q.${p.id}.${vi}`} label={label} defaultValue={current} />
+              </li>
+            )
+          }),
+        )}
+      </ul>
+      {!products.length && <p className="empty">Aucun produit publié.</p>}
+      <NextStepButton staying={items.length > 0}>{items.length ? 'Mettre à jour' : 'Choisir la cueillette'}</NextStepButton>
+    </>
+  )
 
   return (
     <>
@@ -52,39 +87,33 @@ export default async function Telephone({ searchParams }) {
         <Link href="/commandes/">‹ Commandes</Link>
       </p>
       <div className="st-head">
-        <h1>Commande téléphone</h1>
+        <h1>Commande au téléphone</h1>
       </div>
       <Flash ctx={ctx} searchParams={searchParams} back={`${BASE}?${keep}${day ? `&jour=${day}` : ''}`} />
 
       <section aria-labelledby="etape-produits">
         <h2 id="etape-produits">1 · Produits</h2>
-        <form method="get" action={BASE} className="card">
-          <ul className="rows">
-            {products.flatMap((p) =>
-              (p.variants || []).map((v, vi) => {
-                const soldout = effectiveAvailability(p, shop) === 'soldout'
-                const id = `q-${p.id}-${vi}`
-                const label = `${p.title}${p.variants.length > 1 || v.label ? ` · ${v.label}` : ''}`
-                const current = items.find((i) => i.productId === p.id && i.variantIndex === vi)?.qty || 0
-                return (
-                  <li key={id}>
+        <form method="get" action={`${BASE}#etape-cueillette`} className="card">
+          {items.length > 0 ? (
+            <>
+              <ul className="rows" aria-label="Produits choisis">
+                {lines.map((l) => (
+                  <li key={`${l.productId}-${l.variantIndex}`}>
                     <span className="grow">
-                      {label}
-                      <small className="meta" style={{ display: 'block' }}>
-                        {Number.isInteger(v.priceCents) ? money(v.priceCents) : toGive('prix')}
-                        {soldout ? ' · Épuisé' : ''}
-                      </small>
+                      {l.qty} × {l.product && l.variant ? formatName(l.product.title, l.product.variants, l.variant) : 'Produit retiré'}
                     </span>
-                    <Stepper id={id} name={`q.${p.id}.${vi}`} label={label} defaultValue={current} />
+                    <span>{l.cents ? money(l.cents * l.qty) : toGive('prix')}</span>
                   </li>
-                )
-              }),
-            )}
-          </ul>
-          {!products.length && <p className="empty">Aucun produit publié.</p>}
-          <button className="btn" type="submit">
-            {items.length ? 'Mettre à jour' : 'Choisir la cueillette'}
-          </button>
+                ))}
+              </ul>
+              <details>
+                <summary className="btn">Changer les produits</summary>
+                {picker}
+              </details>
+            </>
+          ) : (
+            picker
+          )}
         </form>
       </section>
 

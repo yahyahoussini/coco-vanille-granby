@@ -1,13 +1,15 @@
 import { studioPage } from '@/lib/studio/guard'
 import { longDay, localParts } from '@/lib/studio/time'
 import { ordersOn, sortPickups, pickupSummary } from '@/lib/studio/orders'
-import { todoCards } from '@/lib/studio/todo'
+import { todoCards, startList, START_HIDDEN_COOKIE } from '@/lib/studio/todo'
 import { statusLine, shopBanners } from '@/lib/studio/shop'
 import { vitrinePhotoOf } from '@/lib/studio/vitrine'
+import { readCookie } from '@/lib/studio/stepup'
 import { OrderCard } from '@/components/studio/OrderCard'
 import { ActionForm } from '@/components/studio/ActionForm'
 import { Flash } from '@/components/studio/Flash'
 import { LiveRefresh } from '@/components/studio/LiveRefresh'
+import { StartList } from '@/components/studio/StartList'
 import { glanceData } from '@/lib/studio/glance'
 import { Icon } from '@/components/site/Icon'
 import { BigNumbers, PrepList, RequestsWaiting, NextDays, Wants } from '@/components/studio/Glance'
@@ -16,8 +18,8 @@ export const metadata = { title: 'Aujourd’hui · Coco Studio' }
 
 // Aujourd'hui (16 §3.1): status line → Boutique & heures, then « d'un coup d'œil » (Dec 2026, lib/studio/glance.js):
 // three big numbers, what to prepare by product, the custom cakes waiting for a price with the customer's drawing;
-// then search, 3 quick actions, ≤ 3 « À faire » cards, today's pickups by time with one forward button each, the
-// next 7 days and what people ask for most.
+// then search, 3 quick actions, ≤ 3 « À faire » cards, « Pour bien démarrer » for the owner until it is done, today's
+// pickups by time with one forward button each, the next 7 days and what people ask for most.
 export default async function Aujourdhui({ searchParams }) {
   const ctx = await studioPage('aujourdhui')
   const now = new Date()
@@ -25,7 +27,10 @@ export default async function Aujourdhui({ searchParams }) {
   const shop = await ctx.payload.findGlobal({ slug: 'shop', locale: 'fr', depth: 0, ...ctx.as })
   const orders = sortPickups(await ordersOn(ctx, today), now)
   const photo = await vitrinePhotoOf(ctx.payload, today).catch(() => null)
-  const cards = await todoCards(ctx, { now, shop, todayOrders: orders, photoToday: photo })
+  const hiddenHere = readCookie(ctx.headers, START_HIDDEN_COOKIE) === 'masque'
+  const start = ctx.user.role === 'proprietaire' && !hiddenHere ? await startList(ctx, { now, shop }) : null
+  const showStart = Boolean(start?.some((l) => !l.done))
+  const cards = await todoCards(ctx, { now, shop, todayOrders: orders, photoToday: photo, launch: !showStart })
   const summary = pickupSummary(orders, now)
   const line = statusLine(shop, now)
   const banners = shopBanners(shop, now)
@@ -103,6 +108,8 @@ export default async function Aujourdhui({ searchParams }) {
           ))}
         </section>
       )}
+
+      {showStart && <StartList lines={start} hideable />}
 
       <section aria-labelledby="cueillettes">
         <h2 id="cueillettes">Cueillettes</h2>

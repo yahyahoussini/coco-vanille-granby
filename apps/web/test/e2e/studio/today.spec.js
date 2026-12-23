@@ -1,7 +1,7 @@
 // Aujourd'hui and Commandes (16 §3.1–§3.2, §8.3 T2): one forward button per order, undo, hand-over,
 // phone order, production list. Needs the demo seeds (see auth.spec.js); re-run the Studio demo seed between runs.
 import { test, expect } from '@playwright/test'
-import { OWNER, LEA, login, sql, demoOrder, card } from './support.js'
+import { OWNER, LEA, login, sql, demoOrder, card, hydrated } from './support.js'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -64,18 +64,74 @@ test('without JavaScript: the form posts, the screen comes back with the notice 
 test('phone order: products → day → window → customer → « Créer la commande »', async ({ page }) => {
   await login(page, LEA, 'tablette')
   await page.getByRole('link', { name: /Commande au téléphone/ }).click()
-  await expect(page.locator('h1')).toHaveText('Commande téléphone')
+  await expect(page.locator('h1')).toHaveText('Commande au téléphone')
+  // The field narrows the long list; from the first quantity on, the next step's button stays on screen, however long the list.
+  await hydrated(page)
+  await page.getByLabel('Trouver un produit').fill('paris-br')
+  await expect(page.getByRole('button', { name: /Un de plus : Paris-Brest/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Un de plus : Baguette/ }).first()).toBeHidden()
   await page.getByRole('button', { name: /Un de plus : Paris-Brest/ }).click()
+  await page.getByLabel('Trouver un produit').fill('')
+  await expect(page.getByRole('button', { name: /Un de plus : Baguette/ }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Choisir la cueillette' })).toBeInViewport()
   await page.getByRole('button', { name: 'Choisir la cueillette' }).click()
+  // The page comes back at step 2 with the list folded: no more 12,000 px of products with a customer on the line.
+  await expect(page).toHaveURL(/#etape-cueillette$/)
+  await expect(page.locator('#etape-cueillette')).toBeInViewport()
+  await expect(page.getByRole('list', { name: 'Produits choisis' })).toContainText('1 × Paris-Brest')
+  await expect(page.getByRole('button', { name: /Un de plus : Paris-Brest/ })).toBeHidden()
   await page.getByRole('navigation', { name: 'Jour de cueillette' }).getByRole('link').first().click()
   await page.getByLabel('Prénom').fill('Gabriel')
   await page.getByLabel('Nom (facultatif)').fill('P. (démo)')
   await page.getByLabel('Téléphone', { exact: true }).fill('514 555 0199')
   await page.getByRole('button', { name: 'Créer la commande' }).click()
-  await expect(page.locator('h1')).toHaveText(/Commande \d+/)
+  // The snackbar first: it shows as soon as the server answers and may be gone once a slow screen has loaded.
   await expect(page.locator('.st-snack, .notice')).toContainText('à payer au comptoir')
+  await expect(page.locator('h1')).toHaveText(/Commande \d+/)
   const [o] = await sql(`select status, source, payment_provider from orders where customer_first_name = 'Gabriel' order by id desc limit 1`)
   expect(o).toEqual({ status: 'paid', source: 'phone', payment_provider: 'counter' })
+})
+
+test('« Pour bien démarrer »: the owner’s steps in the order of docs/22, once only; hidden on demand, back from Aide', async ({ page }) => {
+  await login(page, OWNER)
+  const start = page.locator('section[aria-labelledby="demarrer"]')
+  await expect(start.locator('li')).toHaveText([/Les prix/, /Les allergènes/, /Les réponses du site/, /La commande en ligne/, /Les heures des Fêtes/, /Les alertes/])
+  // The same steps are not also cards.
+  await expect(page.locator('section[aria-labelledby="a-faire"]').getByText(/prix à vérifier|à cocher|réponses? du site à vérifier/)).toHaveCount(0)
+  await expect(start.getByRole('link', { name: 'Vérifier' }).first()).toHaveAttribute('href', '/plus/produits/?vue=prix')
+  await hydrated(page)
+  await start.getByRole('button', { name: 'Masquer cette liste' }).click()
+  await expect(start).toHaveCount(0)
+  await page.reload()
+  await expect(start).toHaveCount(0)
+  await page.goto('/plus/aide/')
+  await hydrated(page)
+  await page.getByRole('button', { name: 'Remettre cette liste sur Aujourd’hui' }).click()
+  await expect(page.getByRole('button', { name: 'Remettre cette liste sur Aujourd’hui' })).toHaveCount(0)
+  await page.goto('/')
+  await expect(start.locator('li')).toHaveCount(6)
+})
+
+test('« Pour bien démarrer »: a step done is checked: saving the online ordering settings ticks it, « Annuler » unticks it', async ({ page }) => {
+  const [saved] = await sql(`select count(*)::int as n from audit_log where action = 'shop.ordering' and undone_at is null`)
+  test.skip(saved.n > 0, 'these settings were already saved on this database: the step is rightly done')
+  await login(page, OWNER)
+  const step = page.locator('section[aria-labelledby="demarrer"] li', { hasText: 'La commande en ligne' })
+  await expect(step).not.toContainText('C’est fait')
+  await step.getByRole('link', { name: 'Relire' }).click()
+  await expect(page).toHaveURL(/\/boutique\/#reservation$/)
+  await hydrated(page)
+  // The link points inside a folded panel: the panel opens.
+  await expect(page.getByRole('button', { name: 'Enregistrer la commande en ligne' })).toBeVisible()
+  await page.getByRole('button', { name: 'Enregistrer la commande en ligne' }).click()
+  await expect(page.locator('.st-snack')).toBeVisible()
+  await page.goto('/')
+  await expect(step).toContainText('C’est fait')
+  await expect(step.getByRole('link')).toHaveCount(0)
+  const [entry] = await sql(`select id from audit_log where action = 'shop.ordering' order by id desc limit 1`)
+  await page.evaluate(async (id) => (await fetch('/svc/annuler/', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify({ input: { id } }) })).json(), entry.id)
+  await page.reload()
+  await expect(step).not.toContainText('C’est fait')
 })
 
 test('production list: grouped quantities, printed snapshot', async ({ page }) => {

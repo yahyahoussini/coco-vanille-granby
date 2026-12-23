@@ -8,6 +8,7 @@ import { ForwardButton, LangBadge, StatusTag } from '@/components/studio/OrderCa
 import { ActionForm } from '@/components/studio/ActionForm'
 import { PrintButton } from '@/components/studio/PrintButton'
 import { Flash } from '@/components/studio/Flash'
+import { MESSAGE_WORDS } from '@/lib/studio/todo'
 
 export const metadata = { title: 'Commande · Coco Studio' }
 
@@ -64,7 +65,7 @@ export default async function Commande({ params, searchParams }) {
           </p>
         )}
         <p className="meta">
-          {order.source === 'phone' ? 'Commande téléphone' : order.source === 'request' ? 'Gâteau sur demande' : 'Commande en ligne'}
+          {order.source === 'phone' ? 'Commande par téléphone' : order.source === 'request' ? 'Gâteau sur demande' : 'Commande en ligne'}
         </p>
       </div>
 
@@ -124,7 +125,7 @@ export default async function Commande({ params, searchParams }) {
         <ForwardButton order={order} back={back} />
         {futureMessages.docs.length > 0 && (
           <p className="meta">
-            {futureMessages.docs.map((m) => `${m.status === 'failed' ? 'Texto non livré' : 'À envoyer'} : ${m.template.replace(/_/g, ' ')}${m.status === 'queued' && m.sendAfter ? ` (${clockOf(m.sendAfter)})` : ''}`).join(' · ')}
+            {futureMessages.docs.map((m) => `${m.status === 'failed' ? 'Texto non livré' : 'À envoyer'} : ${MESSAGE_WORDS[m.template] || 'message au client'}${m.status === 'queued' && m.sendAfter ? ` (${clockOf(m.sendAfter)})` : ''}`).join(' · ')}
           </p>
         )}
       </div>

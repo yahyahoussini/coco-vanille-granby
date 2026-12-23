@@ -14,6 +14,7 @@ const changesPassword = (data) => Boolean(data && typeof data === 'object' && da
 // fields server-side with overrideAccess; nobody can read them back.
 export const Users = {
   slug: 'users',
+  labels: { singular: 'Personne', plural: 'Équipe' },
   admin: { useAsTitle: 'name', group: 'Système', defaultColumns: ['name', 'role', 'email', 'active'] },
   auth: {
     tokenExpiration: 60 * 60 * 12,
@@ -38,19 +39,23 @@ export const Users = {
   },
   hooks: auditHooks('users'),
   fields: [
-    { name: 'name', type: 'text', required: true, admin: { description: 'Prénom affiché sur la tablette (« Qui utilise la tablette? »).' } },
+    { name: 'name', type: 'text', label: 'Nom', required: true, admin: { description: 'Prénom affiché sur la tablette (« Qui utilise la tablette? »).' } },
+    // Role, active and mayClose: not on the owner's own record, where unticking « actif » would lock the shop out of its own account.
     {
       name: 'role',
       type: 'select',
+      label: 'Rôle',
       required: true,
       defaultValue: 'comptoir',
       options: ROLES.map((value) => ({ value, label: ROLE_LABELS[value] || value })),
       access: { update: ownerStepUp },
+      admin: { components: { Field: '/components/avance/NotOnOwnRecord.js#RoleNotOnOwnRecord' } },
     },
-    { name: 'uiLanguage', type: 'select', defaultValue: 'fr', options: ['fr', 'en'] },
-    { name: 'active', type: 'checkbox', defaultValue: true, access: { update: ownerStepUp } },
+    // Nothing reads it: the screens are in French for everyone (payload.config.js i18n, Studio). The column stays for the seed.
+    { name: 'uiLanguage', type: 'select', label: 'Langue de l’écran', defaultValue: 'fr', options: [{ value: 'fr', label: 'Français' }, { value: 'en', label: 'Anglais' }], admin: { hidden: true } },
+    { name: 'active', type: 'checkbox', label: 'Compte actif', defaultValue: true, access: { update: ownerStepUp }, admin: { description: 'Décoché : la personne ne peut plus se connecter.', components: { Field: '/components/avance/NotOnOwnRecord.js#CheckboxNotOnOwnRecord' } } },
     // « Fermeture » for Comptoir only if the owner allows it (16 §2.2).
-    { name: 'mayClose', type: 'checkbox', defaultValue: false, label: 'Peut fermer la boutique (Comptoir)', access: { update: ownerOnly } },
+    { name: 'mayClose', type: 'checkbox', defaultValue: false, label: 'Peut fermer la boutique (Comptoir)', access: { update: ownerOnly }, admin: { components: { Field: '/components/avance/NotOnOwnRecord.js#CheckboxNotOnOwnRecord' } } },
     // scrypt hash of the 4-digit PIN for the shared-device switch (never the PIN itself).
     { name: 'pinHash', type: 'text', admin: { hidden: true }, access: hidden },
     { name: 'pinFailures', type: 'number', defaultValue: 0, admin: { hidden: true }, access: hidden },

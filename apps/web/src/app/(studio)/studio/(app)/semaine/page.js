@@ -7,8 +7,7 @@ import { liveChannels } from '@/lib/messaging/senders'
 
 export const metadata = { title: 'Cette semaine · Coco Studio' }
 
-// Cette semaine (16 §4.2): 5 numbers, at most 3 cards, the Système tile. The presence score waits for
-// 4 weekly baselines (16 §4.6).
+// Cette semaine (16 §4.2): 5 numbers, at most 3 cards, the Système tile.
 export default async function Semaine() {
   const ctx = await studioPage('semaine')
   const now = new Date()
@@ -35,13 +34,6 @@ export default async function Semaine() {
           {shortDay(w.monday)} – {shortDay(w.sunday)}
         </span>
       </div>
-      <div className="card">
-        <p>
-          <strong>Score de présence</strong>
-        </p>
-        <p className="meta">Il s’affiche après 4 semaines de mesure (Avis, Faits, Recherche, Carte, Réponses, Fraîcheur, Technique).</p>
-      </div>
-
       <section aria-labelledby="chiffres">
         <h2 id="chiffres">La semaine en 5 chiffres</h2>
         <ul className="numbers card">
@@ -55,7 +47,7 @@ export default async function Semaine() {
       </section>
 
       <section aria-labelledby="actions-semaine">
-        <h2 id="actions-semaine">À faire (3 au plus)</h2>
+        <h2 id="actions-semaine">À faire</h2>
         {!cards.length && <p className="empty">Rien à faire cette semaine.</p>}
         {cards.map((c, i) => (
           <div className="card" key={c.key}>
@@ -77,7 +69,7 @@ export default async function Semaine() {
       <div className="st-banner" data-tone={system.tone} role="status">
         <span>{system.text}</span>
       </div>
-      <p className="meta">Le courriel du lundi reprend ces 5 chiffres et ces cartes. Jamais de chiffres par employé.</p>
+      <p className="meta">Jamais de chiffres par employé.</p>
     </>
   )
 }

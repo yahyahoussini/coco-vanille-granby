@@ -204,7 +204,7 @@ export default async function Commandes({ searchParams }) {
       </form>
       <p className="no-print">
         <Link className="btn btn-primary" href="/commandes/telephone/">
-          + Commande téléphone
+          + Commande au téléphone
         </Link>
       </p>
       <nav className="st-subtabs no-print" aria-label="Onglets des commandes">

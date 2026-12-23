@@ -18,6 +18,10 @@ export default async function Reglages({ searchParams }) {
   const ctx = await studioPage('reglages')
   const { payload, user, device } = ctx
   const owner = user.role === 'proprietaire'
+  // Counter staff on the shared tablet could switch tablet mode off for everyone: /qui/ then refuses NIPs until someone with an email signs in.
+  const deviceLocked = device?.shared && user.role === 'comptoir'
+  // The roles that can open « Réglages techniques » (lib/access.js isEditor), where a person's own password lives.
+  const ownPassword = ['proprietaire', 'gerant', 'agence', 'traduction'].includes(user.role)
   let team = []
   let withPin = new Set()
   if (owner) {
@@ -49,27 +53,37 @@ export default async function Reglages({ searchParams }) {
             <strong>{user.name}</strong> · {ROLE_LABELS[user.role]}
           </p>
           <p className="meta">Cet appareil : {DEVICE_LABELS[device?.kind] || 'non indiqué'}{device?.shared ? ' (partagé · changement de personne par NIP)' : ''}</p>
-          <form method="post" action="/svc/appareil/">
-            <input type="hidden" name="back" value={BACK} />
-            <fieldset className="field">
-              <legend>Cet appareil est…</legend>
-              <div className="choices">
-                {[
-                  ['telephone', 'Mon téléphone'],
-                  ['tablette', 'La tablette de la boutique'],
-                  ['ordinateur', 'Un ordinateur'],
-                ].map(([v, l]) => (
-                  <label className="choice" key={v}>
-                    <input type="radio" name="appareil" value={v} defaultChecked={(device?.kind || 'telephone') === v} />
-                    <span>{l}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <button className="btn" type="submit">
-              Enregistrer l’appareil
-            </button>
-          </form>
+          {!deviceLocked && (
+            <form method="post" action="/svc/appareil/">
+              <input type="hidden" name="back" value={BACK} />
+              <fieldset className="field">
+                <legend>Cet appareil est…</legend>
+                <div className="choices">
+                  {[
+                    ['telephone', 'Mon téléphone'],
+                    ['tablette', 'La tablette de la boutique'],
+                    ['ordinateur', 'Un ordinateur'],
+                  ].map(([v, l]) => (
+                    <label className="choice" key={v}>
+                      <input type="radio" name="appareil" value={v} defaultChecked={(device?.kind || 'telephone') === v} />
+                      <span>{l}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <button className="btn" type="submit">
+                Enregistrer l’appareil
+              </button>
+            </form>
+          )}
+          {ownPassword && (
+            <div style={{ marginBlockStart: '0.75rem' }}>
+              <a className="btn" href="/verifier/?retour=/admin/account">
+                Changer mon mot de passe
+              </a>
+              <p className="meta">Studio confirme d’abord que c’est vous, puis ouvre votre compte : touchez « Changer le mot de passe ».</p>
+            </div>
+          )}
           <div className="btn-row" style={{ marginBlockStart: '0.75rem' }}>
             {device?.shared && (
               <a className="btn" href="/qui/">
@@ -97,7 +111,7 @@ export default async function Reglages({ searchParams }) {
                   {p.active === false ? '× Désactivé' : `✓ ${ROLE_LABELS[p.role]}`}
                 </span>
               </div>
-              <p className="meta">{!PIN_ROLES.includes(p.role) ? 'Connexion par clé d’accès ou mot de passe (pas de NIP)' : withPin.has(String(p.id)) ? 'NIP enregistré' : 'Pas de NIP (ne peut pas prendre la tablette)'}</p>
+              <p className="meta">{!PIN_ROLES.includes(p.role) ? 'Connexion par Face ID, empreinte ou mot de passe (pas de NIP)' : withPin.has(String(p.id)) ? 'NIP enregistré' : 'Pas de NIP (ne peut pas prendre la tablette)'}</p>
               {PIN_ROLES.includes(p.role) && (
                 <ActionForm type="users.pin" fields={{ userId: p.id }} back={BACK} className="btn-row">
                   <label className="sr-only" htmlFor={`pin-${p.id}`}>
@@ -118,7 +132,8 @@ export default async function Reglages({ searchParams }) {
                   </ActionForm>
                 )}
                 {String(p.id) !== String(user.id) && (
-                  <ActionForm type="users.active" fields={{ userId: p.id, active: p.active === false ? 'true' : 'false' }} back={BACK}>
+                  <ActionForm type="users.active" fields={{ userId: p.id, active: p.active === false ? 'true' : 'false' }} back={BACK} style={{ flex: '1 1 100%' }}>
+                    {p.active !== false && <p className="meta">Ça va fermer sa session et lui retirer l’accès à Studio. « Réactiver » le lui redonne.</p>}
                     <button className="btn btn-text" type="submit">
                       {p.active === false ? 'Réactiver' : 'Désactiver le compte'}
                     </button>
@@ -129,7 +144,7 @@ export default async function Reglages({ searchParams }) {
           ))}
           <details className="card">
             <summary className="btn">Ajouter une personne</summary>
-            <ActionForm type="users.create" back={BACK}>
+            <ActionForm type="users.create" back={BACK} className="person-form" resetOnDone>
               <div className="field">
                 <label htmlFor="new-name">Prénom</label>
                 <input id="new-name" name="name" type="text" autoComplete="off" autoCorrect="off" spellCheck={false} required />
@@ -146,6 +161,7 @@ export default async function Reglages({ searchParams }) {
                     <span>Gérant·e</span>
                   </label>
                 </div>
+                <span className="hint if-manager">Pour changer un prix, un·e gérant·e doit confirmer avec son mot de passe, et Studio n’en crée pas : donnez-lui-en un dans « Réglages techniques » › Équipe, juste après l’ajout.</span>
               </fieldset>
               <div className="field">
                 <label htmlFor="new-pin">NIP à 4 chiffres</label>

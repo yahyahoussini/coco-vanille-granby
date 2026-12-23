@@ -15,7 +15,9 @@ import { Flash } from '@/components/studio/Flash'
 
 export const metadata = { title: 'Donner un prix · Coco Studio' }
 
-// « Chiffrer » (16 §3.4, F6): total before taxes → deposit and balance → recap → « Envoyer le lien d'acompte ».
+const STATUS_WORDS = { quoted: 'soumission envoyée', deposit_paid: 'acompte reçu', confirmed: 'confirmée', declined: 'refusée', expired: 'expirée' }
+
+// « Donner un prix » (16 §3.4, F6): total before taxes → deposit and balance → recap → « Envoyer le lien d'acompte ».
 // The deposit % has no default until the owner sets it (10 §1.2); the tax class comes from the accountant.
 // While nothing is paid online: call the customer, then the price agreed makes the order, paid at pickup.
 export default async function Chiffrer({ params, searchParams }) {
@@ -49,7 +51,7 @@ export default async function Chiffrer({ params, searchParams }) {
           </span>
         </div>
         <Flash ctx={ctx} searchParams={searchParams} back={back} />
-        {r.status !== 'new' && <p className="error-summary">Cette demande n’attend plus de prix (statut : {r.status}).</p>}
+        {r.status !== 'new' && <p className="error-summary">Cette demande n’attend plus de prix : {STATUS_WORDS[r.status] || 'déjà traitée'}.</p>}
         {full && <p className="st-banner" data-tone="warn">Le {shortDay(day)} est complet ({cap.used}/{cap.limit}).</p>}
         <div className="card">
           <p>
@@ -116,7 +118,7 @@ export default async function Chiffrer({ params, searchParams }) {
         </span>
       </div>
       <Flash ctx={ctx} searchParams={searchParams} back={back} />
-      {r.status !== 'new' && <p className="error-summary">Cette demande n’attend plus de prix (statut : {r.status}).</p>}
+      {r.status !== 'new' && <p className="error-summary">Cette demande n’attend plus de prix : {STATUS_WORDS[r.status] || 'déjà traitée'}.</p>}
       {full && <p className="st-banner" data-tone="warn">Le {shortDay(day)} est complet ({cap.used}/{cap.limit}).</p>}
 
       <ActionForm id={formId} type="request.quote" fields={{ requestId: r.id }} back={back} needsNetwork pending="Envoi de la soumission…">

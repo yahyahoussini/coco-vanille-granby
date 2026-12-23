@@ -4,6 +4,7 @@ import { money } from '@/lib/studio/format'
 import { shortDay, localParts } from '@/lib/studio/time'
 import { effectiveAvailability } from '@/lib/ordering/lines'
 import { toGive } from '@/lib/facts'
+import { RowFilter } from '@/components/studio/RowFilter'
 
 export const metadata = { title: 'Produits · Coco Studio' }
 
@@ -49,7 +50,9 @@ export default async function Produits({ searchParams }) {
           </Link>
         ))}
       </nav>
+      {shown.length > 5 && <RowFilter list="liste-produits" label="Trouver un produit" placeholder="ex. paris, baguette…" />}
       {!shown.length && <p className="card empty">Rien à faire ici.</p>}
+      <div id="liste-produits" className="filtered">
       {shown.map((p) => {
         const [label, tone] = AVAIL[effectiveAvailability(p, shop, now)] || [p.availability, undefined]
         const verified = p.allergensVerified?.at
@@ -76,6 +79,7 @@ export default async function Produits({ searchParams }) {
           </Link>
         )
       })}
+      </div>
     </>
   )
 }

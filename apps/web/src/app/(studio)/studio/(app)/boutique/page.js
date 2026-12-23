@@ -25,7 +25,7 @@ function Effects({ plan, orders, mode, now }) {
   const texted = withPhone(orders).length
   return (
     <ul>
-      {mode === 'special' ? <li>afficher « fermé » le {shortDay(plan.firstDay)} sur le site et dans ses données (FR/EN/ES)</li> : <li>afficher un bandeau sur le site (FR/EN/ES)</li>}
+      {mode === 'special' ? <li>afficher « fermé » le {shortDay(plan.firstDay)} sur le site, en français, en anglais et en espagnol</li> : <li>afficher un bandeau sur le site, en français, en anglais et en espagnol</li>}
       {mode === 'special' ? <li>retirer les cueillettes en ligne de ce jour</li> : <li>mettre en pause les commandes en ligne</li>}
       <li>mettre des heures spéciales sur Google : à faire à la main (1 min)</li>
       <li>{texted ? `texter ${texted} ${texted > 1 ? 'clients' : 'client'} : choisir une autre date ou être remboursé` : 'aucun client à texter'}</li>
@@ -35,7 +35,8 @@ function Effects({ plan, orders, mode, now }) {
   )
 }
 
-// Boutique & heures (16 §3.6): is the shop open, and what the site, the schema and Google say about it.
+// Boutique & heures (16 §3.6): is the shop open, and what the site and Google say about it. What is used every week stays open;
+// the settings of the launch fold (they made this page 8,000 px long on a phone).
 export default async function Boutique({ searchParams }) {
   const ctx = await studioPage('boutique')
   const now = new Date()
@@ -69,6 +70,7 @@ export default async function Boutique({ searchParams }) {
   const canOrdering = ctx.can('shop.ordering')
   const a = business.address || {}
   const hoursByDay = Object.fromEntries((shop.hours || []).map((h) => [h.day, h]))
+  const firstPickup = seasonPickups[0] ? shortDay(seasonPickups[0]) : null
 
   return (
     <>
@@ -164,7 +166,8 @@ export default async function Boutique({ searchParams }) {
 
       <div className="btn-row" style={{ marginBlock: '0.75rem' }}>
         {ctx.can('shop.busy') && (
-          <details className="card" style={{ flex: '1 1 16rem' }}>
+          <div className="card" style={{ flex: '1 1 16rem' }}>
+          <details>
             <summary className="btn" style={{ inlineSize: '100%' }}>
               Délai allongé
             </summary>
@@ -204,9 +207,12 @@ export default async function Boutique({ searchParams }) {
               </button>
             </ActionForm>
           </details>
+          <p className="meta">Trop de travail : les nouvelles commandes en ligne sont prévues plus tard.</p>
+          </div>
         )}
         {ctx.can('shop.pause') && (
-          <details className="card" style={{ flex: '1 1 16rem' }}>
+          <div className="card" style={{ flex: '1 1 16rem' }}>
+          <details>
             <summary className="btn" style={{ inlineSize: '100%' }}>
               Pause en ligne
             </summary>
@@ -232,6 +238,8 @@ export default async function Boutique({ searchParams }) {
               </button>
             </ActionForm>
           </details>
+          <p className="meta">Plus de commandes sur le site pendant ce temps. La boutique, elle, reste ouverte.</p>
+          </div>
         )}
       </div>
 
@@ -264,7 +272,7 @@ export default async function Boutique({ searchParams }) {
                 )
               })}
             </ul>
-            <SaveBar effects="Ça va changer : le site et ses données · Google : à faire à la main · Apple : tâche" />
+            <SaveBar effects="Ça va changer : le site. Sur Google et Apple : à faire à la main." />
           </ActionForm>
         ) : (
           <ul className="rows card">
@@ -323,12 +331,18 @@ export default async function Boutique({ searchParams }) {
               )}
             </div>
           ))}
-        <p className="meta">Les jours fériés restent « à confirmer » tant que personne n’a choisi : rien n’est publié avant (G18).</p>
+        <p className="meta">Les jours fériés restent « à confirmer » tant que personne n’a choisi : rien n’est publié avant.</p>
       </section>
 
       <section aria-labelledby="reservation">
-        <h2 id="reservation">Commande en ligne</h2>
         {canOrdering ? (
+          <details className="fold">
+            <summary>
+              <h2 id="reservation">Commande en ligne</h2>
+              <small>
+                {shop.ordering?.enabled ? 'Ouverte' : 'Fermée'} · heure limite {shop.ordering?.nextDayCutoff ? clockFr(shop.ordering.nextDayCutoff) : '—'}
+              </small>
+            </summary>
           <ActionForm type="shop.ordering" back={`${BACK}#reservation`} needsNetwork className="card">
             <label className="check">
               <input type="checkbox" name="enabled" value="true" defaultChecked={Boolean(shop.ordering?.enabled)} />
@@ -364,18 +378,28 @@ export default async function Boutique({ searchParams }) {
                   <input id={`cap-${p.productionCategory}`} name={`cap_${p.productionCategory}`} type="number" min={0} max={10000} defaultValue={typeof p.defaultPerDay === 'number' ? p.defaultPerDay : ''} style={{ inlineSize: '8rem' }} />
                 </div>
               ))}
-              {!pools.length && <p className="meta">Pas encore de familles : à créer dans « Avancé ».</p>}
+              {!pools.length && <p className="meta">Pas encore de familles : à créer dans « Réglages techniques ».</p>}
             </fieldset>
             <button className="btn btn-primary" type="submit">
               Enregistrer la commande en ligne
             </button>
           </ActionForm>
+          </details>
         ) : (
-          <p className="card">{shop.ordering?.enabled ? 'Ouverte' : 'Fermée'} · heure limite {shop.ordering?.nextDayCutoff ? clockFr(shop.ordering.nextDayCutoff) : '—'}</p>
+          <>
+            <h2 id="reservation">Commande en ligne</h2>
+            <p className="card">{shop.ordering?.enabled ? 'Ouverte' : 'Fermée'} · heure limite {shop.ordering?.nextDayCutoff ? clockFr(shop.ordering.nextDayCutoff) : '—'}</p>
+          </>
         )}
-        {canOrdering && season && (
-          <ActionForm type="shop.season" fields={{ key: 'noel' }} back={`${BACK}#reservation`} needsNetwork className="card">
-            <h3>Bûches de Noël</h3>
+      </section>
+      {canOrdering && season && (
+        <section aria-labelledby="buches">
+          <details className="fold">
+            <summary>
+              <h2 id="buches">Bûches de Noël</h2>
+              <small>{firstPickup ? `Première cueillette : ${firstPickup}` : 'Dates à choisir'}</small>
+            </summary>
+          <ActionForm type="shop.season" fields={{ key: 'noel' }} back={`${BACK}#buches`} needsNetwork className="card">
             <div className="field">
               <label htmlFor="saison-ouvre">Les précommandes ouvrent le</label>
               <input id="saison-ouvre" name="opens" type="date" required defaultValue={season.preorderOpensAt ? localParts(season.preorderOpensAt).iso : ''} />
@@ -399,11 +423,16 @@ export default async function Boutique({ searchParams }) {
               Enregistrer les dates des bûches
             </button>
           </ActionForm>
-        )}
-      </section>
+          </details>
+        </section>
+      )}
 
       <section aria-labelledby="capacite">
-        <h2 id="capacite">Combien de gâteaux par jour</h2>
+        <details className="fold">
+          <summary>
+            <h2 id="capacite">Combien de gâteaux par jour</h2>
+            <small>Jour par jour, pour les 7 prochains jours</small>
+          </summary>
         {!pools.length && <p className="card">{toGive('capacité de production par jour')}</p>}
         {pools.map((p) => (
           <div className="card" key={p.id}>
@@ -433,6 +462,7 @@ export default async function Boutique({ searchParams }) {
             </ul>
           </div>
         ))}
+        </details>
       </section>
 
       <section aria-labelledby="fiche">
@@ -444,7 +474,7 @@ export default async function Boutique({ searchParams }) {
           <p>
             {[a.street, a.city].filter(Boolean).join(', ') || toGive('adresse')} · {business.phoneDisplay || toGive('téléphone')}
           </p>
-          <p className="meta">Site ✓ (automatique) · Google : à vérifier à la main · Apple : tâche</p>
+          <p className="meta">Sur le site : à jour tout seul. Sur Google et Apple : à vérifier à la main.</p>
           <p className="meta">Nom verrouillé : le même partout, sans mots-clés. Un changement passe par l’agence et la propriétaire.</p>
         </div>
       </section>

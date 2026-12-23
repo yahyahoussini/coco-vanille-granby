@@ -28,12 +28,13 @@ export default async function StudioShell({ children }) {
           <span aria-hidden="true">{device?.shared ? '⇄' : '◍'}</span> <span className="st-user-name">{user.name}</span>
         </Link>
       </header>
-      <main className="st-main" id="contenu" tabIndex={-1}>
+      {/* For the forms that refill after the identity check (draft.js): whose draft it is, and whether the check holds. */}
+      <main className="st-main" id="contenu" tabIndex={-1} data-personne={user.id} data-verifie={ctx.stepUp ? 'oui' : 'non'}>
         {children}
       </main>
       <TabBar tabs={tabsFor(user)} badges={badges} />
       <Snackbar />
-      <ClientBoot shared={Boolean(device?.shared)} />
+      <ClientBoot shared={Boolean(device?.shared)} person={user.id} />
     </>
   )
 }

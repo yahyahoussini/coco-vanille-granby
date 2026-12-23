@@ -56,6 +56,23 @@ test('Comptoir: « Délai allongé +1 h » with undo; no closure button', async 
   await expect(page.locator('.st-banner', { hasText: 'Délai allongé' })).toHaveCount(0)
 })
 
+test('the launch settings fold, a link opens them; a word under « Délai allongé » and « Pause en ligne »; words of the shop', async ({ page }) => {
+  await login(page, OWNER)
+  await page.goto('/boutique/')
+  await expect(page.locator('#heure-limite')).toBeHidden()
+  await expect(page.locator('#saison-ouvre')).toBeHidden()
+  await expect(page.getByRole('button', { name: /Un de plus le/ }).first()).toBeHidden()
+  await expect(page.getByText('Trop de travail : les nouvelles commandes en ligne sont prévues plus tard.')).toBeVisible()
+  await expect(page.getByText(/Plus de commandes sur le site pendant ce temps/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Nom, adresse et téléphone (verrouillés)' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Combien de gâteaux par jour' })).toBeVisible()
+  await expect(page.locator('main')).not.toContainText(/G18|FR\/EN\/ES/)
+  await page.getByText('Bûches de Noël', { exact: true }).click()
+  await expect(page.locator('#saison-ouvre')).toBeVisible()
+  await page.goto('/boutique/#reservation')
+  await expect(page.locator('#heure-limite')).toBeVisible()
+})
+
 test('hours editor: the save bar appears on the first change, « Ignorer » resets', async ({ page }) => {
   await login(page, OWNER)
   await page.goto('/boutique/')
