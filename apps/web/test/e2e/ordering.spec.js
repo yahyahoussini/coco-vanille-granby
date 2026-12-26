@@ -242,9 +242,12 @@ test.describe('« Ma boîte » keeps everything the customer put in it', () => {
     await expect(page.locator('.box-line-name')).toContainText('2 ×')
     await expect(message).toHaveValue('Bonne fête Max')
     await message.fill('Bonne fête Zoé')
+    // A quantity changed and not updated is the one ordered.
+    await page.locator('#qty-0').fill('3')
     await page.getByRole('button', { name: 'Continuer' }).click()
     await expect(page).toHaveURL(/\/commander\/paiement\/\?boite=/)
     await expect(page.locator('.summary-items')).toContainText('« Bonne fête Zoé »')
+    await expect(page.locator('.summary-items')).toContainText('3 ×')
   })
 })
 
