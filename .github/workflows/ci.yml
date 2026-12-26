@@ -110,13 +110,16 @@ jobs:
 
       # Invented demo data (labelled « démo ») so the box → checkout flow and Studio can be exercised; the
       # development seed adds the dev owner account Studio's tests sign in with. Removed before the gate.
+      # Also after a failed browser test: without it nobody can sign in, and every Studio test waits a minute for nothing.
       - name: Demo data (ordering + Studio)
+        if: success() || failure()
         run: |
           npm run seed
           SEED_DEMO=true npm run seed:demo
           SEED_DEMO=true npm run seed:studio-demo
 
       - name: Playwright (ordering flow with demo data)
+        if: success() || failure()
         run: npx playwright test --project=public test/e2e/ordering.spec.js
 
       # Also when the step above fails: one run shows every failure.

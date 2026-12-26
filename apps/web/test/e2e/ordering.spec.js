@@ -72,7 +72,14 @@ function runWorkerOnce(logFile) {
   })
 }
 
+// A line still fading in has, for a moment, too little contrast: entrances end first (what moves with the scroll, or for
+// ever, is not waited for).
+const settled = (page) => page.evaluate(() => Promise.race([
+  Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => a.finished.catch(() => null))),
+  new Promise((done) => setTimeout(done, 4000)),
+]).then(() => null))
 const seriousViolations = async (page) => {
+  await settled(page)
   const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   return res.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
