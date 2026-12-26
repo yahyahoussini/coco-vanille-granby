@@ -8,7 +8,7 @@ import { Fact } from './Fact'
 import { Icon } from './Icon'
 import { StockPhoto } from './StockPhoto'
 import { productPhotoKey } from '@/lib/photos'
-import { sizeText, portionsText, priceText, perPortionText, fromPriceCents, leadTimeText, offerBadge, onMenu, seasonLine, atCounter, servings, firstSentence } from './offer'
+import { sizeText, portionsText, priceText, perPortionText, fromPriceCents, leadTimeText, offerBadge, onMenu, seasonLine, atCounter, servings, servingsCount, firstSentence } from './offer'
 import { catalogueCopy } from '../catalogue/copy'
 import { AddPlus, pricedVariants } from '../catalogue/AddToBox'
 import { Fold } from '../catalogue/Fold'
@@ -26,8 +26,8 @@ export const productPath = (p, locale) => (p?.category?.slug && p?.slug && linka
 export const familyOf = (product) => product?.productionCategory || product?.category?.productionCategory || 'autre'
 
 // « 8 à 10 portions », « 1 portion »: the first size's servings, as a phrase.
-export function portionsLabel(variant, locale) {
-  const n = portionsText(variant, locale)
+export function portionsLabel(variant, locale, product) {
+  const n = servingsCount(variant, product) ? portionsText(variant, locale) : null
   if (!n) return null
   return n === '1' ? catalogueCopy(locale).portionOne : `${n} ${t(locale).portions}`
 }
@@ -134,7 +134,7 @@ export function ProductCard({ product, locale, state, orderingEnabled, showPlann
   const s = t(locale)
   const k = catalogueCopy(locale)
   const href = productPath(product, locale)
-  const portions = portionsLabel((product.variants || [])[0] || {}, locale)
+  const portions = portionsLabel((product.variants || [])[0] || {}, locale, product)
   const season = seasonLine(product, locale)
   const lead = season || atCounter(product) ? null : leadTimeText(product.leadTimeHours, locale)
   // The day's display case (home, showPlanned) shows what is there now: its cards say neither « Au comptoir, selon la
@@ -232,13 +232,15 @@ export async function ProductGrid({ products: all, locale, showPlanned, level, l
 // The explicit table roles keep it a table for screen readers once the stylesheet changes how the rows are displayed.
 // The caption is the one line about the prices (PriceNote's words), never a note on each row, and never the heading
 // again: the section's h2 already asks « Quels formats et à quel prix? ».
-export function SizesTable({ variants = [], locale, showProduct, rows, estimated = false }) {
+export function SizesTable({ variants = [], locale, showProduct, rows, product: only, estimated = false }) {
   const s = t(locale)
   const o = s.offer
   const k = catalogueCopy(locale)
-  const list = rows || variants.map((variant) => ({ variant }))
+  const list = rows || variants.map((variant) => ({ variant, product: only }))
   if (!list.length) return null
-  const anyPerPortion = list.some(({ variant }) => perPortionText(variant, locale))
+  const counts = ({ variant, product }) => servingsCount(variant, product)
+  const anyPortions = list.some(counts)
+  const anyPerPortion = list.some((row) => counts(row) && perPortionText(row.variant, locale))
   const portionsUnit = (n) => (showProduct && n ? (n === '1' ? k.portionUnit : s.portions) : undefined)
   // Focusable scroll region: a keyboard user can scroll a wide table on a phone (WCAG 2.1.1).
   return (
@@ -255,9 +257,11 @@ export function SizesTable({ variants = [], locale, showProduct, rows, estimated
             <th scope="col" role="columnheader">
               {o.size}
             </th>
-            <th scope="col" role="columnheader">
-              {o.portions}
-            </th>
+            {anyPortions && (
+              <th scope="col" role="columnheader">
+                {o.portions}
+              </th>
+            )}
             <th scope="col" role="columnheader" className="sizes-num">
               {o.price}
             </th>
@@ -271,8 +275,9 @@ export function SizesTable({ variants = [], locale, showProduct, rows, estimated
         <tbody role="rowgroup">
           {list.map(({ variant, product }, i) => {
             const price = priceText(variant, locale)
-            const portions = portionsText(variant, locale)
-            const perPortion = perPortionText(variant, locale)
+            const counted = servingsCount(variant, product)
+            const portions = counted ? portionsText(variant, locale) : null
+            const perPortion = counted ? perPortionText(variant, locale) : null
             return (
               <tr key={`${product?.id || ''}-${variant.id || i}`} role="row">
                 {showProduct && (
@@ -283,9 +288,11 @@ export function SizesTable({ variants = [], locale, showProduct, rows, estimated
                 <th scope="row" role="rowheader" className={showProduct ? 'sizes-detail' : 'sizes-head'} data-label={o.size}>
                   {sizeText(variant, locale) || <Fact value={null} label="nom du format" />}
                 </th>
-                <td role="cell" className="sizes-detail" data-label={o.portions} data-unit={portionsUnit(portions)}>
-                  {portions || (product?.priceOnRequest ? '—' : <Fact value={null} label="portions" />)}
-                </td>
+                {anyPortions && (
+                  <td role="cell" className="sizes-detail" data-label={o.portions} data-unit={portionsUnit(portions)}>
+                    {portions || (!counted || product?.priceOnRequest ? '—' : <Fact value={null} label="portions" />)}
+                  </td>
+                )}
                 <td role="cell" className="sizes-num sizes-price-cell" data-label={o.price}>
                   {price ? (
                     <strong className="sizes-price">{price}</strong>
@@ -319,8 +326,9 @@ export function PriceTable({ products = [], locale, caption, foldAfter }) {
   const s = t(locale)
   const o = s.offer
   const k = catalogueCopy(locale)
-  const perServing = (variant) => (servings(variant) === 1 ? null : perPortionText(variant, locale))
-  const anyPerServing = products.some((p) => (p.variants || []).some(perServing))
+  const perServing = (variant, product) => (servings(variant) === 1 || !servingsCount(variant, product) ? null : perPortionText(variant, locale))
+  const anyPerServing = products.some((p) => (p.variants || []).some((v) => perServing(v, p)))
+  const anyPortions = products.some((p) => (p.variants || []).some((v) => servingsCount(v, p)))
   const [shown, folded] = splitForFold(products, foldAfter)
   const table = (items) => (
     <div className="table-scroll sizes-scroll" role="region" aria-label={caption} tabIndex={0}>
@@ -334,9 +342,11 @@ export function PriceTable({ products = [], locale, caption, foldAfter }) {
             <th scope="col" role="columnheader">
               {o.size}
             </th>
-            <th scope="col" role="columnheader">
-              {o.portions}
-            </th>
+            {anyPortions && (
+              <th scope="col" role="columnheader">
+                {o.portions}
+              </th>
+            )}
             <th scope="col" role="columnheader" className="sizes-num">
               {o.price}
             </th>
@@ -356,8 +366,9 @@ export function PriceTable({ products = [], locale, caption, foldAfter }) {
             <tbody key={product.id} role="rowgroup" className={several ? 'price-group price-group-sizes' : 'price-group'}>
               {sizes.map((variant, i) => {
                 const price = priceText(variant, locale)
-                const portions = portionsText(variant, locale)
-                const each = perServing(variant)
+                const counted = servingsCount(variant, product)
+                const portions = counted ? portionsText(variant, locale) : null
+                const each = perServing(variant, product)
                 const Size = several ? 'th' : 'td'
                 return (
                   <tr key={variant.id || i} role="row">
@@ -370,9 +381,11 @@ export function PriceTable({ products = [], locale, caption, foldAfter }) {
                     <Size scope={several ? 'row' : undefined} role={several ? 'rowheader' : 'cell'} className="price-size">
                       {sizeText(variant, locale) || <Fact value={null} label="nom du format" />}
                     </Size>
-                    <td role="cell" className="price-portions" data-unit={portions ? (portions === '1' ? k.portionUnit : s.portions) : undefined}>
-                      {portions || (product.priceOnRequest ? '—' : <Fact value={null} label="portions" />)}
-                    </td>
+                    {anyPortions && (
+                      <td role="cell" className="price-portions" data-unit={portions ? (portions === '1' ? k.portionUnit : s.portions) : undefined}>
+                        {portions || (!counted || product.priceOnRequest ? '—' : <Fact value={null} label="portions" />)}
+                      </td>
+                    )}
                     <td role="cell" className="sizes-num sizes-price-cell">
                       {price ? (
                         <strong className="sizes-price">{price}</strong>

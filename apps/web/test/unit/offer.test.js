@@ -1,7 +1,7 @@
 // Pure template logic: portions, price per serving, calculator matching, seasonal state, hours summary.
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { servings, portionsText, inchesText, perPortionText, fromPriceCents, firstSentence, leadTimeText, parseGuests, matchSizes, onMenu, seasonState, seasonLine, atCounter, monthYear, offerBadge } from '../../src/components/site/offer.js'
+import { servings, servingsCount, portionsText, inchesText, perPortionText, fromPriceCents, firstSentence, leadTimeText, parseGuests, matchSizes, onMenu, seasonState, seasonLine, atCounter, monthYear, offerBadge } from '../../src/components/site/offer.js'
 import { productOfferState } from '../../src/lib/ordering/availability.js'
 import { productNode } from '../../src/lib/schema.js'
 import { shop, pools, cake, local } from './ordering/fixtures.js'
@@ -74,14 +74,23 @@ describe('calculator', () => {
   test('sizes that feed the guests, smallest first', () => {
     const { known, matches, largest } = matchSizes(cakes, 14)
     assert.equal(known, 3)
-    assert.equal(largest, 24)
-    assert.deepEqual(matches.map((m) => m.variant.label), ['8 po', '10 po'])
+    assert.equal(largest, 20)
+    // « 12 à 16 portions » is not promised to 14 guests: the size shown gives at least that number.
+    assert.deepEqual(matches.map((m) => m.variant.label), ['10 po'])
+    assert.deepEqual(matchSizes(cakes, 12).matches.map((m) => m.variant.label), ['8 po', '10 po'])
+  })
+
+  test('pieces and breads are not servings', () => {
+    assert.equal(servingsCount({ label: '48 pièces' }, { productionCategory: 'patisseries' }), false)
+    assert.equal(servingsCount({ label: '48 pieces' }), false)
+    assert.equal(servingsCount({ label: 'À l’unité' }, { productionCategory: 'pains' }), false)
+    assert.equal(servingsCount({ label: 'À l’unité' }, { productionCategory: 'viennoiseries' }), true)
   })
 
   test('no size is big enough → empty matches, largest known', () => {
     const { matches, largest } = matchSizes(cakes, 40)
     assert.equal(matches.length, 0)
-    assert.equal(largest, 24)
+    assert.equal(largest, 20)
   })
 
   test('no servings published → known is 0 (the template shows a marker)', () => {

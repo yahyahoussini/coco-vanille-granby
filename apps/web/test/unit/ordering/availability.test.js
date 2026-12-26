@@ -1,7 +1,7 @@
 // Earliest pickup, bookable days and windows, closures and the product availability state (10 §3, 06 k).
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { onlineState, earliestReady, bookableDays, dayAvailability, firstBookable, readyLabel, cutoffLine, productOfferState } from '../../../src/lib/ordering/availability.js'
+import { onlineState, earliestReady, bookableDays, dayAvailability, firstBookable, readyLabel, cutoffLine, isTomorrow, productOfferState } from '../../../src/lib/ordering/availability.js'
 import { productLine } from '../../../src/lib/ordering/lines.js'
 import { usageFrom } from '../../../src/lib/ordering/capacity.js'
 import { openWindows, closestWindows } from '../../../src/lib/ordering/slots.js'
@@ -62,6 +62,11 @@ describe('earliest pickup', () => {
     assert.equal(r.firstDay, '2026-10-30')
     assert.match(cutoffLine(s), /\[\[FACT NEEDED: heure limite pour le lendemain\]\]/)
     assert.equal(cutoffLine(shop()), 'Commandez avant 14 h pour demain')
+    // Shown only while tomorrow can be booked, by Granby's calendar (22 h there is already the next day in UTC).
+    const late = new Date('2026-12-24T03:00:00Z')
+    assert.equal(isTomorrow({ date: '2026-12-24' }, late), true)
+    assert.equal(isTomorrow({ date: '2026-12-25' }, late), false)
+    assert.equal(isTomorrow(undefined, late), false)
     assert.equal(cutoffLine(shop(), 'en'), 'Order by 2 p.m. for tomorrow')
   })
 

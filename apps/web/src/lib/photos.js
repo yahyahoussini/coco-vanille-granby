@@ -238,7 +238,6 @@ const PRODUCT_PHOTO = {
   'croissant-aux-amandes': 'croissant-aux-amandes',
   'almond-croissant': 'croissant-aux-amandes',
   'paris-brest': 'paris-brest',
-  'vol-au-vent': 'vol-au-vent',
   'shortcake-aux-fraises': 'shortcake-aux-fraises',
   'strawberry-shortcake': 'shortcake-aux-fraises',
   baguette: 'pains',
@@ -247,9 +246,11 @@ const PRODUCT_PHOTO = {
   croissant: 'croissant-au-beurre',
   chocolatine: 'viennoiseries',
   'gateau-royal': 'gateau-au-chocolat',
-  'mousse-au-chocolat': 'parts',
-  'chocolate-mousse': 'parts',
+  'mousse-au-chocolat': 'gateau-au-chocolat',
+  'chocolate-mousse': 'gateau-au-chocolat',
   // Savoury food and Moroccan specialties: no stock picture of the dish itself, so the kitchen rather than another product.
+  // The picture of a vol-au-vent holds shrimp: it is the Journal's, never the shop's own vol-au-vent (chicken).
+  'vol-au-vent': 'boulangerie',
   msemmen: 'boulangerie',
   harcha: 'boulangerie',
   'feuillete-sale': 'boulangerie',

@@ -141,7 +141,11 @@ describe('productNode', () => {
     // An indicative price is on the page only.
     assert.deepEqual(node({ variants: [{ label: '8 po', priceCents: 4800 }], priceEstimated: true }), said)
     assert.deepEqual(node({ variants: [] }, [`${SITE_ORIGIN}/media/gateau.avif`]).image, [`${SITE_ORIGIN}/media/gateau.avif`])
-    assert.equal(node({ variants: [{ label: '8 po', priceCents: 4800 }], priceEstimated: false })['@type'], 'Product')
+    const priced = { variants: [{ label: '8 po', priceCents: 4800 }], priceEstimated: false }
+    assert.equal(node(priced, [`${SITE_ORIGIN}/media/gateau.avif`])['@type'], 'Product')
+    // No photo of its own: Google asks a Product for one, so the price stays with a MenuItem.
+    assert.equal(node(priced)['@type'], 'MenuItem')
+    assert.equal(node(priced).offers[0].price, '48.00')
   })
 
   test('the ordering engine’s availability goes into the offer as it is', () => {

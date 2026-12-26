@@ -14,7 +14,7 @@ import { hoursSummary, pillSchedule } from '../site/hours'
 import { vitrinePhotoOf } from '@/lib/studio/vitrine'
 import { localParts } from '@/lib/studio/time'
 import { longDayLabel } from '@/lib/ordering/labels'
-import { parseGuests, matchSizes, seasonState, seasonLine, monthYear, fromPriceCents, sizeText, priceText, perPortionText } from '../site/offer'
+import { parseGuests, matchSizes, seasonState, seasonLine, monthYear, fromPriceCents, sizeText, portionsText, priceText, perPortionText } from '../site/offer'
 import { orderingTemplates } from './ordering'
 import { Icon, CATEGORY_ICON } from '../site/Icon'
 import { Ornament } from '../site/Ornament'
@@ -339,7 +339,7 @@ async function CalculatorTemplate(props) {
                 <span className="badge badge-best">{c.bestFit}</span>{' '}
                 <span className="calc-best-name">{productPath(best.product, locale) ? <Link href={productPath(best.product, locale)}>{best.product.title}</Link> : best.product.title}</span>{' '}
                 <span className="calc-best-detail">
-                  {sizeText(best.variant, locale)} · {c.feeds(best.feeds)}
+                  {sizeText(best.variant, locale)} · {portionsText(best.variant, locale)} {s.portions}
                   {priceText(best.variant, locale) && ` · ${priceText(best.variant, locale)}${best.product.priceEstimated ? ` (${s.offer.indicative})` : ''}`}
                   {perPortionText(best.variant, locale) && ` (${perPortionText(best.variant, locale)} ${s.offer.each})`}
                 </span>

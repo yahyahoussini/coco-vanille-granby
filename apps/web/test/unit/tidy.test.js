@@ -25,12 +25,11 @@ test('every old answer has a new one in both languages; the same words with othe
 })
 
 test('the new answers give the catalogue’s own numbers', () => {
-  const ten = OFFERS['gateau-theme-plage'].variants.find((v) => v.sizeInches === 10)
   const half = OFFERS['gateau-rectangulaire-aux-fraises'].variants[1]
   const tiers = ['gateau-deux-etages-aux-noeuds-rouges', 'gateau-aux-roses'].flatMap((s) => OFFERS[s].variants)
-  assert.match(PROPOSALS['format-20'].fr, new RegExp(`10 po.*${ten.portionsMin} à ${ten.portionsMax} .*demi-plaque.*${half.portionsMin} à ${half.portionsMax} `))
-  assert.match(PROPOSALS['format-prix-20'].fr, new RegExp(`${ten.priceCents / 100} \\$.*${half.priceCents / 100} \\$`))
-  assert.match(PROPOSALS['format-prix-20'].en, new RegExp(`\\$${ten.priceCents / 100}.*\\$${half.priceCents / 100}`))
+  assert.match(PROPOSALS['format-20'].fr, new RegExp(`demi-plaque.*${half.portionsMin} à ${half.portionsMax} `))
+  assert.match(PROPOSALS['format-prix-20'].fr, new RegExp(`${half.priceCents / 100} \\$`))
+  assert.match(PROPOSALS['format-prix-20'].en, new RegExp(`\\$${half.priceCents / 100}`))
   assert.match(PROPOSALS['plus-grand'].fr, new RegExp(`${Math.min(...tiers.map((v) => v.portionsMin))} à ${Math.max(...tiers.map((v) => v.portionsMax))} portions`))
   for (const slug of OUT_OF_SEASON) assert.ok(OFFERS[slug], slug)
 })

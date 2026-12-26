@@ -49,9 +49,10 @@ export function decodeBox(token) {
 
 // Box edits posted by the forms on the order page and « Ma boîte » (they work without JavaScript).
 export function applyBoxAction(items, action = {}) {
-  // Every cake message typed on the page comes with the edit (`messages`, by line). Two lines that become the same are
+  // Every cake message and quantity typed on the page comes with the edit (`messages`, `quantities`, by line); a
+  // quantity left blank or at 0 changes nothing: « Retirer » is what takes a line off. Two lines that become the same are
   // added together only at the end: until then each keeps its place, so « Retirer » takes off the line it stands under.
-  const list = normalizeItems(items).map((l, i) => (action.messages?.[i] === undefined ? l : { ...l, message: action.messages[i] }))
+  const list = normalizeItems(items).map((l, i) => ({ ...l, message: action.messages?.[i] ?? l.message, qty: Math.trunc(Number(action.quantities?.[i])) >= 1 ? Number(action.quantities[i]) : l.qty }))
   const productId = cleanId(typeof action.productId === 'string' && /^\d+$/.test(action.productId) ? Number(action.productId) : action.productId)
   const variantIndex = Number.isInteger(Number(action.variantIndex)) ? Number(action.variantIndex) : 0
   const at = Number.isInteger(Number(action.line)) ? Number(action.line) : -1
@@ -64,7 +65,7 @@ export function applyBoxAction(items, action = {}) {
       return normalizeItems(list.filter((_, i) => i !== at))
     case 'clear':
       return []
-    // « Enregistrer le message », « Continuer »: the messages alone.
+    // « Mettre à jour », « Enregistrer le message », « Continuer »: what was typed, alone.
     default:
       return normalizeItems(list)
   }

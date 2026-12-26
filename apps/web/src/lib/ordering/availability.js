@@ -108,6 +108,8 @@ export function readyLabel(first, now = new Date(), locale = 'fr') {
   return L.readyOn(dayLabel(first.date, locale))
 }
 
+export const isTomorrow = (first, now = new Date()) => first?.date === addDays(localParts(now).iso, 1)
+
 // « Commandez avant 14 h pour demain » (only meaningful for one-day items); marker when the hour is missing.
 export function cutoffLine(shop = {}, locale = 'fr') {
   const L = engineLabels(locale)

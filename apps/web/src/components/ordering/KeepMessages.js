@@ -1,8 +1,8 @@
 'use client'
 import { useEffect, useRef } from 'react'
 
-// A message typed on a cake and not saved yet goes along with the customer's next tap on the page: another quantity,
-// « Retirer », another day (enhancement only: « Enregistrer le message » and « Continuer » carry it by themselves).
+// A message or a quantity changed and not saved yet goes along with the customer's next tap on the page: « Retirer »,
+// another day (enhancement only: « Mettre à jour », « Enregistrer le message » and « Continuer » carry it by themselves).
 // The box is its address, so a link to this box opens again at the new one.
 export function KeepMessages({ form }) {
   const ref = useRef(null)
@@ -10,7 +10,7 @@ export function KeepMessages({ form }) {
     const page = ref.current?.closest('.box')
     const next = document.getElementById(form)
     if (!page || !next) return undefined
-    const typed = () => [...next.elements].filter((el) => /^message-\d+$/.test(el.name))
+    const typed = () => [...next.elements].filter((el) => /^(message|qty)-\d+$/.test(el.name))
     const changed = () => typed().some((el) => el.value !== el.defaultValue)
     const onFormData = (e) => {
       if (e.target !== next) for (const el of typed()) e.formData.set(el.name, el.value)

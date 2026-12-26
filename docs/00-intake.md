@@ -36,7 +36,7 @@ Documents liés : [docs/01-plan-90-jours.md](01-plan-90-jours.md) · [docs/10-ha
 | **Données structurées** | Des étiquettes invisibles qui disent aux moteurs « ceci est une boulangerie, voici l'adresse, voici les heures » |
 | **NAP** | Nom, adresse, téléphone : identiques partout, au caractère près |
 | **Porte (gate)** | Une vérification qui doit réussir avant de passer à l'étape suivante |
-| **Coco Studio** | L'outil de gestion de la boutique, à admin.cocovanillegranby.com |
+| **Coco Studio** | L'outil de gestion de la boutique, à admin.cocovanille.ca |
 
 ---
 
@@ -60,7 +60,7 @@ Règle sans exception : chaque compte est ouvert **au nom de Pâtisserie Coco Va
 
 | Compte ou actif | Propriétaire (la boutique) | Accès de l'agence | Statut au 29 octobre 2026 | Source |
 |---|---|---|---|---|
-| Domaine `cocovanillegranby.com` (registraire, double authentification, renouvellement automatique, verrou) | `[[FACT NEEDED: registraire, titulaire, date de renouvellement (14 T2)]]` | Accès DNS délégué | À CONFIRMER | [research/17 §10](../research/17-vps-self-hosting-and-domain.md) |
+| Domaine `cocovanille.ca` (registraire, double authentification, renouvellement automatique, verrou) | `[[FACT NEEDED: registraire, titulaire, date de renouvellement (14 T2)]]` | Accès DNS délégué | À CONFIRMER | [research/17 §10](../research/17-vps-self-hosting-and-domain.md) |
 | `cocovanillegranby.ca` (enregistrement défensif, au nom légal selon les règles canadiennes) | Décision du propriétaire | — | À DÉCIDER | [research/17 §10.1](../research/17-vps-self-hosting-and-domain.md) |
 | Serveur (VPS) qui héberge le site, Coco Studio et la base de données | `[[FACT NEEDED: fournisseur, ville du centre de données, taille (14 T1)]]`. Cible : un centre de données **au Québec**, 4 processeurs virtuels, 8 Go de mémoire, 75 Go de disque NVMe (est.) | Utilisateur `deploy` par clé SSH | À CONFIRMER | [research/17 §0](../research/17-vps-self-hosting-and-domain.md), [infra/README.md](../infra/README.md) |
 | Stockage des sauvegardes : deux compartiments au Québec, chez deux fournisseurs différents | Compte de la boutique | Clé limitée à chaque compartiment | À CRÉER | [infra/README.md](../infra/README.md) |
@@ -99,8 +99,8 @@ Règle sans exception : chaque compte est ouvert **au nom de Pâtisserie Coco Va
 | Cellulaire | 438-528-7818 | vérifié (publié par la boutique, transmis). Affiché « Cellulaire » seulement : `[[FACT NEEDED: quel numéro reçoit les textos et les réservations d'ateliers (14 N1)]]` | `phone.mobile` |
 | Autre numéro vu une fois | 450-372-5917 | conflit (un seul résultat Pages Jaunes) : `[[FACT NEEDED: ancien numéro, deuxième ligne ou erreur? (14 H3)]]` | `phone.alternate` |
 | Courriel | `[[FACT NEEDED: courriel de la boutique (14 H4)]]` | à fournir (aucun trouvé) | `web.email` |
-| Site Web | https://cocovanillegranby.com/ (sans « www », qui redirige) ; Coco Studio à https://admin.cocovanillegranby.com/ | décidé (exigences du 25 octobre 2026 ; M7, M8) | [research/requirements-2026-10-25.md](../research/requirements-2026-10-25.md) |
-| Heures | Lundi et mardi : fermé · mercredi au samedi : 8 h 30 à 17 h 30 · dimanche : 9 h 30 à 17 h | vérifié (publié par la boutique, transmis le 27 octobre 2026). Votre confirmation est bienvenue (14 H1) ; on les change dans Coco Studio › Boutique & heures | `hours.google_listing` ; D26 |
+| Site Web | https://cocovanille.ca/ (sans « www », qui redirige) ; Coco Studio à https://admin.cocovanille.ca/ | décidé (exigences du 25 octobre 2026 ; M7, M8) | [research/requirements-2026-10-25.md](../research/requirements-2026-10-25.md) |
+| Heures | Lundi et mardi : fermé · mercredi au samedi : 8 h 30 à 17 h 30 · dimanche : 9 h 30 à 16 h | vérifié (fiche Google relue le 23 décembre 2026). Votre confirmation est bienvenue (14 H1) ; on les change dans Coco Studio › Boutique & heures | `hours.google_listing` ; D26 |
 | Heures des Fêtes (du jeudi 24 décembre 2026 au samedi 2 janvier 2027) et jours fériés | `[[FACT NEEDED: heures des Fêtes et jours fériés (14 H2)]]` | **à fournir au plus tard le lundi 30 novembre 2026**, pour être en ligne le mardi 1er décembre (Google, Apple, Bing, Facebook) | [research/04 §6](../research/04-keywords-demand.md) |
 | Coordonnées GPS | 45.3995807, -72.7250821 | non vérifié (tiré du lien Google Maps) | `entity.geo` |
 | Identifiant Google Maps (CID) et identifiant Knowledge Graph | 10789122976114705165 · /g/11s3b_3rsh | fourni par Yahya (exigences du 25 octobre 2026), non revérifié | [research/requirements-2026-10-25.md](../research/requirements-2026-10-25.md) |

@@ -255,16 +255,17 @@ export async function BoxTemplate({ locale, business, query = {} }) {
                 </div>
                 {/* Under the whole line: quantity (« − 1 + » once the script runs) and its update, remove, the message. */}
                 <div className="box-line-forms">
-                  <form method="post" action="/svc/boite/" className="box-qty-form">
-                    <Hidden fields={{ action: 'set', line: i, token, locale, jour: keepDay }} />
+                  {/* The quantity belongs to « Continuer »'s form, as the message does: a quantity changed and not
+                      updated is never ordered as it was. */}
+                  <div className="box-qty-form">
                     <div className="field">
                       <label htmlFor={`qty-${i}`}>{c.qty}</label>
-                      <QtyStepper id={`qty-${i}`} defaultValue={line.qty} labels={{ less: k.less, more: k.more }} />
+                      <QtyStepper id={`qty-${i}`} name={`qty-${i}`} form={NEXT} defaultValue={line.qty} labels={{ less: k.less, more: k.more }} />
                     </div>
-                    <button type="submit" className="btn btn-quiet btn-small">
+                    <button type="submit" form={NEXT} name="action" value="messages" className="btn btn-quiet btn-small">
                       {c.update}
                     </button>
-                  </form>
+                  </div>
                   <form method="post" action="/svc/boite/" className="box-remove-form">
                     <Hidden fields={{ action: 'remove', line: i, token, locale, jour: keepDay }} />
                     <button type="submit" className="link-button">
@@ -290,7 +291,7 @@ export async function BoxTemplate({ locale, business, query = {} }) {
               </li>
             ))}
           </ul>
-          {lines.some((l) => l.messageMax > 0) && <KeepMessages form={NEXT} />}
+          <KeepMessages form={NEXT} />
         </section>
 
         <section aria-labelledby="boite-total" className="box-summary summary-card">

@@ -61,7 +61,7 @@ export function ProductTemplate({ product, offer, shop, locale, business, served
   const s = t(locale)
   const o = s.offer
   const lead = leadTimeText(product.leadTimeHours, locale)
-  const portions = portionsLabel((product.variants || [])[0] || {}, locale)
+  const portions = portionsLabel((product.variants || [])[0] || {}, locale, product)
   const orderingEnabled = Boolean(shop?.ordering?.enabled)
   // While its pre-orders are not open, the season's line stands in for the lead time and the phone button.
   const season = seasonLine(product, locale)
@@ -108,7 +108,7 @@ export function ProductTemplate({ product, offer, shop, locale, business, served
             </div>
             {canAdd ? (
               <>
-                <AddToBoxForm product={product} locale={locale} idPrefix={`pp-${product.id}`} className="product-add" id={formId} portions={(v) => portionsLabel(v, locale)} />
+                <AddToBoxForm product={product} locale={locale} idPrefix={`pp-${product.id}`} className="product-add" id={formId} portions={(v) => portionsLabel(v, locale, product)} />
                 <LivePrice formId={formId} locale={locale} />
               </>
             ) : (
@@ -149,7 +149,7 @@ export function ProductTemplate({ product, offer, shop, locale, business, served
       </div>
       <section aria-labelledby="product-sizes" className="product-sizes">
         <h2 id="product-sizes">{o.sizesTitle}</h2>
-        {onRequest ? <p className="product-on-request">{o.onRequestLine}</p> : <SizesTable variants={product.variants} locale={locale} estimated={product.priceEstimated} />}
+        {onRequest ? <p className="product-on-request">{o.onRequestLine}</p> : <SizesTable variants={product.variants} product={product} locale={locale} estimated={product.priceEstimated} />}
         {!onRequest && product.priceEstimated && <p className="small prices-indicative">{o.indicativeNote}</p>}
       </section>
       <div className="product-info">

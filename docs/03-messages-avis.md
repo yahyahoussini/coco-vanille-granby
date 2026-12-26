@@ -29,7 +29,7 @@ Ce document donne les mots exacts pour demander un avis Google à **chaque** cli
 |---|---|---|---|
 | 1. Obtenir le lien Google | Boutique (accès propriétaire) ou Agence (accès gestionnaire) | Dans le Profil d'entreprise Google : « Lire les avis » → « Obtenir plus d'avis » → icône de partage → « Copier ». Le code QR de Google ne se crée que dans un navigateur d'ordinateur, pas sur un téléphone (aide Google Profil d'entreprise, consultée le 29 octobre 2026). | ☐ |
 | 2. Le coller dans Coco Studio | Boutique | Studio › Plus › Réglages › Boutique, champ « Lien Google « Demander des avis » (cible du code QR /avis) ». C'est construit : Studio accepte seulement un lien Google. | ☐ |
-| 3. Le lien imprimé | Agence | Le lien imprimé est toujours **cocovanillegranby.com/avis**. Cette adresse renvoie vers le lien Google; si Google change un jour son lien, on change la cible dans Studio et les cartes déjà imprimées continuent de fonctionner (construit). | ☐ |
+| 3. Le lien imprimé | Agence | Le lien imprimé est toujours **cocovanille.ca/avis**. Cette adresse renvoie vers le lien Google; si Google change un jour son lien, on change la cible dans Studio et les cartes déjà imprimées continuent de fonctionner (construit). | ☐ |
 | 4. Tester avant d'imprimer | Agence | Scanner la carte avec un iPhone et un téléphone Android; vérifier que la page d'avis Google de la boutique s'ouvre. **L'adresse /avis fonctionne seulement quand le site est en ligne** (le site est construit, pas encore publié). | ☐ |
 | 5. En attendant le site | Agence | Pour le comptoir seulement : une affichette temporaire avec le code QR de Google. Les cartes pour les boîtes s'impriment quand /avis fonctionne. | ☐ |
 
@@ -42,7 +42,7 @@ Lien Google de la fiche : [[FACT NEEDED: lien « Obtenir plus d'avis » du Profi
 | Moment | Canal | Consentement requis (LCAP) | Qui | État dans le site et Studio |
 |---|---|---|---|---|
 | En boutique, à chaque client | Phrase dite + carte de comptoir avec code QR | Aucun : ce n'est pas un message électronique ([research/07 E-4](../research/07-legal-quebec-compliance.md)) | Toute l'équipe, à tout le monde | Carte à imprimer |
-| En boutique, sur le reçu | Une ligne imprimée avec cocovanillegranby.com/avis | Aucun (papier) | Caisse | [[FACT NEEDED: la caisse permet-elle d'ajouter une ligne au reçu? Marque de la caisse (research/14 O1)]] |
+| En boutique, sur le reçu | Une ligne imprimée avec cocovanille.ca/avis | Aucun (papier) | Caisse | [[FACT NEEDED: la caisse permet-elle d'ajouter une ligne au reçu? Marque de la caisse (research/14 O1)]] |
 | Après une cueillette | Carte QR dans **chaque** boîte | Aucun (papier) | Comptoir | Carte à imprimer |
 | Après une cueillette, par courriel | Courriel le lendemain, à 10 h | **Exprès** : la case « M'écrire après ma commande pour me demander mon avis » cochée par le client | Envoi automatique | La case existe déjà dans la commande en ligne, non cochée par défaut, et elle est enregistrée avec la commande et la version du texte (construit). **L'envoi du courriel n'est pas encore programmé (prévu).** |
 | Après un gâteau sur commande | Carte QR dans la boîte + courriel le lendemain de la date de la fête, à 10 h (ou le lendemain de la cueillette s'il n'y a pas de date de fête) | Exprès (même case) | Envoi automatique | Même état : case construite, envoi prévu ([research/11 §4.2](../research/11-offsite-local-citations.md)) |
@@ -76,7 +76,7 @@ Le français vient en premier et n'est jamais en plus petit que l'anglais (Chart
 
 > **Merci d'avoir choisi Coco Vanille!**
 > Si vous avez deux minutes, votre avis sur Google nous aide beaucoup.
-> [code QR] cocovanillegranby.com/avis
+> [code QR] cocovanille.ca/avis
 >
 > *Thank you for choosing Coco Vanille! If you have two minutes, a Google review helps us a lot.*
 
@@ -86,7 +86,7 @@ L'adresse est écrite en toutes lettres sous le code QR, pour les personnes qui 
 
 | Français | English |
 |---|---|
-| Votre avis Google nous aide : cocovanillegranby.com/avis | Your Google review helps us: cocovanillegranby.com/avis |
+| Votre avis Google nous aide : cocovanille.ca/avis | Your Google review helps us: cocovanille.ca/avis |
 
 ### 4.4 Courriel du lendemain (seulement si la case a été cochée)
 
@@ -105,7 +105,7 @@ Un seul modèle pour toutes les commandes, gâteaux sur commande compris : on ne
 > L'équipe Coco Vanille
 >
 > ---
-> Pâtisserie Coco Vanille inc. · 3, rue Court, Granby (Québec) J2G 4Y6 · 450-372-7177 · cocovanillegranby.com
+> Pâtisserie Coco Vanille inc. · 3, rue Court, Granby (Québec) J2G 4Y6 · 450-372-7177 · cocovanille.ca
 > Vous recevez ce courriel parce que vous avez coché « M'écrire après ma commande pour me demander mon avis » au moment de votre commande. Vous pouvez retirer ce consentement en tout temps : [Se désabonner]
 
 **English**
@@ -121,10 +121,10 @@ Un seul modèle pour toutes les commandes, gâteaux sur commande compris : on ne
 > The Coco Vanille team
 >
 > ---
-> Pâtisserie Coco Vanille inc. · 3 rue Court, Granby, Québec J2G 4Y6 · 450-372-7177 · cocovanillegranby.com
+> Pâtisserie Coco Vanille inc. · 3 rue Court, Granby, Québec J2G 4Y6 · 450-372-7177 · cocovanille.ca
 > You are receiving this email because you ticked "Email me after my order to ask for my opinion" when you ordered. You can withdraw this consent at any time: [Unsubscribe]
 
-Le [lien] du courriel est https://cocovanillegranby.com/avis. Quand la boutique aura une adresse courriel sur le domaine du site, elle s'ajoute au pied de page : [[FACT NEEDED: adresse courriel de la boutique (research/14 H4, T3)]].
+Le [lien] du courriel est https://cocovanille.ca/avis. Quand la boutique aura une adresse courriel sur le domaine du site, elle s'ajoute au pied de page : [[FACT NEEDED: adresse courriel de la boutique (research/14 H4, T3)]].
 
 ### 4.5 Texto (en réserve, NON activé)
 
@@ -132,7 +132,7 @@ Le [lien] du courriel est https://cocovanillegranby.com/avis. Quand la boutique 
 
 | Français (153 caractères) | English (125 characters) |
 |---|---|
-| Coco Vanille : merci pour la commande 1042! Votre avis Google nous aide : cocovanillegranby.com/avis Pour ne plus recevoir de textos : STOP. 450-372-7177 | Coco Vanille: thanks for order 1042! A Google review helps us: cocovanillegranby.com/avis Reply STOP to opt out. 450-372-7177 |
+| Coco Vanille : merci pour la commande 1042! Votre avis Google nous aide : cocovanille.ca/avis Pour ne plus recevoir de textos : STOP. 450-372-7177 | Coco Vanille: thanks for order 1042! A Google review helps us: cocovanille.ca/avis Reply STOP to opt out. 450-372-7177 |
 
 ---
 

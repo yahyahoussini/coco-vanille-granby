@@ -67,7 +67,7 @@ export const OFFERS = {
   'gateau-soleil-et-lune-dores': cake(DECORATED, DAYS(7)),
   'gateau-blanc-et-or-aux-papillons': cake(DECORATED, DAYS(7)),
   'gateau-rose-aux-confettis': cake(DECORATED, DAYS(7)),
-  'gateau-coeur-a-la-creme': cake([{ label: 'Cœur de 8 po', en: '8-inch heart', sizeInches: 8, portionsMin: 10, portionsMax: 12, priceCents: 7000 }], DAYS(7)),
+  'gateau-coeur-a-la-creme': cake([{ label: 'Format unique', en: 'One size', portionsMin: 10, portionsMax: 12, priceCents: 7000 }], DAYS(7)),
   // Tiered: 14 days
   'gateau-deux-etages-aux-noeuds-rouges': cake([{ label: 'Deux étages', en: 'Two tiers', portionsMin: 25, portionsMax: 30, priceCents: 19000 }], DAYS(14)),
   'gateau-aux-roses': cake([{ label: 'Deux étages', en: 'Two tiers', portionsMin: 30, portionsMax: 40, priceCents: 22000 }], DAYS(14)),

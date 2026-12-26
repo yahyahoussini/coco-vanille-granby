@@ -16,6 +16,9 @@ export function portionsText(v = {}, locale = 'fr') {
   return String(min || max)
 }
 
+// A size counted in pieces (« 48 pièces ») or a bread: the number of servings the shop records says nothing to a customer.
+export const servingsCount = (v = {}, product = {}) => (product?.productionCategory || product?.category?.productionCategory) !== 'pains' && !/\b(pièces?|pieces?)(?![\p{L}])/iu.test(v.label || '')
+
 // 8 po (20 cm) · 8-inch (20 cm): inches first (04 §3.1 rule), centimetres rounded.
 export function inchesText(inches, locale = 'fr') {
   if (!positive(inches)) return null
@@ -76,13 +79,14 @@ export function parseGuests(value) {
   return Number.isInteger(n) && n >= 1 && n <= 1000 ? n : null
 }
 
-// Sizes that feed at least `guests`, smallest first, then cheapest. `known` counts sizes with servings,
+// Sizes sure to feed at least `guests` (the bottom of the range: « 16 à 20 portions » is not promised to 20 people), smallest
+// first, then cheapest. `known` counts sizes with servings,
 // so the template can tell "no size is big enough" from "no servings published yet".
 export function matchSizes(products = [], guests) {
   const all = []
   for (const product of products) {
     for (const variant of product.variants || []) {
-      const feeds = servings(variant)
+      const feeds = positive(variant.portionsMin) ? variant.portionsMin : servings(variant)
       if (feeds) all.push({ product, variant, feeds })
     }
   }

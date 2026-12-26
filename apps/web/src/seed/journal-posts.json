@@ -489,7 +489,7 @@
         "date": "2026-11-01"
       },
       {
-        "label": "RestoMontreal, Pâtisserie Cocovanille, Granby : résumés des avis de clients (lus par résumés de recherche)",
+        "label": "RestoMontreal, Pâtisserie Cocovanille, Granby : résumés des avis de clients",
         "url": "https://www.restomontreal.ca/resto/patisserie-cocovanille-granby/20633/en/",
         "date": "2026-10-29"
       },
@@ -958,7 +958,7 @@
         "date": "2026-10-29"
       },
       {
-        "label": "OpenStreetMap (données ODbL) : distances calculées par l’Agence depuis le point de la boutique (45,3995807, -72,7250821)",
+        "label": "OpenStreetMap (données ODbL) : distances calculées depuis le point de la boutique (45,3995807, -72,7250821)",
         "url": "https://www.openstreetmap.org/#map=17/45.39958/-72.72508",
         "date": "2026-10-29"
       },
@@ -993,7 +993,7 @@
         {
           "heading": "Qu’est-ce qui se trouve à distance de marche du 3, rue Court?",
           "answer": "Autour du 3, rue Court, tout se fait à pied: la rue Principale est à environ 35 m, le Palace de Granby à environ 40 à 50 m et la place du Marché à environ 160 m.",
-          "body": "L’Agence a calculé ces distances le 29 octobre 2026, à partir du point de la boutique, sur les données d’OpenStreetMap: ce sont des ordres de grandeur, pas des trajets mesurés sur le trottoir.",
+          "body": "Ces distances ont été calculées le 29 octobre 2026, à partir du point de la boutique, sur les données d’OpenStreetMap: ce sont des ordres de grandeur, pas des trajets mesurés sur le trottoir.",
           "list": [
             {
               "item": "Rue Principale: environ 35 m"
@@ -1103,7 +1103,7 @@
         {
           "heading": "What is within walking distance of 3 rue Court?",
           "answer": "Around 3 rue Court, everything is within walking distance: rue Principale is about 35 m away, the Palace de Granby about 40 to 50 m and the market square about 160 m.",
-          "body": "The agency computed these distances from the shop’s map point on OpenStreetMap data on October 29, 2026. They are rough guides, not distances measured along the sidewalk.",
+          "body": "These distances were computed from the shop’s map point on OpenStreetMap data on October 29, 2026. They are rough guides, not distances measured along the sidewalk.",
           "list": [
             {
               "item": "Rue Principale: about 35 m"
@@ -1593,7 +1593,7 @@
         },
         {
           "question": "La Pâtisserie Coco Vanille fait-elle des vol-au-vent?",
-          "answer": "Le vol-au-vent figure dans la section Pâtisseries du site. Pour savoir s’il est offert pour les Fêtes, avec quelle garniture et dans quel délai, appelez la boutique au 450-372-7177."
+          "answer": "Oui : le vol-au-vent est à la carte. Sa page, dans Pâtisseries, donne son prix et son délai de commande. Pour une grande quantité ou une question sur la garniture, appelez la boutique au 450-372-7177."
         },
         {
           "question": "Comment dit-on « vol-au-vent » en anglais?",
@@ -1688,7 +1688,7 @@
         },
         {
           "question": "Does Pâtisserie Coco Vanille make vol-au-vents?",
-          "answer": "The vol-au-vent is listed in the Pastries section of the website. To find out whether it is available for the holidays, with which filling and how far ahead to order, call the shop at 450-372-7177."
+          "answer": "Yes: the vol-au-vent is on the menu. Its page, under Pastries, shows its price and how far ahead to order. For a large quantity or a question about the filling, call the shop at 450-372-7177."
         },
         {
           "question": "What is a patty shell?",

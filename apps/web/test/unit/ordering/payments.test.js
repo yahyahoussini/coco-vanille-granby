@@ -61,6 +61,14 @@ describe('« Ma boîte » token', () => {
     assert.deepEqual(applyBoxAction(items, { type: 'messages' }), items)
   })
 
+  test('a quantity changed and not updated is ordered as it reads; blank or 0 changes nothing', () => {
+    const box = [{ productId: 71, qty: 1 }, { productId: 72, qty: 3 }]
+    const after = (action) => applyBoxAction(box, action).map((l) => [l.productId, l.qty])
+    assert.deepEqual(after({ type: 'continuer', quantities: { 0: '4', 1: '3' } }), [[71, 4], [72, 3]])
+    assert.deepEqual(after({ type: 'messages', quantities: { 0: '', 1: '0' } }), [[71, 1], [72, 3]])
+    assert.deepEqual(after({ type: 'remove', line: '0', quantities: { 0: '4', 1: '99' } }), [[72, 50]])
+  })
+
   test('messages typed and not saved: the edit sent with them touches the line the customer sees, even when two cakes become the same', () => {
     const box = [{ productId: 5, qty: 1, message: 'Bonne fête Léa' }, { productId: 5, qty: 1 }, { productId: 40, qty: 6 }]
     const after = (action) => applyBoxAction(box, action).map((l) => [l.productId, l.qty, l.message])

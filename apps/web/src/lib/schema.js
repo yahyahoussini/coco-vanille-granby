@@ -188,9 +188,10 @@ export function productNode({ product, url, imageUrls = [], offer = null }) {
       url,
       seller: { '@id': BAKERY_ID },
     }))
-  // No confirmed price, so no offer: Google reports a Product without one as invalid. A MenuItem requires nothing and
-  // still says what the shop makes; the Product comes back by itself with the price.
-  if (!offers.length) return { '@type': 'MenuItem', '@id': `${url}#product`, name: product.title, description: product.summary, url, image: imageUrls }
+  // No confirmed price, or no photo of the shop's own (an illustration is never given as the product's): Google reports a
+  // Product without its offer or its image as invalid. A MenuItem requires neither and still says what the shop makes, with
+  // its price when there is one; the Product comes back by itself with the price and the photo.
+  if (!offers.length || !imageUrls.length) return { '@type': 'MenuItem', '@id': `${url}#product`, name: product.title, description: product.summary, url, image: imageUrls, offers: offers.length ? offers : undefined }
   return {
     '@type': 'Product',
     '@id': `${url}#product`,

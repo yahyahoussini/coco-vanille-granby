@@ -19,11 +19,12 @@ export async function POST(request) {
   const mine = readCookie(request, BOX_COOKIE)
   const current = get('token') || mine
   const onward = get('action') === 'continuer'
-  // Messages typed on the page come along with any edit of the box, by the lines the customer sees.
-  const messages = Object.fromEntries([...form.keys()].filter((k) => /^message-\d+$/.test(k)).map((k) => [k.slice(8), get(k)]))
+  // Messages and quantities typed on the page come along with any edit of the box, by the lines the customer sees.
+  const typed = (name) => Object.fromEntries([...form.keys()].filter((k) => new RegExp(`^${name}-\\d+$`).test(k)).map((k) => [k.slice(name.length + 1), get(k)]))
   const items = applyBoxAction(decodeBox(current), {
     type: get('action'),
-    messages,
+    messages: typed('message'),
+    quantities: typed('qty'),
     productId: get('productId'),
     variantIndex: get('variantIndex'),
     qty: get('qty'),

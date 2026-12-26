@@ -165,7 +165,7 @@ const carte = {
       sections: [
         s('Que trouve-t-on sur la carte de la Pâtisserie Coco Vanille?', `La carte de la Pâtisserie Coco Vanille présente des viennoiseries, des pains et baguettes, des pâtisseries et des gâteaux, classés par famille, avec un lien vers la page de chaque produit. En boutique : ${fn('liste complète des produits confirmée par le propriétaire')}.`),
         s('Les prix sont-ils affichés sur la carte?', 'Oui : chaque prix est écrit en texte, avant taxes, sans frais ajoutés en ligne. Un prix marqué « indicatif » peut encore changer, mais le prix écrit dans votre récapitulatif est celui que vous payez. La page Prix réunit tous les formats dans un tableau daté.'),
-        s('Comment savoir ce qu’il reste en vitrine aujourd’hui?', 'La vitrine du jour, sur la page d’accueil, liste les produits que l’équipe inscrit pour la journée. Un produit vendu porte la mention « Épuisé aujourd’hui » sur sa page comme sur la carte.'),
+        s('Comment savoir ce qu’il reste en vitrine aujourd’hui?', 'Le plus sûr est d’appeler au 450-372-7177. Quand l’équipe a rempli la vitrine du jour, la page d’accueil en liste les produits. Un produit vendu porte la mention « Épuisé aujourd’hui » sur sa page comme sur la carte.'),
         s('Où voir les allergènes de chaque produit?', 'Demandez-les à la boutique, au 450-372-7177, avant de commander. Quand une personne de l’équipe a vérifié la liste d’un produit, cette liste paraît sur la page du produit et sur la page Allergènes; sans cette vérification, la page vous invite à appeler au lieu d’afficher une liste incomplète.'),
       ],
       faq: [
@@ -174,7 +174,7 @@ const carte = {
         q('Les prix incluent-ils les taxes?', 'Non : les prix sont affichés avant taxes, et la TPS et la TVQ s’ajoutent seulement s’il y a lieu, selon le produit et la quantité. Le total avec chaque taxe est affiché avant le paiement.'),
         q('Vendez-vous du pain congelé?', fn('pains et baguettes congelés offerts ou non')),
         q('Servez-vous du café sur place?', `Oui : la boutique du 3, rue Court, présentée sur sa page Facebook comme « Pâtisserie & Café », sert, sur place ou à emporter, café, espresso, cappuccino, latte, macchiato, thé, tisane et chocolat chaud, et en boissons froides café glacé, moka glacé et matcha (liste publiée par la boutique en 2026). On peut s’y installer pour prendre un café. Prix et nombre de places : ${fn('prix des boissons et nombre de places assises')}.`),
-        q('Peut-on commander un produit pour une date précise?', 'Oui : appelez la boutique au 450-372-7177 pour convenir de la date et de l’heure de cueillette; une demande de gâteau personnalisé, sur la page Commander, indique aussi sa date.'),
+        q('Peut-on commander un produit pour une date précise?', 'Oui : en ligne, vous choisissez la journée et l’heure de cueillette; par téléphone, au 450-372-7177, vous en convenez avec la boutique. Une demande de gâteau personnalisé, sur la page Commander, indique aussi sa date.'),
         q('Avez-vous des spécialités marocaines?', `Oui : la Pâtisserie Coco Vanille, à Granby, annonce des spécialités marocaines, dont des msemmens et des harchas, dans la liste de son offre publiée en août 2026. Le msemmen est une crêpe marocaine feuilletée; la harcha, une galette de semoule cuite à la poêle. Jours et prix : ${fn('jours où les msemmens et les harchas sont offerts, et leurs prix')}.`),
       ],
       changeNote: PAGE_NOTES.carte.fr,
@@ -189,7 +189,7 @@ const carte = {
       sections: [
         s('What is on the Pâtisserie Coco Vanille menu?', `The Pâtisserie Coco Vanille menu lists viennoiseries, bread and baguettes, pastries and cakes, grouped by family, with a link to each product page. In the shop: ${fn('full product list confirmed by the owner')}.`),
         s('Are prices shown on the menu?', 'Yes: every price is written as text, before taxes, with no fees added online. A price marked “indicative” may still change, but the price in your summary is the one you pay. The Prices page brings every size into one dated table.'),
-        s('How do I know what is left in the display case today?', 'Today’s display case, on the home page, lists the products the team enters for the day. A product that has sold out says “Sold out today” on its page and on the menu.'),
+        s('How do I know what is left in the display case today?', 'The surest way is to call 450-372-7177. Once the team has filled in today’s display case, the home page lists its products. A product that has sold out says “Sold out today” on its page and on the menu.'),
         s('Where are the allergens for each product?', 'Ask the shop, at 450-372-7177, before you order. Once a team member has checked a product’s list, it appears on the product’s page and on the Allergens page; without that check, the page invites you to call instead of showing an incomplete list.'),
       ],
       faq: [
@@ -198,7 +198,7 @@ const carte = {
         q('Do prices include taxes?', 'No: prices are shown before taxes, and GST and QST are added only where they apply, depending on the product and quantity. The total with each tax is shown before you pay.'),
         q('Do you sell frozen bread?', fn('frozen bread and baguettes offered or not')),
         q('Do you serve coffee in the shop?', `Yes: the shop at 3 rue Court, presented on its Facebook page as « Pâtisserie & Café », serves, to stay or to go, coffee, espresso, cappuccino, latte, macchiato, tea, herbal tea and hot chocolate, and cold drinks: iced coffee, iced mocha and matcha (list published by the shop in 2026). You can sit down for a coffee. Prices and number of seats: ${fn('drink prices and number of seats')}.`),
-        q('Can I order a product for a specific date?', 'Yes: call the shop at 450-372-7177 to agree on the pickup date and time; a custom-cake request, on the Order page, also gives its date.'),
+        q('Can I order a product for a specific date?', 'Yes: online, you choose the pickup day and time; by phone, at 450-372-7177, you agree on them with the shop. A custom-cake request, on the Order page, also gives its date.'),
         q('Do you have Moroccan specialties?', `Yes: Pâtisserie Coco Vanille in Granby lists Moroccan specialties, including msemmen and harcha, in the list of its offer published in August 2026. Msemmen is a flaky Moroccan crêpe; harcha is a semolina flatbread cooked in a pan. Days and prices: ${fn('days msemmen and harcha are offered, and their prices')}.`),
       ],
       changeNote: PAGE_NOTES.carte.en,
@@ -674,7 +674,7 @@ const viennoiseries = {
       sections: [
         s('Quelles viennoiseries trouve-t-on à la Pâtisserie Coco Vanille?', `La boutique annonce des viennoiseries et des croissants dans la liste de son offre publiée en août 2026; viennoiseries offertes en ce moment : ${fn('liste des viennoiseries')}. Des avis publics de clients, lus le 29 octobre 2026, citent notamment le croissant aux amandes.`),
         s('Qu’est-ce qu’une viennoiserie?', 'Une viennoiserie est un produit de boulangerie à pâte levée, souvent feuilletée et enrichie de beurre, de sucre ou d’œufs, comme le croissant ou la brioche. Elle se situe entre le pain et la pâtisserie.'),
-        s('À quelle heure les croissants sont-ils prêts le matin?', `${fn('heure de sortie des croissants le matin')}. La vitrine du jour, sur la page d’accueil, montre ce qui est en vente aujourd’hui.`),
+        s('À quelle heure les croissants sont-ils prêts le matin?', `${fn('heure de sortie des croissants le matin')}. Quand l’équipe a rempli la vitrine du jour, la page d’accueil montre ce qui est en vente.`),
         s('Peut-on commander des viennoiseries pour une réunion?', fn('boîtes de viennoiseries pour groupes offertes ou non, quantité minimale et délai')),
       ],
       faq: [
@@ -696,7 +696,7 @@ const viennoiseries = {
       sections: [
         s('Which viennoiseries does Pâtisserie Coco Vanille make?', `The shop lists viennoiseries and croissants in the list of its offer published in August 2026; viennoiseries offered right now: ${fn('list of viennoiseries')}. Public customer reviews, read on October 29, 2026, mention the almond croissant in particular.`),
         s('What is a viennoiserie?', 'A viennoiserie is a yeast-raised baked good, often laminated and enriched with butter, sugar or eggs, like a croissant or a brioche. It sits between bread and pastry.'),
-        s('What time are the croissants ready in the morning?', `${fn('time the croissants are ready in the morning')}. Today’s display case, on the home page, shows what is for sale today.`),
+        s('What time are the croissants ready in the morning?', `${fn('time the croissants are ready in the morning')}. Once the team has filled in today’s display case, the home page shows what is for sale.`),
         s('Can I order viennoiseries for a meeting?', fn('group viennoiserie boxes offered or not, minimum quantity and lead time')),
       ],
       faq: [
@@ -919,7 +919,7 @@ const confidentialite = {
         q('Mon numéro de carte est-il conservé?', fn('numéro de carte conservé')),
         q('Allez-vous m’envoyer des courriels promotionnels?', 'Seulement si vous cochez la case prévue pour chaque type de message : précommandes saisonnières, rappel d’anniversaire ou demande d’avis. Chaque message permet de vous désabonner.'),
         q('Utilisez-vous des témoins?', 'Seulement les témoins essentiels par défaut. Les outils de mesure d’audience restent désactivés tant que vous ne les activez pas; la page Témoins donne le détail.'),
-        q('Comment retirer mon consentement?', 'Pour les témoins, le lien « Témoins » en bas de chaque page permet de changer votre choix. Pour les messages, utilisez le lien de désabonnement ou répondez STOP à un texto.'),
+        q('Comment retirer mon consentement?', 'Pour les témoins, le lien « Témoins » en bas de chaque page permet de changer votre choix. Pour les messages, appelez la boutique au 450-372-7177.'),
         q('Mes renseignements servent-ils à entraîner une intelligence artificielle?', 'Non : aucun renseignement de commande ni aucune note d’allergie n’est transmis à un outil d’intelligence artificielle.'),
         q('Que deviennent les messages envoyés avec « Écrivez-nous »?', 'Vos messages, et le prénom, le numéro de téléphone ou l’adresse courriel que vous choisissez de donner, servent seulement à vous répondre. Ils sont conservés sur le serveur et dans la base de données du site de la boutique, sans service de clavardage externe, puis supprimés 90 jours après le dernier message. Une réponse par texto ou par courriel est envoyée seulement si vous la demandez; elle passe alors par le fournisseur d’envoi de textos ou de courriels de la boutique.'),
       ],
@@ -969,7 +969,7 @@ const confidentialite = {
         q('Is my card number stored?', fn('card number stored')),
         q('Will you send me promotional emails?', 'Only if you tick the box for each kind of message: seasonal pre-orders, birthday reminder or review request. Every message lets you unsubscribe.'),
         q('Do you use cookies?', 'Only essential cookies by default. Audience-measurement tools stay off until you turn them on; the Cookies page has the details.'),
-        q('How do I withdraw my consent?', 'For cookies, the “Cookies” link at the bottom of every page lets you change your choice. For messages, use the unsubscribe link or reply STOP to a text message.'),
+        q('How do I withdraw my consent?', 'For cookies, the “Cookies” link at the bottom of every page lets you change your choice. For messages, call the shop at 450-372-7177.'),
         q('Is my information used to train artificial intelligence?', 'No: no order information and no allergy note is sent to an artificial-intelligence tool.'),
         q('What happens to messages sent with “Message us”?', 'Your messages, and the first name, phone number or email address you choose to give, are only used to answer you. They are kept on the server and in the database of the shop’s own website, with no outside chat service, then deleted 90 days after the last message. A reply by text message or email is only sent if you ask for one; it then goes through the shop’s text-message or email provider.'),
       ],
@@ -1397,7 +1397,7 @@ const gateauPourDemain = {
         s('Peut-on avoir un gâteau pour demain à Granby?', `Oui, si vous appelez au 450-372-7177 avant ${fn('heure limite de commande pour le lendemain')} : la Pâtisserie Coco Vanille prépare alors un gâteau pour une cueillette le lendemain au 3, rue Court.`),
         s('Quels gâteaux sont offerts pour le lendemain?', fn('gâteaux et formats offerts pour le lendemain')),
         s('Jusqu’à quelle heure commander pour demain?', `L’heure limite est ${fn('heure limite de commande pour le lendemain')}. Au téléphone, la boutique vérifie avec vous les places libres de la journée et les jours de fermeture. En ligne, comptez 48 h pour un gâteau.`),
-        s('Et si c’est pour aujourd’hui?', 'Pour aujourd’hui, la vitrine du jour, sur la page d’accueil, montre les gâteaux et les pâtisseries en vente. Appelez au 450-372-7177 pour vérifier avant de vous déplacer.'),
+        s('Et si c’est pour aujourd’hui?', 'Pour aujourd’hui, appelez au 450-372-7177 avant de vous déplacer : la boutique vous dit quels gâteaux et quelles pâtisseries sont en vitrine.'),
       ],
       faq: [
         q('C’est-tu possible d’avoir un gâteau pour demain?', `Oui, si vous appelez avant ${fn('heure limite de commande pour le lendemain')}, dans les formats offerts pour le lendemain. Après l’heure limite, la boutique vous propose le jour suivant.`),
@@ -1419,7 +1419,7 @@ const gateauPourDemain = {
         s('Can I get a cake for tomorrow in Granby?', `Yes, if you call 450-372-7177 before ${fn('next-day order cut-off time')}: Pâtisserie Coco Vanille then makes a cake for pickup the next day at 3 rue Court.`),
         s('Which cakes are offered for the next day?', fn('cakes and sizes offered for the next day')),
         s('What is the cut-off time to order for tomorrow?', `The cut-off time is ${fn('next-day order cut-off time')}. On the phone, the shop checks the spots left that day and the closed days with you. Online, allow 48 hours for a cake.`),
-        s('What if it is for today?', 'For today, the display case on the home page shows the cakes and pastries for sale. Call 450-372-7177 to check before you head over.'),
+        s('What if it is for today?', 'For today, call 450-372-7177 before you head over: the shop tells you which cakes and pastries are in the display case.'),
       ],
       faq: [
         q('Is a cake for tomorrow really possible?', `Yes, if you call before ${fn('next-day order cut-off time')}, in the sizes offered for the next day. After the cut-off time, the shop offers the following day.`),

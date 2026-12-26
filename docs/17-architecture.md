@@ -1,4 +1,4 @@
-# Arborescence du site — Pâtisserie Coco Vanille (cocovanillegranby.com)
+# Arborescence du site — Pâtisserie Coco Vanille (cocovanille.ca)
 
 **Couche 9 de la méthode : une requête, une page; chaque page à trois clics ou moins de l'accueil; au moins trois liens internes vers chaque page.**
 
@@ -24,7 +24,7 @@ Les mots utilisés dans ce document :
 
 1. **Le site est construit, il n'est pas encore en ligne** (README, état du 26 octobre 2026). En production, le verrou de publication ne montre une page que si son texte, dans cette langue, ne contient plus aucune mention [[FACT NEEDED]]; une page anglaise ne s'ouvre que si sa version française est en ligne (Charte de la langue française, `publish.js`). Aujourd'hui, chaque page attend au moins une réponse : en production, aucune page ne serait publiée.
 2. **Ce qui existe :** 22 pages de contenu en français (avec la page du Zoo, construite le 30 octobre 2026), leurs 22 adresses anglaises (3 sans texte anglais pour l'instant) et 6 pages de produits par langue, soit les 56 adresses du plan du site vérifiées par le contrôle du 1er novembre 2026 (`gate.mjs` : réussi, chaque échec expliqué par un fait manquant); plus 3 pages utilitaires jamais indexées (boîte, paiement, merci). Le volet espagnol est fermé.
-3. **Réglé le 29 octobre 2026 pour toutes les pages :** le titre et le courriel de la personne responsable des renseignements personnels (« Propriétaire », confidentialite@cocovanillegranby.com; décision de l'Agence, [research/21](../research/21-decisions-agence-2026-10-29.md); la Loi 25 demande le titre et les coordonnées, pas le nom). Ils sont dans le pied de chaque page; la boîte de courriel se crée au lancement ([docs/13](13-taches-humaines.md) S0-6).
+3. **Réglé le 29 octobre 2026 pour toutes les pages :** le titre et le courriel de la personne responsable des renseignements personnels (« Propriétaire », confidentialite@cocovanille.ca; décision de l'Agence, [research/21](../research/21-decisions-agence-2026-10-29.md); la Loi 25 demande le titre et les coordonnées, pas le nom). Ils sont dans le pied de chaque page; la boîte de courriel se crée au lancement ([docs/13](13-taches-humaines.md) S0-6).
 4. **Chaque page vise une requête principale** et répond à ses sous-questions dans ses intertitres (§3). La page prioritaire n° 1, « gâteau pour demain » (L3, 19 sur 20), est construite; elle attend l'heure limite et les formats.
 5. **Les liens internes passent le contrôle des menus, pas celui du texte :** chaque page reçoit au moins 5 liens internes, tout est à 2 clics ou moins de l'accueil, aucun lien cassé, aucune ancre du type « cliquez ici » (recompte du 1er novembre 2026). Mais **dans le texte des pages**, 30 des 54 pages (hors accueils) reçoivent moins de 3 liens, et le pilier ne relie aucune de ses pages satellites : les liens du §4.3 ne sont pas encore construits (§4.2).
 6. **Couverture des sujets :** 25 des 34 groupes de mots-clés ouverts ont déjà une page ou une section (73,5 %; la méthode demande 80 % avant d'élargir); 46 des 60 questions de clients en français et en anglais ont leur réponse (76,7 %). Les pages prévues au §6 comblent l'écart (§5).
@@ -111,7 +111,7 @@ Les 6 produits sont ceux que des sources publiques nomment (research/01 §5) : c
 
 Le chiffre donne le nombre de cases `[[FACT NEEDED]]` distinctes de la page rendue (français / anglais), **recompté le dimanche 1er novembre 2026** dans la liste des faits manquants de `apps/web/scripts/gate.mjs` (site construit, mode aperçu, toutes les pages affichées). Une même réponse remplit parfois plusieurs cases (par exemple « prix » et « grille de prix datée »). Entre parenthèses : le numéro de la question dans research/14, où chaque question est expliquée.
 
-**Pour toutes les pages : réglé le 29 octobre 2026.** Le titre et le courriel de la personne responsable des renseignements personnels (« Propriétaire », confidentialite@cocovanillegranby.com, [research/21](../research/21-decisions-agence-2026-10-29.md)) s'affichent dans le pied de chaque page; la boîte se crée au lancement ([docs/13](13-taches-humaines.md) S0-6).
+**Pour toutes les pages : réglé le 29 octobre 2026.** Le titre et le courriel de la personne responsable des renseignements personnels (« Propriétaire », confidentialite@cocovanille.ca, [research/21](../research/21-decisions-agence-2026-10-29.md)) s'affichent dans le pied de chaque page; la boîte se crée au lancement ([docs/13](13-taches-humaines.md) S0-6).
 
 **Déjà en place, à approuver :** la phrase de catégorie de l'accueil, option B (« Pâtisserie Coco Vanille est une pâtisserie-boulangerie du centre-ville de Granby : viennoiseries, pains et gâteaux sur commande. »), en français, en anglais et en espagnol (`apps/web/src/seed/index.js`; research/15 D19; votre choix : research/14 S5); l'horaire de la fiche Google (research/14 H1).
 
@@ -179,7 +179,7 @@ Les notes sur 20 viennent de research/05 W44.6 (mise à jour du 29 octobre 2026,
 | FAQ | les questions qui débordent des autres pages (research/02 §5) | B2 | — |
 | Pages légales | aucune requête visée; le texte légal est marqué `data-nosnippet` pour qu'aucun moteur ne le cite comme réponse | — | — |
 
-Une nouvelle donnée change une note : la fiche Google indique maintenant le dimanche ouvert, de 9 h 30 à 17 h (horaire relayé le 27 octobre 2026, research/01). La requête L4 « pâtisserie ouverte dimanche Granby », que research/05 jugeait perdue si la boutique fermait le dimanche, est passée de 17 à 18 et entre dans les 10 requêtes prioritaires (research/05 W44.6, W44.7) : elle se joue par `/nous-trouver/` et la fiche Google.
+Une nouvelle donnée change une note : la fiche Google indique maintenant le dimanche ouvert, de 9 h 30 à 16 h (horaire relu le 23 décembre 2026, research/01). La requête L4 « pâtisserie ouverte dimanche Granby », que research/05 jugeait perdue si la boutique fermait le dimanche, est passée de 17 à 18 et entre dans les 10 requêtes prioritaires (research/05 W44.6, W44.7) : elle se joue par `/nous-trouver/` et la fiche Google.
 
 ### 3.2 Les sous-questions des requêtes clés, et où elles reçoivent leur réponse
 
@@ -379,7 +379,7 @@ Chaque page part d'un brief ([docs/08-brief-page.md](08-brief-page.md)) et prend
 ## 7. Les règles d'adresse
 
 - Minuscules, mots français sans accents, traits d'union, mots de la catégorie; jamais d'année dans l'adresse (`/buches-de-noel/`, pas `/buches-2026/`; research/04 §3.2).
-- Toujours une barre oblique à la fin : une adresse sans elle reçoit une redirection 301 vers la bonne (`proxy.js`). Un seul hôte, `https://cocovanillegranby.com` (sans www). Détails : [docs/18-redirections.md](18-redirections.md).
+- Toujours une barre oblique à la fin : une adresse sans elle reçoit une redirection 301 vers la bonne (`proxy.js`). Un seul hôte, `https://cocovanille.ca` (sans www). Détails : [docs/18-redirections.md](18-redirections.md).
 - Le français à la racine (`/`), l'anglais sous `/en/`, l'espagnol sous `/es/` quand il ouvrira. Aucune redirection automatique selon la langue du navigateur ou l'adresse IP (research/15 D2; Charte de la langue française).
 - Le sélecteur de langue mène à la page équivalente, jamais à l'accueil de l'autre langue.
 - hreflang : seulement les équivalents qui existent vraiment, plus `x-default` vers le français (décision M9). Une page sans version anglaise publiée sort de l'ensemble.

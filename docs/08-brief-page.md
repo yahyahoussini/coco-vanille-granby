@@ -137,7 +137,7 @@ Format d'écriture de l'heure : « 14 h » en français, « 2 p.m. » en anglais
 | Fait | Source | État |
 |---|---|---|
 | La Pâtisserie Coco Vanille est au 3, rue Court, au centre-ville de Granby (Québec). | `data/facts.json` › `address` (vérifié) | prêt |
-| La Pâtisserie Coco Vanille est ouverte du mercredi au samedi de 8 h 30 à 17 h 30 et le dimanche de 9 h 30 à 17 h; elle est fermée le lundi et le mardi. | `hours.google_listing` (fiche Google relayée le 27 octobre 2026; à confirmer par vous, research/14 H1) | prêt |
+| La Pâtisserie Coco Vanille est ouverte du mercredi au samedi de 8 h 30 à 17 h 30 et le dimanche de 9 h 30 à 16 h; elle est fermée le lundi et le mardi. | `hours.google_listing` (fiche Google relue le 23 décembre 2026; à confirmer par vous, research/14 H1) | prêt |
 | La Pâtisserie Coco Vanille prend les commandes pour le lendemain jusqu'à [[FACT NEEDED: heure limite]]. | research/14 P4 | attend |
 | La Pâtisserie Coco Vanille offre pour le lendemain [[FACT NEEDED: formats et portions]]. | research/14 P1, P4 | attend |
 | La Pâtisserie Coco Vanille se joint au 450-372-7177. | `phone.primary` (vérifié) | prêt |
