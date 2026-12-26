@@ -2,7 +2,7 @@
 // « Reste de la journée » and « Jusqu'au… » switch the shop's closure on (banner, online orders off) until the
 // next opening after the last closed day; « Demain » marks tomorrow closed as a special day, so today stays open.
 // It reverts by itself: the closure ends at its `until`, the special day is just that day.
-import { localParts, addDays, nextOpening, zonedTime, dayOf } from './time.js'
+import { localParts, addDays, nextOpening, zonedTime, dayOf, hoursFor, toMinutes } from './time.js'
 
 export const REASONS = [
   ['tempete', 'Tempête'],
@@ -63,6 +63,31 @@ export function closedForPickup(shop = {}, order = {}) {
   if ((shop.specialDays || []).some((d) => dayOf(d.date) === day && d.state === 'closed')) return true
   const mark = (Array.isArray(order.timeline) ? order.timeline : []).filter((t) => t?.reason === CLOSURE_MARK || t?.reason === CLOSURE_UNDONE).at(-1)
   return mark?.reason === CLOSURE_MARK
+}
+
+// A pickup time its day no longer covers: the hours changed after the order (the site and Studio only book inside them).
+// A custom cake has a day and no time: it counts once the shop no longer opens that day.
+function outsideHours(order, shop) {
+  const { intervals, source } = hoursFor(shop, dayOf(order.pickupDate))
+  if (source === 'unknown') return false
+  if (!order.pickupWindowStart) return !intervals.length
+  const from = toMinutes(order.pickupWindowStart)
+  const to = toMinutes(order.pickupWindowEnd || order.pickupWindowStart)
+  return !intervals.some((h) => from >= toMinutes(h.opens) && to <= toMinutes(h.closes))
+}
+
+// The orders still to settle because the shop is closed on their pickup day or at that time: whom the team calls while no
+// text leaves. Those of a day already past stay until they are handed over or cancelled; a shop reopened early drops the others.
+export function ordersToMove(orders, shop = {}, now = new Date()) {
+  const today = localParts(now).iso
+  const c = shop.closure
+  const closed = (day) => !hoursFor(shop, day).intervals.length || Boolean(c?.active && (!c.until || day < localParts(c.until).iso))
+  return orders.filter((o) => {
+    if (!['paid', 'ready'].includes(o.status)) return false
+    const day = dayOf(o.pickupDate)
+    if (day < today) return closedForPickup(shop, o)
+    return outsideHours(o, shop) || (closedForPickup(shop, o) && closed(day))
+  })
 }
 
 // Banner text for the public site (FR/EN/ES), from the same shop global Studio writes (integration helper for

@@ -58,6 +58,8 @@ const FR = {
   ],
   // The shop's cake sizes (price list of 2026-12-07): 6, 8, 10 or 12 people; above that the shop suggests a format.
   sizes: (g) => (g <= 12 ? `Format de la boutique : ${[6, 8, 10, 12].find((n) => n >= g)} personnes` : 'Plus de 12 personnes : la boutique vous propose un format'),
+  // The same, short enough to stand beside the drawing.
+  sizeTag: (g) => (g <= 12 ? `Format ${[6, 8, 10, 12].find((n) => n >= g)} personnes` : 'Format à convenir'),
   shapes: [
     ['rond', 'Rond', ''],
     ['rect', 'Rectangle', 'à partager'],
@@ -107,7 +109,8 @@ const FR = {
   allergyShort: { yes: 'oui, à voir au téléphone', no: 'aucune' },
   sending: 'Votre demande part vers la boutique…',
   toSlip: 'Retour au bon',
-  why: { occasion: 'Choisissez une occasion pour continuer.', date: 'Choisissez le jour de la cueillette pour continuer.', allergy: 'Répondez oui ou non pour continuer.', any: 'Faites un choix pour continuer.' },
+  why: { occasion: 'Choisissez une occasion pour continuer.', date: 'Choisissez le jour de la cueillette pour continuer.', closed: 'La boutique est fermée ce jour-là : choisissez un autre jour.', allergy: 'Répondez oui ou non pour continuer.', any: 'Faites un choix pour continuer.' },
+  closedDay: 'la boutique est fermée ce jour-là',
   fewer: 'Une personne de moins',
   more: 'Une personne de plus',
 }
@@ -150,6 +153,7 @@ const EN = {
     ['Office party', 'sheet cake'],
   ],
   sizes: (g) => (g <= 12 ? `Shop size: ${[6, 8, 10, 12].find((n) => n >= g)} people` : 'More than 12 people: the shop suggests a size'),
+  sizeTag: (g) => (g <= 12 ? `Size for ${[6, 8, 10, 12].find((n) => n >= g)} people` : 'Size to agree on'),
   shapes: [
     ['rond', 'Round', ''],
     ['rect', 'Sheet', 'to share'],
@@ -199,7 +203,8 @@ const EN = {
   allergyShort: { yes: 'yes, to discuss by phone', no: 'none' },
   sending: 'Your request is on its way to the shop…',
   toSlip: 'Back to the slip',
-  why: { occasion: 'Choose an occasion to go on.', date: 'Choose the pickup day to go on.', allergy: 'Answer yes or no to go on.', any: 'Make a choice to go on.' },
+  why: { occasion: 'Choose an occasion to go on.', date: 'Choose the pickup day to go on.', closed: 'The shop is closed that day: choose another one.', allergy: 'Answer yes or no to go on.', any: 'Make a choice to go on.' },
+  closedDay: 'the shop is closed that day',
   fewer: 'One person less',
   more: 'One person more',
 }

@@ -46,8 +46,8 @@ export const FACTS = [
 
   // Gâteaux
   { id: 'liste-gateaux', group: 'gateaux', q: 'Quels gâteaux, saveurs et décors offrez-vous?', fr: ['liste des gâteaux, saveurs et décors'], en: ['list of cakes, flavours and decorations'] },
-  { id: 'portions-format', group: 'gateaux', q: 'Combien de portions par format de gâteau?', hint: 'ex. 6 po : 8 à 10 portions; 8 po : 12 à 16', fr: ['portions par format de gâteau'], en: ['servings per cake size'] },
-  { id: 'prix-format', group: 'gateaux', q: 'Le prix des gâteaux par format', hint: 'ex. 6 po : 42 $; 8 po : 58 $', fr: ['prix des gâteaux par format'], en: ['cake prices per size'] },
+  { id: 'portions-format', group: 'gateaux', q: 'Combien de portions par format de gâteau?', hint: 'ex. pour 6, 8, 10 ou 12 personnes', fr: ['portions par format de gâteau'], en: ['servings per cake size'] },
+  { id: 'prix-format', group: 'gateaux', q: 'Le prix des gâteaux par format', hint: 'ex. 32 $ pour 6 personnes, 42 $ pour 8', fr: ['prix des gâteaux par format'], en: ['cake prices per size'] },
   { id: 'grille-prix', group: 'gateaux', q: 'Votre grille de prix par format, avec sa date', fr: ['grille de prix par format, datée'], en: ['price grid per size, dated'] },
   { id: 'prix-plus-petit', group: 'gateaux', q: 'Le prix du plus petit format', fr: ['prix du plus petit format'], en: ['price of the smallest size'] },
   { id: 'portions-plus-petit', group: 'gateaux', q: 'Les portions du plus petit format', fr: ['portions du plus petit format'], en: ['servings of the smallest size'] },
@@ -85,7 +85,7 @@ export const FACTS = [
   { id: 'reservation-vitrine', group: 'delais', q: 'Peut-on réserver un produit de la vitrine?', fr: ['réservation des produits de la vitrine offerte ou non'], en: ['display-case reservations offered or not'] },
 
   // Fêtes et bûches
-  { id: 'heures-fetes', group: 'fetes', q: 'Vos heures du temps des Fêtes 2026 (24 décembre au 2 janvier)', hint: 'Les jours fermés se mettent aussi dans Boutique & heures.', fr: ['heures des Fêtes 2026'], en: ['2026 holiday hours'] },
+  { id: 'heures-fetes', group: 'fetes', q: 'Vos heures du temps des Fêtes 2026 (24 décembre au 2 janvier)', hint: 'Les heures de chaque jour se mettent dans Boutique & heures › Jours spéciaux : le tableau du site les affiche. Ici, une phrase sans heures suffit.', fr: ['heures des Fêtes 2026'], en: ['2026 holiday hours'] },
   { id: 'buches-oui-non', group: 'fetes', q: 'Offrez-vous des bûches de Noël en 2026?', fr: ['bûches offertes en 2026', 'bûches offertes, oui ou non, avant le 1er novembre'], en: ['Yule logs offered in 2026', 'Yule logs offered, yes or no, before November 1'] },
   { id: 'buches-saveurs', group: 'fetes', q: 'Les saveurs de bûches', fr: ['saveurs de bûches'], en: ['Yule log flavours'] },
   { id: 'buches-portions', group: 'fetes', q: 'Les portions par format de bûche', fr: ['portions par format de bûche'], en: ['servings per Yule log size'] },

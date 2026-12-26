@@ -1,14 +1,16 @@
-# CI · every pull request and every push to main (plan v1 §12, research/19 §1.2). Red = no merge.
-# app:   Postgres → npm ci → migrate (empty database) → seed → build → unit tests → server (APP_ROLE=all)
-#        → Playwright (public) → demo seeds → Playwright (ordering flow, admin) → demo data removed
-#        → rank-first gate (audit + links; only [[FACT NEEDED]] markers may fail) → reports
+# CI · every pull request and every push to the main line (plan v1 §12, research/19 §1.2). Red = no merge.
+# app:   Postgres → npm ci → migrate (empty database) → the shop's content, as on a new server (panel-install.sh)
+#        → build → unit tests → server (APP_ROLE=all) → Playwright (public) → demo seeds → Playwright (ordering
+#        flow, admin) → demo data removed → rank-first gate (audit + links; only [[FACT NEEDED]] markers may fail)
+#        → reports
 # infra: shellcheck, nginx -t on infra/nginx, docker compose config, Dockerfile checks
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main]
+    # The repository's default branch is still the one it was created with.
+    branches: [main, ccr-218439f9-negjxl]
   workflow_dispatch:
 
 concurrency:
@@ -41,7 +43,7 @@ jobs:
       CI: 'true'
       NEXT_TELEMETRY_DISABLED: '1'
       DATABASE_URI: postgres://cv:cv@127.0.0.1:5432/coco_ci
-      # Throwaway: CI data is the seed (verified facts only), nothing to protect.
+      # Throwaway: CI data is the seeds' public content, nothing to protect.
       PAYLOAD_SECRET: ci-${{ github.run_id }}-${{ github.run_attempt }}
       PAYLOAD_CONFIG_PATH: src/payload.config.js
       APP_ROLE: all
@@ -49,8 +51,8 @@ jobs:
       PUBLIC_ORIGIN: http://localhost:3000
       ADMIN_ORIGIN: http://admin.localhost:3000
       ADMIN_HOSTS: admin.localhost
-      # show: markers render (pages stay noindex), so the gate can list every missing fact.
-      PUBLISH_GUARD: show
+      # The live site's own mode: only complete pages. (With « show », CI could not see that strict hid the box.)
+      PUBLISH_GUARD: strict
       ENABLE_ES: 'false'
       # Texts « on »: Studio says what happens when they really leave. Nothing is sent: the test's worker uses the log sender.
       SMS_PROVIDER: twilio
@@ -75,14 +77,17 @@ jobs:
       - name: Migrate the empty database
         run: NODE_ENV=production npm run migrate
 
-      - name: Seed the CI database (verified facts only, no schema push)
-        run: NODE_ENV=production npm run seed
+      # The same seeds, in the same order, as a new server: pages, whole catalogue, prices and answers, Journal.
+      # Without the last three, the pages that wait for a price or an answer do not exist and nothing tests them.
+      - name: Seed the shop's content (no schema push)
+        run: for s in seed seed:catalogue seed:launch seed:journal; do NODE_ENV=production npm run "$s"; done
 
       - name: Build
         run: npx next build
 
       - name: Unit tests
-        run: npm test
+        # Without the job's local addresses: the tests check the real ones.
+        run: env -u PUBLIC_ORIGIN -u ADMIN_ORIGIN -u ADMIN_HOSTS -u APP_ROLE -u PUBLISH_GUARD npm test
 
       - name: Gate and infra helper tests
         run: node --test 'scripts/test/*.test.js'
@@ -105,23 +110,29 @@ jobs:
 
       # Invented demo data (labelled « démo ») so the box → checkout flow and Studio can be exercised; the
       # development seed adds the dev owner account Studio's tests sign in with. Removed before the gate.
+      # Also after a failed browser test: without it nobody can sign in, and every Studio test waits a minute for nothing.
       - name: Demo data (ordering + Studio)
+        if: success() || failure()
         run: |
           npm run seed
           SEED_DEMO=true npm run seed:demo
           SEED_DEMO=true npm run seed:studio-demo
 
-      - name: Playwright (ordering flow with demo data, then the admin project)
-        run: |
-          npx playwright test --project=public test/e2e/ordering.spec.js
-          npx playwright test --project=admin
+      - name: Playwright (ordering flow with demo data)
+        if: success() || failure()
+        run: npx playwright test --project=public test/e2e/ordering.spec.js
 
-      - name: Remove the demo data, re-seed the verified facts
+      # Also when the step above fails: one run shows every failure.
+      - name: Playwright (admin project)
+        if: success() || failure()
+        run: npx playwright test --project=admin
+
+      - name: Remove the demo data, put the shop's content back
         if: always()
         run: |
           SEED_DEMO=clean npm run seed:studio-demo
           SEED_DEMO=clean npm run seed:demo
-          NODE_ENV=production npm run seed
+          for s in seed seed:catalogue seed:launch seed:journal; do NODE_ENV=production npm run "$s"; done
 
       - name: rank-first gate (audit + links)
         run: node scripts/gate.mjs --base http://localhost:3000 --out reports/gate
@@ -155,13 +166,16 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: shellcheck
-        run: shellcheck -x infra/scripts/*.sh apps/web/scripts/*.sh
+        # Warnings and errors; the « info » notes (A && B || C, ls in a listing) are this project’s habits, not faults.
+        run: shellcheck -x --severity=warning infra/scripts/*.sh apps/web/scripts/*.sh
 
       - name: nginx -t on infra/nginx (Ubuntu 24.04 nginx, as on the VPS)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq nginx
           sudo env NGINX_BIN=/usr/sbin/nginx bash infra/scripts/nginx-test.sh
+          # The variant the VPS runs: behind OpenLiteSpeed, on 127.0.0.1 (setup-panel-host.sh).
+          sudo env NGINX_BIN=/usr/sbin/nginx RENDER_FLAGS="--shared --no-staging --public-host cocovanille.ca --admin-host admin.cocovanille.ca --edge 3080:3081:192.0.2.1" bash infra/scripts/nginx-test.sh
 
       - name: docker compose config
         run: |

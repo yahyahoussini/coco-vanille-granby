@@ -6,6 +6,8 @@
 import { randomBytes } from 'node:crypto'
 import { newVisitorSecret, verifySecret, parseCookieValue } from './token.js'
 import { LIMITS, mergeProfile } from './validate.js'
+import { relayChannel } from './relay.js'
+import { liveChannels } from '../messaging/senders.js'
 import { localParts, zonedTime } from '../studio/time.js'
 import { openState } from '../../components/site/hours.js'
 import { notifyLive } from '../studio/live.js'
@@ -62,7 +64,8 @@ export const shopOpenNow = (shop, now = new Date()) => {
   return s ? s.open : null
 }
 
-// What the visitor's browser receives: no author, no token hash, no contact value (only whether one is kept).
+// What the visitor's browser receives: no author, no token hash, no contact value (only whether one is kept, and
+// `replyBy`: the channel the reply will also leave on, null when it stays on the site).
 export function publicThread(conversation, { shopOpen = null } = {}) {
   if (!conversation) return { ok: true, conversation: false, status: null, messages: [], unread: 0, shopOpen, profile: null }
   return {
@@ -72,8 +75,18 @@ export function publicThread(conversation, { shopOpen = null } = {}) {
     messages: (conversation.messages || []).map((m) => ({ id: m.id, from: m.from === 'shop' ? 'shop' : 'client', text: m.text, at: m.at })),
     unread: conversation.unreadForVisitor || 0,
     shopOpen,
-    profile: { name: conversation.name || null, hasContact: Boolean(conversation.contact), replyByConsent: Boolean(conversation.replyByConsent) },
+    profile: { name: conversation.name || null, hasContact: Boolean(conversation.contact), replyBy: relayChannel(conversation) },
   }
+}
+
+// The alert to the team's phones for a visitor's new message: never their text nor their name. null while they are still
+// writing: several messages in a row ring once.
+const QUIET_MS = 5 * 60 * 1000
+export function visitorAlert(conversation) {
+  const [before, last] = [undefined, ...(conversation?.messages || [])].slice(-2)
+  if (last?.from !== 'client') return null
+  if (before?.from === 'client' && new Date(last.at).getTime() - new Date(before.at).getTime() < QUIET_MS) return null
+  return { title: 'Nouveau message sur le site', body: 'Un visiteur attend votre réponse.', url: `/messages/${conversation.id}/`, tag: `message-${conversation.id}` }
 }
 
 // Visitor messages since midnight in Granby (the per-day cap).
@@ -82,7 +95,7 @@ export function clientMessagesToday(conversation, now = new Date()) {
   return (conversation?.messages || []).filter((m) => m.from === 'client' && new Date(m.at).getTime() >= from).length
 }
 
-const profileData = (input, current = {}) => mergeProfile(current, input)
+const profileData = (input, current = {}) => mergeProfile(current, input, liveChannels())
 
 // Live refresh of open Studio screens (lib/studio/live.js): a hint with an id, never the text.
 export const notifyShop = (payload, id) => notifyLive(payload, { id: null, op: 'CHAT', status: null, conversation: id }).catch(() => null)
@@ -214,12 +227,6 @@ export async function setConversationState(payload, id, { status, unreadForShop 
     if (typeof unreadForShop === 'number') data.unreadForShop = unreadForShop
     return { conversation: await payload.update({ collection: COLLECTION, id: fresh.id, data, ...SYS }), before }
   })
-}
-
-// Studio badge and « À faire »: conversations with something the shop has not read, most recent first.
-export async function shopInbox(payload, { limit = 3 } = {}) {
-  const res = await payload.find({ collection: COLLECTION, where: { unreadForShop: { greater_than: 0 } }, sort: '-lastMessageAt', limit, ...SYS })
-  return { count: res.totalDocs ?? res.docs.length, latest: res.docs }
 }
 
 // Nightly (worker): conversations whose last message is older than 90 days are deleted with their messages.

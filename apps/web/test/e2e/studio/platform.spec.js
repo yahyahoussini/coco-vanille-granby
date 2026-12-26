@@ -116,7 +116,7 @@ test('owner passkey: added after a step-up with backup codes, then sign-in with 
   await login(page, OWNER)
   await stepUp(page)
   await page.goto('/plus/reglages/#cles')
-  await page.getByRole('button', { name: 'Ajouter une clé d’accès sur cet appareil' }).click()
+  await page.getByRole('button', { name: 'Ajouter Face ID ou empreinte sur cet appareil' }).click()
   await expect(page.getByText('Codes de secours : notez-les maintenant')).toBeVisible()
   const codes = await page.locator('.effects li').allInnerTexts()
   expect(codes).toHaveLength(8)
@@ -127,14 +127,15 @@ test('owner passkey: added after a step-up with backup codes, then sign-in with 
   await page.getByRole('button', { name: 'Se déconnecter' }).click()
   await expect(page).toHaveURL(/\/connexion\//)
   await signInTurn(async () => {
-    await page.getByRole('button', { name: 'Se connecter avec une clé d’accès' }).click()
+    await page.getByText('Autres façons de se connecter').click()
+    await page.getByRole('button', { name: 'Se connecter avec Face ID ou empreinte' }).click()
     await page.waitForURL((url) => !url.pathname.startsWith('/connexion'))
   })
   await expect(page.locator('h1')).toHaveText('Aujourd’hui')
 
   await page.goto('/plus/reglages/')
   await page.getByRole('button', { name: 'Se déconnecter' }).click()
-  await page.getByText('Clé d’accès perdue').click()
+  // A key has served on this device: the panel opens on its own, and a click on its title would close it.
   await page.locator('#email-code').fill(OWNER.email)
   await page.locator('#code').fill(codes[0])
   await signInTurn(async () => {
@@ -143,7 +144,6 @@ test('owner passkey: added after a step-up with backup codes, then sign-in with 
   })
   await expect(page.locator('h1')).toHaveText('Réglages')
   await page.getByRole('button', { name: 'Se déconnecter' }).click()
-  await page.getByText('Clé d’accès perdue').click()
   await page.locator('#email-code').fill(OWNER.email)
   await page.locator('#code').fill(codes[0])
   await page.getByRole('button', { name: 'Se connecter avec le code' }).click()

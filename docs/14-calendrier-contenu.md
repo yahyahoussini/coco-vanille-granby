@@ -52,7 +52,7 @@ Un billet par lundi, 6 h, heure de Granby; chacun cite ses sources et renvoie ve
 
 ## 1. Les dates clés
 
-**Vos heures habituelles** (fiche Google, relayées le 27 octobre 2026; à confirmer par vous, research/14 H1) : du mercredi au samedi de 8 h 30 à 17 h 30, le dimanche de 9 h 30 à 17 h; fermé le lundi et le mardi. Conséquence pratique : les jours fériés qui tombent un lundi tombent un jour où la boutique est déjà fermée. Seuls ceux qui tombent du mercredi au dimanche demandent des heures spéciales.
+**Vos heures habituelles** (fiche Google, relues le 23 décembre 2026; à confirmer par vous, research/14 H1) : du mercredi au samedi de 8 h 30 à 17 h 30, le dimanche de 9 h 30 à 16 h; fermé le lundi et le mardi. Conséquence pratique : les jours fériés qui tombent un lundi tombent un jour où la boutique est déjà fermée. Seuls ceux qui tombent du mercredi au dimanche demandent des heures spéciales.
 
 Les dates de Pâques, de la fête des Mères, de la fête des Pères, de l'Action de grâce et d'Amor y Amistad ont été recalculées le 29 octobre 2026 avec l'algorithme de research/04 §7; les jours de la semaine aussi.
 
@@ -70,7 +70,7 @@ Les dates de Pâques, de la fête des Mères, de la fête des Pères, de l'Actio
 | samedi 26 décembre 2026 · jeudi 31 décembre 2026 · samedi 2 janvier 2027 | Temps des Fêtes | oui | vos heures : [[FACT NEEDED: H2]] |
 | vendredi 1er janvier 2027 | Jour de l'An (jour férié) | oui → heures spéciales | idem |
 | mercredi 6 janvier 2027 | Fête des Rois (galette des rois) | oui | date fixe; galettes offertes : [[FACT NEEDED: P2]] |
-| dimanche 14 février 2027 | Saint-Valentin | oui (dimanche, 9 h 30 à 17 h) | date fixe; on s'attend à des cueillettes le samedi 13 février (hypothèse) |
+| dimanche 14 février 2027 | Saint-Valentin | oui (dimanche, 9 h 30 à 16 h) | date fixe; on s'attend à des cueillettes le samedi 13 février (hypothèse) |
 | mars et avril 2027 | Temps des sucres | — | fenêtre non vérifiée, dépend de la météo |
 | vendredi 26 mars 2027 · lundi 29 mars 2027 | Vendredi saint · lundi de Pâques (l'un ou l'autre férié, au choix de l'employeur) | oui (vendredi) · non (lundi) | calculé |
 | dimanche 28 mars 2027 | Pâques | oui (dimanche) → vos heures de Pâques : [[FACT NEEDED]] | calculé (Pâques arrive tôt et tombe en plein temps des sucres) |

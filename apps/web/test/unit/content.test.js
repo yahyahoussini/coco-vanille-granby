@@ -189,6 +189,38 @@ describe('hours: one record for the seed, the copy and the hours table', () => {
   })
 })
 
+// The reviews of 2026-12-23: what a page says of the site must be true of the site (migration 20261223_200000).
+describe('the pages agree with the shop, and with each other', () => {
+  test('no page promises an allergen list: one shows only once a person has checked it', () => {
+    for (const e of entries) assert.doesNotMatch(plain(e.copy), /allergènes (affichés |écrits )?en texte|allergens (shown |written )?as text|allergènes vérifiés (par une personne de l’équipe )?sont|allergens checked by a team member are|checked allergens are/i, label(e))
+    for (const key of ['carte', 'viennoiseries', 'pains', 'patisseries']) for (const locale of ['fr', 'en']) assert.doesNotMatch(copyOf(key, locale).description, /allerg/i, `${key} (${locale})`)
+    assert.ok(plain(copyOf('allergenes', 'fr').description).startsWith('Une allergie? Appelez la boutique, à Granby, au 450-372-7177 avant de commander : '))
+    assert.ok(copyOf('allergenes', 'en').description.startsWith('An allergy? Call the shop in Granby, Québec, at 450-372-7177 before you order: '))
+    // Nor does one say that no list is checked: false from the first product the team ticks, and Google keeps the sentence.
+    for (const e of entries) assert.doesNotMatch(plain(e.copy), /aucune liste n’est encore|no list has been checked/i, label(e))
+  })
+
+  test('the shop is the reference for its own hours: no page quotes its Google listing', () => {
+    for (const e of entries) assert.doesNotMatch(plain(e.copy), /fiche Google|Google listing/i, label(e))
+  })
+
+  test('20 people: the FAQ page names a size, the same as the calculator', () => {
+    for (const [locale, heading, slot] of [
+      ['fr', 'Quelle grosseur de gâteau pour 20 personnes?', '[[FACT NEEDED: format pour 20 portions]]'],
+      ['en', 'What size cake for 20 people?', '[[FACT NEEDED: size for 20 servings]]'],
+    ]) {
+      for (const key of ['faq', 'calculateur']) assert.ok(plain(copyOf(key, locale).sections.find((s) => s.heading === heading).answer).includes(slot), `${key} (${locale})`)
+    }
+  })
+
+  test('the Yule logs: a sentence true all year, not « pre-order on this page » once the season is over', () => {
+    assert.doesNotMatch(plain(copyOf('buches', 'fr')), /se précommandent sur cette page/)
+    assert.doesNotMatch(plain(copyOf('buches', 'en')), /are pre-ordered on this page/)
+    assert.match(plain(copyOf('buches', 'fr').sections[0].answer), /ouvrent chaque année en novembre; cette page donne les dates de la saison/)
+    assert.match(copyOf('buches', 'en').sections[0].answer, /open each year in November; this page gives the season’s dates/)
+  })
+})
+
 describe('café, ateliers and the « Écrivez-nous » chat', () => {
   test('the coffee FAQ answers yes from the Facebook bio and keeps menu and seating as a marker', () => {
     const fr = copyOf('carte', 'fr').faq.find((f) => f.question === 'Servez-vous du café sur place?')

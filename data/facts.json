@@ -2,6 +2,7 @@
   "as_of": "2026-11-01",
   "method": "WebSearch result summaries only (US-based, not a Granby-localized SERP); WebFetch/curl blocked; no page opened directly. Status: verified = 2+ independent sources or 1 official source; conflict = sources disagree; unverified = single non-official source or inference; needed = no public evidence.",
   "updates": [
+    { "date": "2026-12-23", "what": "The site is online on cocovanille.ca and Coco Studio on admin.cocovanille.ca; the Google listing was read again (open, Sunday 09:30–16:00, 25 December 10:00–14:00, 4.8 with 51 reviews, website field still on the Facebook page). No mailbox exists on the domain yet: the site gives the phone and the address.", "sources": ["https://cocovanille.ca/", "Google Business Profile read 2026-12-23"] },
     { "date": "2026-11-01", "what": "Brought in line with what the site publishes since 2026-10-29: Instagram verified (owner channel read on 2026-10-29) and moved into entity.sameAs; the shop email decided (bonjour@cocovanillegranby.com, mailbox created on the domain at launch); the mobile number books the creative workshops (texts still unconfirmed); the category sentence is the default option B, published, the owner's choice A or B still open; the domain is chosen but not registered (RDAP 404 on 2026-11-01).", "sources": ["research/20b §0.1 and S-19", "research/21 A2 and A10", "research/15 D19; research/14 S5", "https://rdap.verisign.com/com/v1/domain/cocovanillegranby.com (404, read 2026-11-01)"] }
   ],
   "entity": {
@@ -22,9 +23,9 @@
     "telephone": "+1-450-372-7177",
     "telephoneDisplay": "450-372-7177",
     "telephoneMobile": "+1-438-528-7818 (owner-published: Facebook bio and Google listing; books the creative workshops per the shop's reel of 2026-10-22, research/20b S-19; texts not confirmed, research/14 N1)",
-    "email": "bonjour@cocovanillegranby.com",
-    "email_status": "decided 2026-10-29 by the agency under Yahya's mandate (research/21 A2), published on the site; the mailbox is created on the domain at launch (docs/13 S0-6), so it receives nothing before then",
-    "url": "[[FACT NEEDED: domain — cocovanillegranby.com chosen (docs/13 S0-2), not registered on 2026-11-01]]",
+    "email": "[[FACT NEEDED: shop mailbox on cocovanille.ca, not created on 2026-12-23]]",
+    "email_status": "the name bonjour@ was decided 2026-10-29 (research/21 A2); no mailbox exists on cocovanille.ca on 2026-12-23, so the site shows no e-mail address (docs/13 S0-6)",
+    "url": "https://cocovanille.ca/",
     "openingHours": "Mo–Tu closed; We–Sa 08:30–17:30; Su 09:30–16:00 (Google listing relayed by Yahya 2026-10-27; Sunday read again on the Google listing 2026-12-23: 09:30–16:00; holiday 2026-12-25 10:00–14:00; site-published; owner sign-off welcome, research/14 H1)",
     "operatingStatus": "Trading: current Google listing hours and Facebook bio relayed by Yahya on 2026-10-27 (owner confirmation welcome, research/14 S1)",
     "foundingDate": "[[FACT NEEDED: shop opening date — corporation registered 2021-11-09]]",
@@ -187,21 +188,21 @@
     },
     {
       "id": "web.domain",
-      "value": "cocovanillegranby.com chosen; not registered on 2026-11-01",
-      "status": "needed",
+      "value": "cocovanille.ca",
+      "status": "verified",
       "sources": [
-        { "url": "https://rdap.verisign.com/com/v1/domain/cocovanillegranby.com", "says": "HTTP 404: no such domain in the .com registry", "date": "2026-11-01" }
+        { "url": "https://cocovanille.ca/", "says": "The shop's site answers on this address; Search Console domain property verified", "date": "2026-12-23" }
       ],
-      "notes": "Searched cocovanille.ca, patisseriecocovanille.com, handles on 2026-10-25: no website surfaced. The name is the agency's choice (docs/13 S0-2: register .com and .ca in the name of Pâtisserie Coco Vanille inc.), waiting for the owner's go-ahead. Until then the site runs on a temporary sslip.io address that answers noindex (docs/22)."
+      "notes": "cocovanillegranby.com was the name planned in October and was never put into service (HTTP 404 in the .com registry on 2026-11-01)."
     },
     {
       "id": "web.email",
-      "value": "bonjour@cocovanillegranby.com (decided; mailbox created at launch)",
+      "value": "none yet (planned: bonjour@cocovanille.ca)",
       "status": "decided (agency decision, not a public fact)",
       "sources": [
         { "url": null, "says": "Decision A2: bonjour@cocovanillegranby.com on the contact, terms and accessibility answers; mailbox created at launch (research/21)", "date": "2026-10-29" }
       ],
-      "notes": "Published on the site and in llms.txt. The mailbox does not exist before the domain is registered and Exchange Online is set up (docs/13 S0-2, S0-6): create it before DNS goes live."
+      "notes": "Not published: the site gives the phone and the address until the mailbox exists (docs/13 S0-6)."
     },
     {
       "id": "hours.restomontreal",

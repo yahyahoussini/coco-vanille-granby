@@ -1,4 +1,4 @@
-# Tableau de bord des requêtes — Pâtisserie Coco Vanille (cocovanillegranby.com)
+# Tableau de bord des requêtes — Pâtisserie Coco Vanille (cocovanille.ca)
 
 Mis à jour le 29 octobre 2026, puis le dimanche 1er novembre 2026 (l'ensemble figé au gel du lundi 2 novembre, la définition de « premier » calculée par l'outil, la règle d'escalade des extraits) · Préparé par l'Agence (Yahya, BrandHub.ma) · Format de la méthode rank-first (couches 7 et 17), adapté au Québec ([research/plan-v1-ranking-stack.md §13](../research/plan-v1-ranking-stack.md)).
 
@@ -32,7 +32,7 @@ Ce que les chiffres de ce dossier deviennent : la carte du marché ([docs/19](..
    - Un cellulaire au centre-ville de Granby, Chrome en navigation privée, localisation activée, google.ca. Interface en français pour les requêtes en français, en anglais pour l'anglais, en espagnol pour l'espagnol.
    - Pour chaque requête : une capture d'écran datée du premier écran et du pack local.
    - Si le temps manque, dans cet ordre : L1, L4, C1, X1, X2, B2, B1, L3, C8, C2.
-   - On inscrit une ligne `Google` par requête (§3) : la position de cocovanillegranby.com, qui tient l'extrait ou la première réponse « Autres questions posées », l'aperçu IA et ses sources, et le pack local (oui ou non) pour les requêtes locales.
+   - On inscrit une ligne `Google` par requête (§3) : la position de cocovanille.ca, qui tient l'extrait ou la première réponse « Autres questions posées », l'aperçu IA et ses sources, et le pack local (oui ou non) pour les requêtes locales.
 3. **Les moteurs d'IA à la main** : c'est l'Agence qui les fait, tant que les clés des interfaces n'existent pas; Copilot et le Mode IA de Google se font toujours à la main (aucune interface). Environ 45 minutes par semaine (est.).
    - **Chaque lundi** : B2, B3, C1, C8, L3 et L4 ([research/05 W44.10](../research/05-serp-baseline.md)) dans ChatGPT, Perplexity, Gemini, Claude et Copilot, plus le Mode IA de Google. **Le premier lundi du mois** : les 30 requêtes suivies.
    - Une nouvelle conversation à chaque requête, en mode temporaire ou privé, ou déconnecté; sans mémoire ni personnalisation; sans avoir tapé le nom de la boutique avant.
@@ -62,12 +62,12 @@ En-tête : `week,prompt_id,engine,google_position,snippet_owner,ai_overview_cite
 | `week` | La semaine ISO, par exemple `2026-W45` pour le lundi 2 novembre 2026 |
 | `prompt_id` | Le code de `prompts.csv` (I1, C8, L9-quebec…). **Il doit exister dans `prompts.csv`** : sinon le script le signale comme inconnu et le laisse hors des séries et de la définition de « premier » |
 | `engine` | Exactement l'un de : `Google`, `AI Overview`, `AI Mode`, `ChatGPT`, `Perplexity`, `Gemini`, `Claude`, `Copilot`. Le relevé du cellulaire et celui de SerpApi s'écrivent `Google`; la source va dans `notes` |
-| `google_position` | Ligne `Google` seulement : le rang de cocovanillegranby.com dans les résultats naturels; `0` s'il n'apparaît pas (sur cellulaire, préciser « hors top 10 » dans `notes`) |
+| `google_position` | Ligne `Google` seulement : le rang de cocovanille.ca dans les résultats naturels; `0` s'il n'apparaît pas (sur cellulaire, préciser « hors top 10 » dans `notes`) |
 | `snippet_owner` | Ligne `Google` : le domaine qui tient l'extrait en vedette ou la première réponse « Autres questions posées »; vide s'il n'y en a pas |
 | `ai_overview_cited` | Ligne `Google` : `yes` si notre domaine est cité dans l'aperçu IA, `no` sinon; vide s'il n'y a pas d'aperçu IA |
 | `cited_domains` | Les domaines des sources dans l'ordre affiché, sans « www », séparés par `;` (sur une ligne `Google` : les sources de l'aperçu IA) |
 | `brand_named` | `yes` si la réponse nomme « Coco Vanille » ou « Cocovanille », même sans lien (les scripts cherchent les mêmes formes : `brand.alternateNames` de `site.config.json`) |
-| `brand_position` | Le rang de cocovanillegranby.com parmi les sources; vide s'il n'y est pas |
+| `brand_position` | Le rang de cocovanille.ca parmi les sources; vide s'il n'y est pas |
 | `third_party_names_us` | `yes` si une des sources est une page tierce qui nomme la boutique (RestoMontreal, Three Best Rated…) |
 | `map_pack` | Requêtes locales (L1 à L9, X1, X2, X7, X12; L10 aussi, en variante), ligne `Google` : `yes` si la boutique est dans les 3 du pack local, `no` sinon |
 | `notes` | Source et heure du relevé, les 3 noms du pack, les 4 premières « Autres questions posées », les faits faux, « 2/3 » ou le numéro du passage pour les moteurs d'IA |

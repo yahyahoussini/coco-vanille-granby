@@ -43,6 +43,12 @@ describe('« Marquer prête »', () => {
     }
   })
 
+  test('a customer known by email only: « écrivez », since no email leaves either', async () => {
+    const payload = setup([order(43, 'paid', { customer: { firstName: 'Julie', lastName: 'T.', email: 'julie@example.com' } })])
+    const r = await perform(payload, { user: lea, device, type: 'order.ready', input: { orderId: 43 }, now: new Date() })
+    assert.match(r.message, /prête · écrivez à Julie T\. si besoin/)
+  })
+
   test('« Annuler » inside the window: back to Confirmée, nothing leaves', async () => {
     const payload = setup([order(42, 'paid')])
     const r = await perform(payload, { user: lea, device, type: 'order.ready', input: { orderId: 42 } })
@@ -66,9 +72,60 @@ describe('« Marquer prête »', () => {
     assert.ok(r.ok)
     assert.deepEqual(payload.store.orders.map((o) => o.status), ['ready', 'ready', 'picked_up'])
     assert.equal(payload.store.messages.length, 2)
+    assert.match(r.message, /^2 commandes prêtes · 2 clients prévenus dans 30 s · 1 ignorée/)
     await undo(payload, { user: lea, id: r.undo.id })
     assert.deepEqual(payload.store.orders.map((o) => o.status), ['paid', 'paid', 'picked_up'])
   })
+
+  test('bulk without a text service: no customer is said to be told', async () => {
+    process.env.SMS_PROVIDER = 'log'
+    try {
+      const r = await perform(setup([order(1, 'paid'), order(2, 'paid')]), { user: lea, device, type: 'order.bulkReady', input: { orderIds: ['1', '2'] } })
+      assert.equal(r.message, '2 commandes prêtes')
+    } finally {
+      process.env.SMS_PROVIDER = 'twilio'
+    }
+  })
+})
+
+describe('« Proposer un autre créneau »', () => {
+  const ask = (payload) => perform(payload, { user: lea, device, type: 'order.otherSlot', input: { orderId: 42 }, now: new Date() })
+
+  test('with a text service: a texto held for the undo window', async () => {
+    const payload = setup([order(42, 'paid')])
+    const r = await ask(payload)
+    assert.match(r.message, /^Texto à Julie T\. dans 30 s/)
+    assert.equal(payload.store.messages[0].template, 'other_slot')
+    assert.equal(payload.store.orders[0].timeline.at(-1).note, 'Autre créneau proposé par texto')
+    assert.ok(r.undo)
+  })
+
+  test('without one: nothing is queued, the answer gives the number to call, and there is nothing to undo', async () => {
+    process.env.SMS_PROVIDER = 'log'
+    try {
+      const payload = setup([order(42, 'paid')])
+      const r = await ask(payload)
+      assert.equal(r.message, 'Appelez Julie T. au 514-555-0101 pour choisir une autre heure : aucun texto ne part encore.')
+      assert.equal((payload.store.messages || []).length, 0)
+      assert.equal(payload.store.orders[0].timeline.at(-1).note, 'Autre créneau : client à appeler')
+      assert.match(payload.store['audit-log'][0].summary, /a noté un appel à faire pour changer l’heure de la commande 1042/)
+      assert.equal(r.undo, null)
+    } finally {
+      process.env.SMS_PROVIDER = 'twilio'
+    }
+  })
+})
+
+test('a phone order: no payment link while no text leaves', async () => {
+  process.env.SMS_PROVIDER = 'log'
+  try {
+    const payload = setup([])
+    const r = await perform(payload, { user: lea, device, type: 'order.phone', input: { payment: 'lien', items: ['1.0.1'] } })
+    assert.equal(r.code, 'no_texts')
+    assert.equal(payload.store.orders.length, 0)
+  } finally {
+    process.env.SMS_PROVIDER = 'twilio'
+  }
 })
 
 describe('« Remettre la commande »', () => {

@@ -34,6 +34,13 @@ function png(w = 32, h = 24) {
 }
 const PNG = png()
 
+// A Saturday two or three weeks away: the shop opens on Saturdays, and a day it is closed is refused.
+function saturday() {
+  const d = new Date(Date.now() + 15 * 86400 * 1000)
+  d.setUTCDate(d.getUTCDate() + ((6 - d.getUTCDay() + 7) % 7))
+  return d.toISOString().slice(0, 10)
+}
+
 async function query(sql, params = []) {
   const client = new pg.Client({ connectionString: DB })
   await client.connect()
@@ -65,7 +72,14 @@ function runWorkerOnce(logFile) {
   })
 }
 
+// A line still fading in has, for a moment, too little contrast: entrances end first (what moves with the scroll, or for
+// ever, is not waited for).
+const settled = (page) => page.evaluate(() => Promise.race([
+  Promise.all(document.getAnimations().filter((a) => a.timeline === document.timeline && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => a.finished.catch(() => null))),
+  new Promise((done) => setTimeout(done, 4000)),
+]).then(() => null))
 const seriousViolations = async (page) => {
+  await settled(page)
   const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   return res.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
 }
@@ -85,7 +99,7 @@ test.describe('custom-cake request form', () => {
     await expect(page.locator('.error-summary')).toContainText('Indiquez l’occasion.')
     await expect(page.locator('#f-occasion')).toHaveAttribute('aria-invalid', 'true')
 
-    const date = new Date(Date.now() + 20 * 86400 * 1000).toISOString().slice(0, 10)
+    const date = saturday()
     const email = `e2e-demande-${Date.now()}@example.test`
     await page.getByLabel('Pour quelle occasion?').fill('Anniversaire (test e2e)')
     await page.getByLabel('Pour combien de personnes?').fill('20')
@@ -118,6 +132,77 @@ test.describe('custom-cake request form', () => {
   })
 })
 
+// With JavaScript the same form is played one question at a time (CakeAtelier.js): the way most customers will ask.
+test.describe('« L’atelier »: the request one question at a time', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('twelve steps on a phone, a line changed from the slip, then the request with its drawing', async ({ page }) => {
+    test.setTimeout(180_000)
+    const step = (n) => expect(page.locator('.atelier-level')).toContainText(`Étape ${n} sur 12`)
+    const next = async (n) => {
+      await page.getByRole('button', { name: 'Continuer', exact: true }).click()
+      await step(n)
+    }
+    const date = saturday()
+    const email = `e2e-atelier-${Date.now()}@example.test`
+
+    await page.goto(`${PUBLIC_URL}/commander/#demande`)
+    await step(1)
+    expect(await page.evaluate(() => document.activeElement === document.body), 'opening the page leaves the keyboard at its top').toBe(true)
+    // Nothing chosen yet: the button says why instead of doing nothing.
+    await page.getByRole('button', { name: 'Continuer', exact: true }).click({ force: true })
+    await expect(page.locator('#atelier-why')).toHaveText('Choisissez une occasion pour continuer.')
+    expect(await seriousViolations(page), 'first step').toEqual([])
+    await page.getByRole('radio', { name: /^Anniversaire/ }).click()
+    await next(2)
+    await page.getByLabel('Une autre date').fill(date)
+    await next(3)
+    await page.getByRole('button', { name: 'Une personne de plus' }).click()
+    await expect(page.locator('.atelier-count-n')).toHaveValue('11')
+    await expect(page.locator('.atelier-play')).toContainText('Format de la boutique : 12 personnes')
+    await next(4)
+    await page.getByRole('radio', { name: 'Rectangle' }).click()
+    await next(5)
+    await page.getByRole('radio', { name: 'Chocolat' }).click()
+    await next(6)
+    await page.getByRole('radio', { name: 'Perles dorées' }).click()
+    await page.getByRole('radio', { name: 'Rose poudré' }).click()
+    await next(7)
+    await page.locator('.atelier-play .atelier-text').fill('Bonne fête Léa')
+    await next(8)
+    await page.locator('#f-details').fill('Des fleurs roses (test e2e)')
+    await page.locator('#f-photos').setInputFiles({ name: 'inspiration.png', mimeType: 'image/png', buffer: PNG })
+    expect(await seriousViolations(page), 'ideas step').toEqual([])
+    await next(9)
+    await page.getByRole('radio', { name: /^Non, aucune/ }).click()
+    await next(10)
+    await page.locator('#f-firstName').fill('Léa')
+    await next(11)
+    await page.locator('#f-phone').fill('450 555-0123')
+    await page.locator('#f-email').fill(email)
+    await next(12)
+
+    // The slip reads everything back; a line changed comes straight back to it.
+    const slip = page.locator('.atelier-ticket')
+    for (const text of ['Anniversaire', '11 personnes', 'rectangle', 'Chocolat', 'Perles dorées · Rose poudré', '« Bonne fête Léa »', '1 photo', 'aucune', '450 555-0123']) await expect(slip).toContainText(text)
+    await slip.getByRole('button', { name: /Saveur/ }).click()
+    await page.getByRole('radio', { name: 'Framboises' }).click()
+    await page.getByRole('button', { name: 'Retour au bon' }).click()
+    await step(12)
+    await expect(slip).toContainText('Framboises')
+    expect(await seriousViolations(page), 'last step').toEqual([])
+    await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
+
+    await expect(page).toHaveURL(/\/commander\/merci\/\?demande=[\w-]{12}$/, { timeout: 30_000 })
+    await expect(page.locator('h1')).toHaveText('Merci, votre demande est envoyée')
+    if (DB) {
+      const [req] = await query(`select r.occasion, to_char(r.event_date at time zone 'America/Toronto', 'YYYY-MM-DD') as day, r.guests, r.flavour, r.cake_message, r.details, r.has_allergy, count(p.id)::int as photos
+        from requests r left join requests_rels p on p.parent_id = r.id and p.path = 'photos' where r.customer_email = $1 group by r.id`, [email])
+      expect({ ...req, guests: Number(req.guests) }).toEqual({ occasion: 'Anniversaire', day: date, guests: 11, flavour: 'Framboises', cake_message: 'Bonne fête Léa', details: 'Mon dessin dans l’atelier. Forme : rectangle, décor : perles dorées, crème : rose poudré.\nDes fleurs roses (test e2e)', has_allergy: false, photos: 1 })
+    }
+  })
+})
+
 test.describe('accessibility', () => {
   test('the order page and the request form pass axe (WCAG 2.2 AA, serious and critical)', async ({ page }) => {
     await page.goto(`${PUBLIC_URL}/commander/`)
@@ -126,11 +211,50 @@ test.describe('accessibility', () => {
 
   test('the request form after an error keeps a correct structure (summary, invalid fields)', async ({ page }) => {
     await page.goto(`${PUBLIC_URL}/commander/`)
+    // The plain form, for whoever prefers it to the questions one at a time; sent back with errors, it stays plain.
+    await page.getByRole('button', { name: 'Je préfère le formulaire' }).click()
     await page.locator('#demande-form').evaluate((f) => f.setAttribute('novalidate', ''))
     await page.getByRole('button', { name: 'Envoyer ma demande' }).click()
     await expect(page.locator('.error-summary')).toBeVisible()
     await expect(page.locator('.error-summary')).toHaveAttribute('role', 'alert')
+    await expect(page.locator('.atelier-level')).toHaveCount(0)
     expect(await seriousViolations(page)).toEqual([])
+  })
+})
+
+// The box is in its address: [productId, size, quantity, message] per line (src/lib/ordering/box.js).
+const boxToken = (lines) => Buffer.from(JSON.stringify({ v: 1, i: lines })).toString('base64url')
+
+test.describe('« Ma boîte » keeps everything the customer put in it', () => {
+  test('a box of many products, or with a long message, has its page in both languages', async () => {
+    const many = boxToken(Array.from({ length: 12 }, (_, i) => [900000001 + i, 0, 1, i ? '' : 'Joyeux anniversaire Camille']))
+    for (const path of [`/boite/${many}/`, `/en/box/${many}/`]) expect((await raw(`${PUBLIC_URL}${path}`)).status, path).toBe(200)
+  })
+
+  test('a message typed and not saved follows the customer: another day, another quantity, then the checkout', async ({ page }) => {
+    test.setTimeout(120_000)
+    test.skip(!DB, 'DATABASE_URI is needed to find a cake that takes a message')
+    const [cake] = await query(`select id from products where online_orderable and cake_message_max >= 20 and _status = 'published' and availability = 'instock' order by id limit 1`)
+    await page.goto(`${PUBLIC_URL}/boite/${boxToken([[Number(cake?.id || 0), 0, 1]])}/`)
+    const days = page.locator('.day-chips .chip')
+    test.skip((await days.count()) < 2, 'needs the demo data')
+    const message = page.locator('#msg-0')
+    await message.fill('Bonne fête Léa')
+    await days.nth(1).click()
+    await expect(days.nth(1)).toHaveAttribute('aria-current', 'true')
+    await expect(message).toHaveValue('Bonne fête Léa')
+    await message.fill('Bonne fête Max')
+    await page.locator('#qty-0').fill('2')
+    await page.getByRole('button', { name: 'Mettre à jour' }).click()
+    await expect(page.locator('.box-line-name')).toContainText('2 ×')
+    await expect(message).toHaveValue('Bonne fête Max')
+    await message.fill('Bonne fête Zoé')
+    // A quantity changed and not updated is the one ordered.
+    await page.locator('#qty-0').fill('3')
+    await page.getByRole('button', { name: 'Continuer' }).click()
+    await expect(page).toHaveURL(/\/commander\/paiement\/\?boite=/)
+    await expect(page.locator('.summary-items')).toContainText('« Bonne fête Zoé »')
+    await expect(page.locator('.summary-items')).toContainText('3 ×')
   })
 })
 
@@ -227,9 +351,10 @@ test.describe.serial('« Ma boîte » → checkout → mock payment → worker',
     expect(cspErrors, 'CSP violations in the checkout flow').toEqual([])
   })
 
-  test('paid in the database; the contract copy is queued, then sent by the worker through the log sender', async () => {
+  test('paid in the database; the contract copy is queued, then closed as not sent when no service is connected', async () => {
     test.skip(!thanksUrl, 'box flow skipped')
     test.skip(!DB, 'DATABASE_URI is needed to read the queue')
+    test.setTimeout(150_000) // starts a whole worker: about 20 s, over a minute on a busy computer
     const [order] = await query(`select id, number, status, payment_status, payment_provider, allergy_note, consent_terms_version from orders where customer_email = $1`, [email])
     expect([order.status, order.payment_status, order.payment_provider]).toEqual(['paid', 'paid', 'mock'])
     expect(order.consent_terms_version).toBeTruthy()
@@ -248,11 +373,13 @@ test.describe.serial('« Ma boîte » → checkout → mock payment → worker',
     expect(out).toContain(`[message:log] email → ${email} : Commande ${order.number} confirmée`)
     expect(existsSync(logFile)).toBe(true)
     expect(readFileSync(logFile, 'utf8')).toContain(email)
-    const [after] = await query(`select status, provider_id from messages where id = $1`, [confirmation.id])
-    expect(after.status).toBe('sent')
+    // The log sender only writes in the worker's log: neither the message nor the order may say that the customer has a copy.
+    const [after] = await query(`select status, provider_id, error from messages where id = $1`, [confirmation.id])
+    expect(after.status).toBe('cancelled')
+    expect(after.error).toBe('aucun service d’envoi : rien n’est parti')
     expect(after.provider_id).toMatch(/^log_/)
     const [sent] = await query(`select contract_sent_at from orders where id = $1`, [order.id])
-    expect(sent.contract_sent_at).toBeTruthy()
+    expect(sent.contract_sent_at).toBeNull()
   })
 })
 

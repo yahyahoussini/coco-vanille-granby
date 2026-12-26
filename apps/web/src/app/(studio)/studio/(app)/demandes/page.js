@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { studioPage } from '@/lib/studio/guard'
 import { capacityOn } from '@/lib/ordering'
+import { photosNotKept } from '@/lib/ordering/requests'
 import { senderFacts } from '@/lib/messaging/templates'
 import { localParts, addDays, shortDay, longDay, dayOf, dayBounds } from '@/lib/studio/time'
-import { answerTimer, customerName, money, whenFr } from '@/lib/studio/format'
-import { declineText, otherDateText } from '@/lib/studio/requests'
+import { answerTimer, customerName, money, whenFr, silentWords } from '@/lib/studio/format'
+import { declineText, otherDateText, reachable } from '@/lib/studio/requests'
 import { PRODUCTION_CATEGORIES } from '@/collections/Catalog'
 import { toGive } from '@/lib/facts'
 import { quotesByLink } from '@/lib/payments/provider'
@@ -38,8 +39,8 @@ function Photos({ photos = [] }) {
 }
 
 // Demandes (16 §3.4): request → price → deposit link, with the 24 h timer, the day's capacity and the photos. While nothing
-// is paid online: the team calls the customer, then the agreed price makes the order. While no email or text leaves, the
-// « Refuser » and « Autre date » answers are noted, and the team says them on the phone.
+// is paid online: the team calls the customer, then the agreed price makes the order. While no email or text can reach a
+// customer, the « Refuser » and « Autre date » answers are noted, and the team says them on the phone.
 export default async function Demandes({ searchParams }) {
   const ctx = await studioPage('demandes')
   const now = new Date()
@@ -51,8 +52,9 @@ export default async function Demandes({ searchParams }) {
   const caps = await Promise.all(open.map((r) => capacityOn(ctx.payload, { date: dayOf(r.eventDate), category: r.productionCategory || 'gateaux', now })))
   const waiting = open.filter((r) => r.status === 'new').length
   const channels = liveChannels()
-  const reserve = !quotesByLink(await paymentOptions(ctx.payload), channels)
-  const canSend = (r) => (r.customer?.email ? channels.email : channels.sms)
+  const options = await paymentOptions(ctx.payload)
+  const reach = open.map((r) => reachable(r.customer, channels))
+  const silent = reach.some((to) => !to.email && !to.phone) ? silentWords(channels) : ''
 
   return (
     <>
@@ -61,13 +63,16 @@ export default async function Demandes({ searchParams }) {
         <span className="st-date">{waiting ? `${waiting} en attente` : 'à jour'}</span>
       </div>
       <Flash ctx={ctx} searchParams={searchParams} back={BACK} />
-      {!(channels.email && channels.sms) && open.length > 0 && <p className="meta">Aucun courriel ni texto ne part encore : appelez le client, puis notez sa réponse ici.</p>}
+      {silent && <p className="meta">Aucun {silent} ne part encore : appelez le client, puis notez sa réponse ici.</p>}
       {!open.length && <p className="empty">Aucune demande en attente.</p>}
       {open.map((r, i) => {
         const day = dayOf(r.eventDate)
         const t = r.status === 'new' && r.answerBy ? answerTimer(r.answerBy, now) : null
         const cap = caps[i]
         const full = cap.limit !== null && cap.used >= cap.limit
+        const to = reach[i]
+        const canSend = Boolean(to.email || to.phone)
+        const byLink = quotesByLink(options, { email: to.email, sms: to.phone })
         const proposed = (r.timeline || []).filter((x) => /^Autre date proposée/.test(x.note || '')).pop()
         return (
           <article className="card" id={`demande-${r.id}`} key={r.id} data-tone={t?.overdue ? 'bad' : t?.urgent ? 'warn' : undefined} aria-labelledby={`demande-titre-${r.id}`}>
@@ -90,6 +95,7 @@ export default async function Demandes({ searchParams }) {
             {r.cakeMessage && <p>Message : « {r.cakeMessage} »</p>}
             {r.details && <p className="meta">{r.details}</p>}
             <Photos photos={r.photos || []} />
+            {photosNotKept(r) && <p className="tag" data-tone="warn">{photosNotKept(r)}</p>}
             {r.hasAllergy && (
               <div className="st-banner" data-tone="warn">
                 <span>
@@ -109,12 +115,12 @@ export default async function Demandes({ searchParams }) {
                 ✓ Prix envoyé · {money(r.quote?.totalCents)} · expire {r.quote?.validUntil ? whenFr(r.quote.validUntil, now) : '—'} · place réservée provisoirement
               </p>
             ) : proposed ? (
-              <p className="tag">Réponse envoyée · {proposed.note}</p>
+              <p className="tag">{proposed.note}</p>
             ) : null}
             <div className="actions">
               {r.status === 'new' && !full && (
                 <Link className="btn btn-primary" href={`/demandes/${r.id}/`}>
-                  {reserve ? 'Confirmer le prix' : 'Donner un prix'}
+                  {byLink ? 'Donner un prix' : 'Confirmer le prix'}
                 </Link>
               )}
               <div className="btn-row">
@@ -129,10 +135,10 @@ export default async function Demandes({ searchParams }) {
                       <div className="field">
                         <label htmlFor={`alt-msg-${r.id}`}>Message (modifiable)</label>
                         <textarea id={`alt-msg-${r.id}`} name="message" defaultValue={otherDateText(r.customer?.language, { date: day, alt: addDays(day, 7), phone })} required />
-                        <span className="hint">{canSend(r) ? `Envoyé par ${r.customer?.email ? 'courriel' : 'texto'}. Vérifiez la date dans le texte.` : 'Gardé au dossier : dites-le au client par téléphone.'}</span>
+                        <span className="hint">{canSend ? `Envoyé par ${to.email ? 'courriel' : 'texto'}. Vérifiez la date dans le texte.` : 'Gardé au dossier : dites-le au client par téléphone.'}</span>
                       </div>
                       <button className="btn btn-primary" type="submit">
-                        {canSend(r) ? 'Envoyer la proposition' : 'Noter la proposition'}
+                        {canSend ? 'Envoyer la proposition' : 'Noter la proposition'}
                       </button>
                     </ActionForm>
                   </details>
@@ -145,7 +151,7 @@ export default async function Demandes({ searchParams }) {
                       <textarea id={`no-${r.id}`} name="message" defaultValue={declineText(r.customer?.language, { date: day })} required />
                     </div>
                     <button className="btn" type="submit">
-                      {canSend(r) ? 'Envoyer le refus' : 'Noter le refus'}
+                      {canSend ? 'Envoyer le refus' : 'Noter le refus'}
                     </button>
                   </ActionForm>
                 </details>

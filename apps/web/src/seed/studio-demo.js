@@ -108,13 +108,21 @@ for (const [p, planned] of [
   if (p) await payload.update({ collection: 'products', id: p.id, data: { vitrine: true, vitrinePlanned: planned, availability: 'instock', soldOutUntil: null }, ...SYS })
 }
 
-// Today's pickups around now, in the demo opening hours (9 h – 18 h, src/seed/demo.js).
+// Today's pickups around now, in the demo opening hours (9 h – 18 h, src/seed/demo.js). In the evening the demo shop closes
+// late: past closing time the worker rightly marks the day's orders « Non récupérée », and the tests would find no order.
 const now = new Date()
 const here = localParts(now)
+const DEMO_CLOSES = ['18:00', '23:45']
+const closes = DEMO_CLOSES[here.minutes >= toMinutes('17:30') ? 1 : 0]
+// A special day (25 December closes at 14 h) or a closed one: the demo day runs on the demo hours all the same. The shop's
+// own line stays under it and applies again once the demo is removed (the first line of a date is the one that counts).
+const ownDays = (shop.specialDays || []).filter((d) => !String(d.label || '').includes(DEMO))
+const ordinary = ownDays.some((d) => String(d.date).slice(0, 10) === here.iso) ? [{ date: `${here.iso}T12:00:00.000Z`, label: `Journée ordinaire ${DEMO}`, state: 'special', opens: '09:00', closes }] : []
+await payload.updateGlobal({ slug: 'shop', data: { hours: (shop.hours || []).map((h) => (DEMO_CLOSES.includes(h.closes) ? { ...h, closes } : h)), specialDays: [...ordinary, ...ownDays] }, ...SYS })
 const today = here.iso
 const stored = (iso) => `${iso}T12:00:00.000Z`
 const slot = (offsetMin) => {
-  const m = Math.min(Math.max(toMinutes('09:00'), Math.floor((here.minutes + offsetMin) / 15) * 15), toMinutes('17:45'))
+  const m = Math.min(Math.max(toMinutes('09:00'), Math.floor((here.minutes + offsetMin) / 15) * 15), toMinutes(closes) - 15)
   return [fromMinutes(m), fromMinutes(m + 15)]
 }
 const lastNumber = (await payload.find({ collection: 'orders', sort: '-number', limit: 1, ...SYS })).docs[0]?.number

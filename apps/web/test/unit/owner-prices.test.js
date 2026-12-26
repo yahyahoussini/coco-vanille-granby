@@ -4,9 +4,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { CAKE_BY_PEOPLE, CLASSIC_CAKES, PASTRIES, PARIS_BREST, FACTS } from '../../src/seed/price-list-2026-12-07.js'
 import { HOURS_GOOGLE, SPECIAL_DAYS_GOOGLE, fixSundayHours, fixSundayDeep } from '../../src/seed/hours-2026-12-23.js'
-import { OFFERS } from '../../src/seed/launch-data.js'
+import { OFFERS, SHOP_PRODUCTS } from '../../src/seed/launch-data.js'
 import { PROPOSALS } from '../../src/lib/facts-proposals.js'
 import { HOURS } from '../../src/seed/content.js'
+import { BULK_LEAD } from '../../src/lib/ordering/lines.js'
 import { BANNED } from '../../src/lib/copy-rules.js'
 
 const cents = (text) => {
@@ -26,6 +27,29 @@ test('the seed and the answers say the same', () => {
   assert.deepEqual(OFFERS['paris-brest'].variants, PARIS_BREST.variants)
   for (const [key, a] of Object.entries(FACTS)) assert.deepEqual({ fr: PROPOSALS[key].fr, en: PROPOSALS[key].en }, a, key)
   for (const p of PASTRIES) for (const [re, why] of BANNED) assert.doesNotMatch(`${p.title} ${p.fr} ${p.en} ${p.enText}`, re, why)
+})
+
+test('the pastry answers: the Paris-Brest’s own price, the range of the other sweet ones, the names of the list', () => {
+  const others = [...PASTRIES.filter((p) => !p.variant).map((p) => p.priceCents), ...['mousse-au-chocolat', 'gateau-royal', 'verrine-kunafa-pistache'].map((slug) => SHOP_PRODUCTS.find((p) => p.slug === slug).offer.variants[0].priceCents)]
+  const [paris, low, high] = [PARIS_BREST.variants[0].priceCents, Math.min(...others), Math.max(...others)].map((c) => (c / 100).toFixed(2))
+  const { fr, en } = PROPOSALS['prix-patisseries']
+  assert.equal(fr, `${paris} $ le Paris-Brest, avant taxes; à titre indicatif, les autres pâtisseries sucrées individuelles vont de ${low} $ à ${high} $`.replace(/(\d)\.(\d)/g, '$1,$2'))
+  assert.equal(en, `$${paris} for the Paris-Brest, before taxes; as a guide, the other individual sweet pastries run from $${low} to $${high}`)
+  for (const name of ['millefeuille', 'éclair', 'opéra', 'St-Honoré']) {
+    assert.ok(PASTRIES.some((p) => p.title.toLowerCase() === name.toLowerCase()), name)
+    for (const key of ['liste-patisseries', 'patisseries-saison']) for (const locale of ['fr', 'en']) assert.ok(PROPOSALS[key][locale].includes(name), `${key} ${locale}: ${name}`)
+  }
+})
+
+// The site applies these notices itself (lib/ordering/lines.js bulkLead), online as on the phone: the answers say the same.
+test('large quantities: the answers give the numbers the box applies, and both ways to order', () => {
+  const said = { viennoiseries: 'boites-groupes', pains: 'pain-quantite', patisseries: 'patisseries-evenement' }
+  assert.deepEqual(Object.keys(said).sort(), Object.keys(BULK_LEAD).sort())
+  for (const [family, key] of Object.entries(said)) {
+    const { from, hours } = BULK_LEAD[family]
+    assert.match(PROPOSALS[key].fr, new RegExp(`^Oui : à partir de ${from} \\S+, avec ${hours} h d’avance, en ligne ou par téléphone au `), key)
+    assert.match(PROPOSALS[key].en, new RegExp(`^Yes: from ${from} \\S+, ${hours} hours ahead, online or by phone at `), key)
+  }
 })
 
 test('hours: Sunday closes at 16 h, Christmas Day 10 h to 14 h, the seed uses the same record', () => {

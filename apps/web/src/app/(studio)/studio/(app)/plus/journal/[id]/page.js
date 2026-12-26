@@ -200,7 +200,7 @@ export default async function Billet({ params, searchParams }) {
         ) : (
           <p className="empty">Aucun changement enregistré.</p>
         )}
-        <p className="meta">Versions plus anciennes : « Avancé » › Journal › ce billet › Versions.</p>
+        <p className="meta">Versions plus anciennes : « Réglages techniques » › Journal › ce billet › Versions.</p>
       </section>
     </>
   )

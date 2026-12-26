@@ -68,9 +68,7 @@ describe('bakeryNode', () => {
     assert.equal(bakery['@id'], BAKERY_ID)
   })
 
-  // Known gap in lib/schema.js clean(): a nested node left with only "@type" is kept.
-  // Reported to the integrator; flip to a normal test once clean() drops type-only nodes.
-  test('an address made only of @type is removed', { todo: 'lib/schema.js clean() keeps @type-only nodes' }, () => {
+  test('an address made only of @type is removed', () => {
     const bakery = graph([bakeryNode(undefined, undefined, 'fr')])['@graph'][0]
     assert.equal(bakery.address, undefined)
   })
@@ -135,12 +133,26 @@ describe('page nodes', () => {
 describe('productNode', () => {
   const url = `${SITE_ORIGIN}/gateaux/gateau-aux-framboises/`
 
-  test('no price → no offer (never an invented price)', () => {
-    const product = { title: 'Gâteau aux framboises', variants: [{ label: 'Format standard' }], availability: 'instock' }
-    const out = graph([productNode({ product, url })])
-    assert.deepEqual(problems(out), [])
-    assert.equal(out['@graph'][0].offers, undefined)
-    assert.equal(out['@graph'][0].image, undefined)
+  test('no confirmed price → a MenuItem, never a Product without its offer (Google calls it invalid)', () => {
+    const product = { title: 'Gâteau aux framboises', summary: 'Un gâteau rond.', availability: 'instock' }
+    const said = { '@type': 'MenuItem', '@id': `${url}#product`, name: 'Gâteau aux framboises', description: 'Un gâteau rond.', url }
+    const node = (over, imageUrls) => graph([productNode({ product: { ...product, ...over }, url, imageUrls })])['@graph'][0]
+    assert.deepEqual(node({ variants: [{ label: 'Format standard' }] }), said)
+    // An indicative price is on the page only.
+    assert.deepEqual(node({ variants: [{ label: '8 po', priceCents: 4800 }], priceEstimated: true }), said)
+    assert.deepEqual(node({ variants: [] }, [`${SITE_ORIGIN}/media/gateau.avif`]).image, [`${SITE_ORIGIN}/media/gateau.avif`])
+    const priced = { variants: [{ label: '8 po', priceCents: 4800 }], priceEstimated: false }
+    assert.equal(node(priced, [`${SITE_ORIGIN}/media/gateau.avif`])['@type'], 'Product')
+    // No photo of its own: Google asks a Product for one, so the price stays with a MenuItem.
+    assert.equal(node(priced)['@type'], 'MenuItem')
+    assert.equal(node(priced).offers[0].price, '48.00')
+  })
+
+  test('the ordering engine’s availability goes into the offer as it is', () => {
+    const product = { title: 'Éclair', availability: 'instock', variants: [{ label: 'À l’unité', priceCents: 495 }] }
+    const node = productNode({ product, url, offer: { state: 'disponible', reason: 'not_online', schemaAvailability: 'https://schema.org/InStoreOnly' } })
+    assert.equal(node.offers[0].availability, 'https://schema.org/InStoreOnly')
+    assert.equal(node.offers[0].availabilityStarts, undefined)
   })
 
   test('real prices become CAD offers sold by the bakery', () => {

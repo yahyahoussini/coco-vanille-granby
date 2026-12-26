@@ -33,7 +33,7 @@ Ce document sert à faire parler de la Pâtisserie Coco Vanille dans les médias
 | En 2022, Radio-Canada nommait la Pâtisserie Coco Vanille parmi les commerçants de la rue Principale qui vendaient au kiosque du Marché public pendant les travaux du centre-ville. Le 23 octobre 2022, La Voix de l'Est mentionnait ses prêts-à-manger au Marché public. | vérifié | facts.json (history.rue_principale_merchant_2022, press.mentions) |
 | La boutique se présente elle-même comme « Pâtisserie & Café », avec des « Gâteaux sur commande » et des « Ateliers créatifs sur réservation ». | vérifié (publié par la boutique sur Facebook, transmis le 27 octobre 2026) | facts.json (service.cafe, service.custom_cakes_bio, service.ateliers) |
 | Sa propre description : « Nous offrons une grande variété de pâtisseries, gâteaux et pains ! » | vérifié (page Facebook) | facts.json (products.owner_description) |
-| Heures : du mercredi au samedi de 8 h 30 à 17 h 30, le dimanche de 9 h 30 à 17 h; fermé le lundi et le mardi. | vérifié (fiche Google transmise le 27 octobre 2026; confirmation de la boutique bienvenue) | facts.json (hours.google_listing); [research/14 H1](../research/14-owner-questions.md) |
+| Heures : du mercredi au samedi de 8 h 30 à 17 h 30, le dimanche de 9 h 30 à 16 h; fermé le lundi et le mardi. | vérifié (fiche Google relue le 23 décembre 2026; confirmation de la boutique bienvenue) | facts.json (hours.google_listing); [research/14 H1](../research/14-owner-questions.md) |
 | Quand la commande en ligne sera publiée : un récapitulatif écrit avant toute préparation; le prix affiché est le prix payé, sans frais ajoutés (seules la TPS et la TVQ s'ajoutent, s'il y a lieu); site en français d'abord, avec une version anglaise. | construit, pas encore en ligne | `apps/web/src/seed/content.js` (page Commander); README |
 
 **On ne cite pas (non vérifié ou interdit) :**
@@ -103,7 +103,7 @@ Sources : [research/11 §3](../research/11-offsite-local-citations.md), [data/di
 
 ## 5. Courriels prêts à envoyer
 
-Les mots entre crochets se remplacent avant l'envoi. La signature idéale est celle de la personne propriétaire : [[FACT NEEDED: prénom, nom et rôle de la personne qui signe (research/14 C1)]]; adresse d'envoi : bonjour@cocovanillegranby.com (décidée le 29 octobre 2026, [research/21](../research/21-decisions-agence-2026-10-29.md) A2), une fois la boîte créée sur le domaine au lancement ([docs/13](13-taches-humaines.md) S0-6) : aucun courriel ne part avant.
+Les mots entre crochets se remplacent avant l'envoi. La signature idéale est celle de la personne propriétaire : [[FACT NEEDED: prénom, nom et rôle de la personne qui signe (research/14 C1)]]; adresse d'envoi : bonjour@cocovanille.ca (décidée le 29 octobre 2026, [research/21](../research/21-decisions-agence-2026-10-29.md) A2), une fois la boîte créée sur le domaine au lancement ([docs/13](13-taches-humaines.md) S0-6) : aucun courriel ne part avant.
 
 ### 5.1 Proposition « données » (angle A1), au plus 120 mots
 
@@ -113,7 +113,7 @@ Les mots entre crochets se remplacent avant l'envoi. La signature idéale est ce
 >
 > La Pâtisserie Coco Vanille, au centre-ville de Granby, a relevé le [[FACT NEEDED: date du relevé]] les prix publiés par [[FACT NEEDED: nombre]] pâtisseries et épiceries de Granby. Résultat : un gâteau de fête coûte de [[FACT NEEDED: prix bas]] $ à [[FACT NEEDED: prix haut]] $ la portion.
 >
-> La méthode, le tableau et le graphique sont ici : [[FACT NEEDED: adresse de la page de l'étude sur cocovanillegranby.com]]. Les données sont libres de reprise avec la mention « Source : Pâtisserie Coco Vanille, relevé du [date] ».
+> La méthode, le tableau et le graphique sont ici : [[FACT NEEDED: adresse de la page de l'étude sur cocovanille.ca]]. Les données sont libres de reprise avec la mention « Source : Pâtisserie Coco Vanille, relevé du [date] ».
 >
 > Je peux vous expliquer en cinq minutes, au téléphone, comment on calcule le prix par portion.
 >
@@ -129,7 +129,7 @@ Les mots entre crochets se remplacent avant l'envoi. La signature idéale est ce
 >
 > Bonjour [Prénom],
 >
-> Depuis le [[FACT NEEDED: date de mise en ligne]], la Pâtisserie Coco Vanille, au 3, rue Court, prend les commandes en ligne sur cocovanillegranby.com, pour une cueillette en boutique.
+> Depuis le [[FACT NEEDED: date de mise en ligne]], la Pâtisserie Coco Vanille, au 3, rue Court, prend les commandes en ligne sur cocovanille.ca, pour une cueillette en boutique.
 >
 > Trois points concrets pour vos lecteurs :
 > – un récapitulatif écrit est envoyé avant toute préparation (produits, date de cueillette, total et taxes);
@@ -150,7 +150,7 @@ Les mots entre crochets se remplacent avant l'envoi. La signature idéale est ce
 >
 > Bonjour [Prénom],
 >
-> Merci de compter la Pâtisserie Coco Vanille parmi les exposants du Marché public de Granby et région. Notre site est maintenant en ligne : https://cocovanillegranby.com/
+> Merci de compter la Pâtisserie Coco Vanille parmi les exposants du Marché public de Granby et région. Notre site est maintenant en ligne : https://cocovanille.ca/
 >
 > Serait-il possible d'ajouter ce lien sur notre nom, dans votre page des exposants? Cela aide les visiteurs du Marché à nous trouver en semaine, au 3, rue Court.
 >
@@ -169,7 +169,7 @@ Envoi (voies lues le 1er novembre 2026) : Tastet, info@tastet.ca, l'adresse que 
 >
 > Votre sélection « [[FACT NEEDED: titre exact de la liste ou de l'article]] » est une référence pour qui visite Granby. La Pâtisserie Coco Vanille est une pâtisserie-boulangerie du centre-ville, au 3, rue Court : viennoiseries, pains, pâtisseries et gâteaux sur commande; la boutique sert aussi le café.
 >
-> Si vous mettez la sélection à jour, voici nos informations, identiques à notre fiche Google : adresse, heures (du mercredi au samedi de 8 h 30 à 17 h 30, le dimanche de 9 h 30 à 17 h), téléphone 450-372-7177, site cocovanillegranby.com. Des photos réelles de la boutique sont disponibles sur demande, libres de droits pour votre article.
+> Si vous mettez la sélection à jour, voici nos informations, identiques à notre fiche Google : adresse, heures (du mercredi au samedi de 8 h 30 à 17 h 30, le dimanche de 9 h 30 à 16 h), téléphone 450-372-7177, site cocovanille.ca. Des photos réelles de la boutique sont disponibles sur demande, libres de droits pour votre article.
 >
 > Merci de considérer notre demande,
 > [Prénom Nom], [rôle]
@@ -180,7 +180,7 @@ Condition : les photos existent ([[FACT NEEDED: photos réelles avec droits et c
 
 ### 5.5 Mention de crédit (à copier pour l'éditeur)
 
-> Source : Pâtisserie Coco Vanille, [titre de l'étude], [date en toutes lettres] — cocovanillegranby.com/[[FACT NEEDED: adresse de la page de l'étude]]
+> Source : Pâtisserie Coco Vanille, [titre de l'étude], [date en toutes lettres] — cocovanille.ca/[[FACT NEEDED: adresse de la page de l'étude]]
 
 Les demandes de correction (listes qui affichent de mauvaises heures ou un commerce fermé) et les demandes de lien pour une mention déjà publiée sont dans [docs/06-annuaires-listicles.md](06-annuaires-listicles.md) §4 et §5.
 

@@ -39,7 +39,7 @@ export function Sketch({ s, c, flavourColor, dateLabel, boxed }) {
   const g = s.guests
   const shape = s.shape || 'rond'
   const scale = shape === 'rond' ? (g <= 8 ? 0.8 : g <= 12 ? 0.92 : g <= 20 ? 1.04 : 1.1) : 1
-  const label = shape === 'deux' ? c.shapeWord.deux : shape === 'rect' ? c.shapeWord.rect : c.sizes(g).split(' · ')[0]
+  const label = shape === 'deux' ? c.shapeWord.deux : shape === 'rect' ? c.shapeWord.rect : c.sizeTag(g)
   const cream = s.cream
   let body
   if (shape === 'rect') {
@@ -92,8 +92,9 @@ export function Sketch({ s, c, flavourColor, dateLabel, boxed }) {
     <svg viewBox="0 0 440 380" role="img" aria-label={`${s.occasion || ''} · ${c.people(g)} · ${label}`}>
       <ellipse className="sk-plate" cx={cx} cy={base + 8} rx="190" ry="26" />
       {body}
-      <path className="sk-lead" d="M372 268 q30 -10 34 -52" />
-      <text className="sk-note" x="404" y="206" textAnchor="end">
+      {/* The size stands above the cake's far edge, whatever its shape, so it never crosses the drawing. */}
+      <path className="sk-lead" d="M384 262 q30 -14 24 -98" />
+      <text className="sk-note" x="432" y="154" textAnchor="end">
         {label}
       </text>
       <text className="sk-note" x="24" y="40">

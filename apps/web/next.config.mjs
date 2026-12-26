@@ -56,4 +56,18 @@ const nextConfig = {
   },
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+const config = withPayload(nextConfig, { devBundleServerPackages: false })
+
+// withPayload asks every browser for its colour scheme (Accept-CH, Critical-CH and Vary on every page) for the theme of
+// « Avancé ». Critical-CH makes Chrome and Edge load the first page twice, so only /admin keeps the three headers.
+const isColourHint = (header) => header.value === 'Sec-CH-Prefers-Color-Scheme'
+
+export default {
+  ...config,
+  async headers() {
+    const rules = await config.headers()
+    const hints = rules.flatMap((rule) => rule.headers.filter(isColourHint))
+    const others = rules.map((rule) => ({ ...rule, headers: rule.headers.filter((h) => !isColourHint(h)) })).filter((rule) => rule.headers.length)
+    return hints.length ? [...others, { source: '/admin/:path*', headers: hints }] : others
+  },
+}

@@ -178,7 +178,9 @@ for (const doc of docs) {
   if (isContent(k)) {
     if (!ps.length) fail("no paragraph text inside <main>");
     else {
-      const answer = (mainHtml.match(/<p[^>]*class=["'][^"']*\banswer\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i) ?? [null, ps[0]])[1];
+      const answer = (mainHtml.match(/<p[^>]*class=["'][^"']*\banswer\b[^"']*["'][^>]*>([\s\S]*?)<\/p>/i) ??
+        // Folded after two lines (« Lire la suite »): the block holds the paragraph and its button.
+        mainHtml.match(/<div[^>]*class=["'][^"']*\banswer\b[^"']*["'][^>]*>\s*<p[^>]*>([\s\S]*?)<\/p>/i) ?? [null, ps[0]])[1];
       const aw = wordCount(stripTags(answer));
       if (k !== "home" && (aw < 38 || aw > 62)) warn(`answer block (first paragraph) is ${aw} words (aim 40-60)`);
       if (/^(nous|we|on|our|notre|bienvenue|welcome)\b/i.test(stripTags(answer))) info("answer block starts with a pronoun/greeting; start with the brand or the category term");

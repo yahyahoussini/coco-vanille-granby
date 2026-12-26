@@ -2,9 +2,10 @@
 // Numbers come from orders, requests and reviews; site calls/directions (GA4) and AI citations (rank-first)
 // show as « pas encore relié » until those reports exist. Never a per-staff number (G20).
 import { localParts, addDays, weekStart, zonedTime, shortDay } from './time.js'
-import { money } from './format.js'
+import { money, silentWords } from './format.js'
 import { holidaySuggestions } from '../ordering/holidays.js'
 import { toGive } from '../facts.js'
+import { liveChannels } from '../messaging/senders.js'
 
 const COUNTED = ['paid', 'ready', 'picked_up', 'not_picked_up']
 
@@ -30,9 +31,9 @@ export function fiveNumbers({ orders = [], prevOrders = [], requests = [], revie
   const fast = reviews.filter((r) => r.repliedAt && new Date(r.repliedAt).getTime() - new Date(r.receivedAt).getTime() <= 24 * 3600000).length
   return [
     { key: 'orders', label: 'Commandes en ligne', value: `${online.length} · ${money(sum(online))}${signed(percentChange(online.length, prev.length))}` },
-    { key: 'requests', label: 'Demandes', value: `${requests.length} ${requests.length > 1 ? 'reçues' : 'reçue'} · ${ok} chiffrée${ok > 1 ? 's' : ''}` },
+    { key: 'requests', label: 'Demandes', value: `${requests.length} ${requests.length > 1 ? 'reçues' : 'reçue'} · ${ok} avec prix` },
     { key: 'reviews', label: 'Avis', value: reviews.length ? `${reviews.length} ${reviews.length > 1 ? 'nouveaux' : 'nouveau'} · ${avg.toFixed(1).replace('.', ',')} · ${fast}/${reviews.length} répondus en 24 h` : 'aucun nouvel avis' },
-    { key: 'calls', label: 'Appels + itinéraires (site)', value: 'pas encore mesuré', muted: true },
+    { key: 'calls', label: 'Appels et itinéraires depuis le site', value: 'pas encore mesuré', muted: true },
     { key: 'ai', label: 'Cité par l’IA', value: 'pas encore mesuré', muted: true },
   ]
 }
@@ -54,12 +55,13 @@ export function weekCards({ shop = {}, products = [], pools = [], now = new Date
   return cards.sort((a, b) => a.rank - b.rank).slice(0, 3)
 }
 
-// Système tile (17 §8.2): textos stuck in the queue, failures this week. Backups and uptime come from the
-// agency's monitor (Agence › Système).
-export async function systemTile(payload, { now = new Date() } = {}) {
+// Système tile (17 §8.2): textos stuck in the queue, failures this week, a channel with no service yet. Backups and uptime
+// come from the agency's monitor (Agence › Système); nothing warns the agency of these messages, so the tile says to.
+export async function systemTile(payload, { now = new Date(), live = liveChannels() } = {}) {
   const stuck = await payload.count({ collection: 'messages', where: { and: [{ status: { equals: 'queued' } }, { sendAfter: { less_than: new Date(now.getTime() - 5 * 60000).toISOString() } }] }, overrideAccess: true })
   const failed = await payload.count({ collection: 'messages', where: { and: [{ status: { equals: 'failed' } }, { updatedAt: { greater_than_equal: new Date(now.getTime() - 7 * 86400000).toISOString() } }] }, overrideAccess: true })
-  if (stuck.totalDocs) return { tone: 'bad', text: `Les textos ne partent pas (${stuck.totalDocs} en attente) · l’agence est avertie` }
+  if (stuck.totalDocs) return { tone: 'bad', text: `Des textos ou des courriels ne partent pas (${stuck.totalDocs} en attente) · prévenez l’agence` }
   if (failed.totalDocs) return { tone: 'warn', text: `${failed.totalDocs} ${failed.totalDocs > 1 ? 'textos ou courriels non livrés' : 'texto ou courriel non livré'} cette semaine` }
-  return { tone: 'ok', text: 'Système : tout roule ✓' }
+  const silent = silentWords(live)
+  return { tone: 'ok', text: `Système : tout roule ✓${silent ? ` · aucun ${silent} ne part encore` : ''}` }
 }

@@ -73,8 +73,7 @@
   min-inline-size: 0;
 }
 
-.field > label,
-.field > .field-label {
+.field > label {
   font-weight: 650;
 }
 
@@ -603,10 +602,6 @@ html:has(form.checkout-form) {
     border-radius: var(--radius-small);
   }
 
-  .order-card-media .card-media-emblem {
-    inline-size: 62%;
-  }
-
   .order-card-body {
     display: contents;
   }
@@ -848,10 +843,6 @@ html:has(form.checkout-form) {
   aspect-ratio: 1;
   border-radius: var(--radius-small);
   overflow: hidden;
-}
-
-.box-line-media .card-media-emblem {
-  inline-size: 62%;
 }
 
 .box-line-main {

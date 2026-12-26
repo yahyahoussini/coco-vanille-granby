@@ -36,5 +36,3 @@ export function shopBanners(shop = {}, now = new Date()) {
   if (active(shop.onlinePause, now)) out.push({ key: 'pause', tone: 'warn', text: `Commandes en ligne en pause${shop.onlinePause.until ? ` jusqu’à ${whenFr(shop.onlinePause.until, now)}` : ''}`, action: 'shop.resume', label: 'Reprendre' })
   return out
 }
-
-export const todayLocal = (now = new Date()) => localParts(now).iso

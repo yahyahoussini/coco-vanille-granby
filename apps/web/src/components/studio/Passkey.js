@@ -14,7 +14,7 @@ function useSupported() {
   return ok
 }
 
-// « Se connecter avec une clé d'accès » (Face ID, Touch ID, empreinte, clé de sécurité). Shown only where it works.
+// Sign-in with a passkey (Face ID, Touch ID, fingerprint, security key). Shown only where it works.
 export function PasskeyLogin({ back = '' }) {
   const supported = useSupported()
   const [error, setError] = useState(null)
@@ -27,7 +27,7 @@ export function PasskeyLogin({ back = '' }) {
     try {
       response = await startAuthentication({ optionsJSON: o.options })
     } catch {
-      return setError('Connexion avec la clé d’accès annulée.')
+      return setError('Connexion annulée.')
     }
     const r = await post('connexion', { response, back })
     if (r.ok) window.location.assign(r.redirect || '/')
@@ -36,7 +36,7 @@ export function PasskeyLogin({ back = '' }) {
   return (
     <div className="card">
       <button type="button" className="btn" style={{ inlineSize: '100%' }} onClick={go}>
-        Se connecter avec une clé d’accès
+        Se connecter avec Face ID ou empreinte
       </button>
       {error && (
         <p className="error-summary" role="alert" style={{ marginBlock: '0.75rem 0' }}>
@@ -69,7 +69,7 @@ export function PasskeyStepUp({ back = '/' }) {
   return (
     <div className="card">
       <button type="button" className="btn btn-primary" onClick={go}>
-        Confirmer avec ma clé d’accès
+        Confirmer avec Face ID ou empreinte
       </button>
       {error && <p className="error-summary">{error}</p>}
     </div>
@@ -81,7 +81,7 @@ function Codes({ codes }) {
   return (
     <div className="effects" role="status">
       <p>
-        <strong>Codes de secours : notez-les maintenant, ils ne s’afficheront plus.</strong> Chacun sert une seule fois si la clé d’accès est perdue.
+        <strong>Codes de secours : notez-les maintenant, ils ne s’afficheront plus.</strong> Chacun sert une seule fois si Face ID ou l’empreinte ne fonctionne plus.
       </p>
       <ul style={{ fontFamily: 'ui-monospace, monospace', fontSize: '1.125rem' }}>
         {codes.map((c) => (
@@ -152,15 +152,15 @@ export function PasskeyManager({ keys = [] }) {
           ))}
         </ul>
       ) : (
-        <p className="meta">Aucune clé d’accès. Avec une clé, plus besoin de taper le mot de passe : Face ID ou l’empreinte suffit.</p>
+        <p className="meta">Pas encore ajouté. Ensuite, plus besoin de taper le mot de passe : Face ID ou l’empreinte suffit.</p>
       )}
       <div className="btn-row" style={{ marginBlockStart: '0.5rem' }}>
         {supported ? (
           <button type="button" className="btn btn-primary" onClick={add}>
-            Ajouter une clé d’accès sur cet appareil
+            Ajouter Face ID ou empreinte sur cet appareil
           </button>
         ) : (
-          <p className="meta">Cet appareil ou ce navigateur ne gère pas les clés d’accès (iOS 16 ou plus récent).</p>
+          <p className="meta">Cet appareil ou ce navigateur ne gère pas Face ID ni l’empreinte (iOS 16 ou plus récent).</p>
         )}
         <button type="button" className="btn" onClick={newCodes}>
           Nouveaux codes de secours

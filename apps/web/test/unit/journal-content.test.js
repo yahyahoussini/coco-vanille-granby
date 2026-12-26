@@ -9,6 +9,7 @@ import { PHOTOS } from '../../src/lib/photos.js'
 import { PAGES } from '../../src/lib/routes.js'
 import { addDays, weekdayOf } from '../../src/lib/studio/time.js'
 import { pages } from '../../src/seed/content.js'
+import { PROPOSALS } from '../../src/lib/facts-proposals.js'
 
 const raw = readJournalFile()
 const posts = journalPosts()
@@ -58,13 +59,13 @@ describe('journal-posts.json', () => {
     }
   })
 
-  test('sources: https, an ISO date no later than the post', () => {
+  test('sources: https, an ISO date no later than the post, or than its correction', () => {
     for (const p of posts) {
       assert.ok(p.sources.length >= 1, p.key)
       for (const s of p.sources) {
         assert.match(s.url, /^https:\/\/\S+$/, `${p.key}: ${s.url}`)
         assert.match(s.date, /^\d{4}-\d{2}-\d{2}$/, `${p.key}: ${s.date}`)
-        assert.ok(s.date <= p.publishedAt, `${p.key}: source dated ${s.date} after ${p.publishedAt}`)
+        assert.ok(s.date <= (p.updatedAt || p.publishedAt), `${p.key}: source dated ${s.date} after ${p.updatedAt || p.publishedAt}`)
       }
     }
   })
@@ -95,6 +96,45 @@ describe('journal-posts.json', () => {
         assert.equal(new Set(values).size, values.length, `${locale} ${field}`)
       }
     }
+  })
+
+  // What a post says of the shop, or of a day, must still be true once that day is over (reviews of 2026-12-23).
+  const text = (key, locale) => JSON.stringify(raw.find((p) => p.key === key)[locale])
+
+  test('the chocolatine is on the menu, and the post links its page', () => {
+    const post = raw.find((p) => p.key === 'chocolatine-ou-pain-au-chocolat')
+    assert.doesNotMatch(text(post.key, 'fr'), /sans nommer/)
+    assert.doesNotMatch(text(post.key, 'en'), /without naming/)
+    assert.match(post.fr.sections.at(-1).answer, /^Oui : la chocolatine est à la carte/)
+    assert.match(post.en.sections.at(-1).answer, /^Yes: the chocolatine is on the menu/)
+    assert.doesNotMatch(post.fr.sections.at(-1).answer + post.en.sections.at(-1).answer, /\$/, 'no price: it would go stale')
+    assert.ok(post.sources.some((s) => s.url === 'https://cocovanille.ca/viennoiseries/chocolatine/'))
+  })
+
+  test('workshops: the same age in the list and in the FAQ, the one the site gives', () => {
+    for (const [locale, age] of [['fr', 'à partir de 8 ans'], ['en', 'from age 8']]) {
+      assert.ok(PROPOSALS.ateliers[locale].includes(age), locale)
+      assert.equal(text('ateliers-creatifs-coco-vanille', locale).split(age).length - 1, 2, locale)
+    }
+    assert.doesNotMatch(text('ateliers-creatifs-coco-vanille', 'fr'), /pas encore publié d’âge/)
+  })
+
+  test('half a day downtown: the parade of December 5 is told once, in the past; the parking stays, at the distance of the page', () => {
+    const KEY = 'demi-journee-centre-ville-granby'
+    assert.equal(text(KEY, 'fr').split('Défilé de Noël').length - 1, 1)
+    assert.match(text(KEY, 'fr'), /Le Défilé de Noël 2026 était annoncé pour le samedi 5 décembre/)
+    assert.equal(text(KEY, 'en').split('Christmas parade').length - 1, 1)
+    assert.match(text(KEY, 'en'), /The 2026 Christmas parade was announced for Saturday, December 5/)
+    const visit = pages.find((p) => p.key === 'nous-trouver').locales
+    for (const [locale, far] of [['fr', /18, rue Johnson\)?[^.]*?environ (\d+) m/], ['en', /18 rue Johnson\)?[^.]*?about (\d+) m/]]) {
+      const page = JSON.stringify(visit[locale]).replace(/\u00a0/g, ' ').match(far)?.[1]
+      assert.ok(page, locale)
+      assert.equal(text(KEY, locale).match(far)[1], page, locale)
+    }
+  })
+
+  test('the shop’s hours come from the shop: no post quotes its Google listing, in the text or in the sources', () => {
+    for (const p of raw) assert.doesNotMatch(JSON.stringify(p), /fiche Google|Google listing/i, p.key)
   })
 
   test('French typography keeps every marker byte for byte', () => {

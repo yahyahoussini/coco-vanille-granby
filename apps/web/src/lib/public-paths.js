@@ -5,11 +5,11 @@
 // Pure module (relative imports only): the proxy and node --test load it.
 import { PAGES, localeEnabled } from './routes.js'
 import { SLUG_RE as POST_SLUG, RESERVED_SLUGS } from './journal.js'
+import { BOX_TOKEN } from './ordering/box.js'
 
 export const NOT_FOUND_PATHS = { fr: '/page-introuvable/', en: '/en/page-not-found/', es: '/es/pagina-no-encontrada/' }
 
 const SLUG = /^[a-z0-9][a-z0-9-]*$/
-const TOKEN = /^[A-Za-z0-9_-]{1,64}$/
 const ROUTES = ['/avis/']
 const pathsOf = (filter) => PAGES.filter(filter).flatMap((p) => Object.entries(p.paths).map(([locale, path]) => ({ locale, path })))
 
@@ -30,7 +30,7 @@ export function isKnownPublicPath(pathname = '/') {
   // « Ma boîte » keeps its token in the path: /boite/<token>/
   for (const { path } of pathsOf((p) => p.template === 'box').filter((x) => x.locale === locale)) {
     const r = rest(path)
-    if (r && r.length === 1 && TOKEN.test(r[0])) return true
+    if (r && r.length === 1 && BOX_TOKEN.test(r[0])) return true
   }
   // Products: /<category page>/<product slug>/ (SitePage checks the product itself).
   for (const { path } of pathsOf((p) => p.template === 'category').filter((x) => x.locale === locale)) {

@@ -66,7 +66,8 @@ export default async function Produit({ params, searchParams }) {
               </ActionForm>
             ))}
           {ctx.can('product.retire') && p.availability !== 'discontinued' && (
-            <ActionForm type="product.retire" fields={{ productId: p.id }} back={back} needsNetwork>
+            <ActionForm type="product.retire" fields={{ productId: p.id }} back={back} needsNetwork style={{ flex: '1 1 100%' }}>
+              <p className="meta">Ça va l’enlever du site et de la vitrine. Les commandes déjà confirmées restent, et « Remettre en vente » le ramène.</p>
               <button className="btn" type="submit">
                 Retirer de la carte
               </button>
@@ -326,7 +327,7 @@ export default async function Produit({ params, searchParams }) {
       </section>
       {['proprietaire', 'gerant', 'agence'].includes(ctx.user.role) && (
         <p>
-          <a href={`/admin/collections/products/${p.id}`}>Autres réglages dans « Avancé »</a>
+          <a href={`/admin/collections/products/${p.id}`}>Autres réglages dans « Réglages techniques »</a>
         </p>
       )}
     </>

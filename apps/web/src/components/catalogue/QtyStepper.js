@@ -5,7 +5,7 @@ import { Icon } from '../site/Icon'
 // Quantity « − 1 + » (enhancement only). The server renders the plain number input, which works without JavaScript;
 // once this script runs, a button on each side steps it between min and max. The input keeps its label and stays
 // typeable. At a limit the button says so (aria-disabled) but keeps the focus, so a keyboard user is never dropped.
-export function QtyStepper({ id, name = 'qty', defaultValue = 1, min = 1, max = 50, labels = {} }) {
+export function QtyStepper({ id, name = 'qty', defaultValue = 1, min = 1, max = 50, form, labels = {} }) {
   const input = useRef(null)
   const [ready, setReady] = useState(false)
   const [value, setValue] = useState(Number(defaultValue) || min)
@@ -30,7 +30,7 @@ export function QtyStepper({ id, name = 'qty', defaultValue = 1, min = 1, max = 
   return (
     <div className={ready ? 'qty is-ready' : 'qty'}>
       {ready && button(-1, labels.less, 'minus', value <= min)}
-      <input ref={input} id={id} name={name} type="number" inputMode="numeric" min={min} max={max} step={1} defaultValue={defaultValue} onChange={() => setValue(read())} />
+      <input ref={input} id={id} name={name} form={form} type="number" inputMode="numeric" min={min} max={max} step={1} defaultValue={defaultValue} onChange={() => setValue(read())} />
       {ready && button(1, labels.more, 'plus', value >= max)}
     </div>
   )

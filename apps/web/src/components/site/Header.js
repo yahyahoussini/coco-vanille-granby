@@ -23,17 +23,19 @@ const MENU_ID = 'site-menu'
 // The inline nav and the sheet's nav are never exposed at the same time (each is display: none at the other size).
 // `served` ({ fr: Set, en: Set, es: Set }, lib/publish.js): only pages the site answers get a link.
 // `alternates`: the page's hreflang map (a product's own URL in each language); otherwise that language's
-// home, and no entry at all for a language the site does not answer.
+// home, and no entry at all for a language the site does not answer. `code`: the query string an ordering page cannot live
+// without (the order of a confirmation, the box of a checkout), kept on the page's own link in the other language.
 // The menu's families and products sit under « Carte »: that row is marked as the current section (as the tab
 // bar's « Carte » is), the page itself only when it is the menu. A Journal post (`post`) marks « Journal » the same way.
 const MENU_SECTION = ['viennoiseries', 'pains', 'gateaux', 'patisseries']
 
-export function Header({ locale, pageKey, served, alternates = null, business = null, shop = null, product = false, post = false }) {
+export function Header({ locale, pageKey, served, alternates = null, business = null, shop = null, product = false, post = false, code = '' }) {
   const current = (key) => (pageKey === key ? (post ? 'true' : 'page') : key === 'carte' && (product || MENU_SECTION.includes(pageKey)) ? 'true' : undefined)
   const s = t(locale)
   const answers = (key, l) => !served || served[l]?.has(key)
   const toPath = (url) => (url && url.startsWith(SITE_ORIGIN) ? url.slice(SITE_ORIGIN.length) || '/' : null)
-  const switchTo = (l) => toPath(alternates?.[HTML_LANG[l]]) || (pageKey && answers(pageKey, l) && pathFor(pageKey, l)) || (answers('home', l) && pathFor('home', l)) || null
+  const samePage = (l) => toPath(alternates?.[HTML_LANG[l]]) || (pageKey && answers(pageKey, l) && pathFor(pageKey, l)) || null
+  const switchTo = (l) => (samePage(l) ? `${samePage(l)}${code ? `?${code}` : ''}` : (answers('home', l) && pathFor('home', l)) || null)
   const others = LOCALES.filter((l) => l !== locale && localeEnabled(l)).map((l) => ({ l, href: switchTo(l) })).filter((o) => o.href)
   const order = answers('commander', locale) ? pathFor('commander', locale) : null
   const visit = answers('nous-trouver', locale) ? pathFor('nous-trouver', locale) : null

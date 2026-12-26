@@ -7,13 +7,14 @@ import { payloadClient } from '@/lib/data'
 import { localParts, dayOf } from '@/lib/studio/time'
 import { decodeBox } from '@/lib/ordering/box'
 import { productLine, lineBlockers } from '@/lib/ordering/lines'
-import { bookableDays, dayAvailability, earliestReady } from '@/lib/ordering/availability'
+import { bookableDays, dayAvailability } from '@/lib/ordering/availability'
 import { closestWindows } from '@/lib/ordering/slots'
 import { engineContext } from '@/lib/ordering/context'
 import { orderTotals, totalsRows } from '@/lib/ordering/totals'
 import { errorText } from '@/lib/ordering/errors'
 import { longDayLabel, windowLabel } from '@/lib/ordering/labels'
 import { boxPath, checkoutPath, thanksPath, orderPath, termsPath, Q } from '@/lib/ordering/paths'
+import { checkoutKey } from '@/lib/ordering/cookies'
 import { openInBrowserHref } from '@/lib/ordering/iab'
 import { paymentMode } from '@/lib/payments/provider'
 import { paymentOptions } from '@/lib/payments/settings'
@@ -30,6 +31,7 @@ import { orderingCopy } from './copy'
 import { requestContext } from './server'
 import { Field, CheckboxField, ErrorSummary, describedBy } from './Field'
 import { MessagePreview } from './MessagePreview'
+import { KeepMessages } from './KeepMessages'
 import { CopyLink } from './CopyLink'
 import { StripePayment } from './StripePayment'
 import { Steps } from './Steps'
@@ -135,6 +137,18 @@ function Hidden({ fields }) {
     .map(([name, value]) => <input key={name} type="hidden" name={name} value={value} />)
 }
 
+// The way out of a screen that cannot sell: the shop's number.
+function CallShop({ business, locale }) {
+  if (!business?.phoneDisplay) return null
+  return (
+    <p>
+      <a href={`tel:${business.phone}`}>
+        <KeepPhone text={orderingCopy(locale).thanks.call(business.phoneDisplay)} phone={business.phoneDisplay} />
+      </a>
+    </p>
+  )
+}
+
 function BackLink({ href, children }) {
   return (
     <p className="back-link">
@@ -147,7 +161,11 @@ function BackLink({ href, children }) {
 }
 
 // ---------------------------------------------------------------- « Ma boîte »
-export async function BoxTemplate({ locale, shop, query = {} }) {
+// « Continuer » and every « Enregistrer le message » send one form (NEXT), whatever is typed and not saved included: a
+// message on the cake is never lost on the way to the checkout.
+const NEXT = 'boite-suite'
+
+export async function BoxTemplate({ locale, business, query = {} }) {
   const s = orderingCopy(locale)
   const c = s.box
   const ctx = await requestContext()
@@ -186,6 +204,8 @@ export async function BoxTemplate({ locale, shop, query = {} }) {
   const days = avail.days
   const shown = all ? days : days.slice(0, 8)
   const selected = days.find((d) => d.date === wantedDay) || days[0] || null
+  const wantedStart = one(query[Q.window])
+  const firstStart = selected?.windows.some((w) => w.start === wantedStart) ? wantedStart : selected?.windows[0].start
   let totals = null
   if (!rows.some((r) => r.blockers.some((b) => ['price_missing', 'tax_class_pending', 'tax_weight_missing', 'product_missing', 'variant_missing'].includes(b)))) {
     try {
@@ -235,16 +255,17 @@ export async function BoxTemplate({ locale, shop, query = {} }) {
                 </div>
                 {/* Under the whole line: quantity (« − 1 + » once the script runs) and its update, remove, the message. */}
                 <div className="box-line-forms">
-                  <form method="post" action="/svc/boite/" className="box-qty-form">
-                    <Hidden fields={{ action: 'set', line: i, token, locale, jour: keepDay }} />
+                  {/* The quantity belongs to « Continuer »'s form, as the message does: a quantity changed and not
+                      updated is never ordered as it was. */}
+                  <div className="box-qty-form">
                     <div className="field">
                       <label htmlFor={`qty-${i}`}>{c.qty}</label>
-                      <QtyStepper id={`qty-${i}`} defaultValue={line.qty} labels={{ less: k.less, more: k.more }} />
+                      <QtyStepper id={`qty-${i}`} name={`qty-${i}`} form={NEXT} defaultValue={line.qty} labels={{ less: k.less, more: k.more }} />
                     </div>
-                    <button type="submit" className="btn btn-quiet btn-small">
+                    <button type="submit" form={NEXT} name="action" value="messages" className="btn btn-quiet btn-small">
                       {c.update}
                     </button>
-                  </form>
+                  </div>
                   <form method="post" action="/svc/boite/" className="box-remove-form">
                     <Hidden fields={{ action: 'remove', line: i, token, locale, jour: keepDay }} />
                     <button type="submit" className="link-button">
@@ -253,24 +274,24 @@ export async function BoxTemplate({ locale, shop, query = {} }) {
                     </button>
                   </form>
                   {line.messageMax > 0 && (
-                    <form method="post" action="/svc/boite/" className="message-form">
-                      <Hidden fields={{ action: 'set', line: i, token, locale, jour: keepDay, qty: line.qty }} />
+                    <div className="message-form">
                       <div className="field-with-preview">
                         <div className="field">
                           <label htmlFor={`msg-${i}`}>{c.messageLabel(line.messageMax)}</label>
-                          <input id={`msg-${i}`} name="message" type="text" maxLength={line.messageMax} defaultValue={item.message} autoComplete="off" />
+                          <input id={`msg-${i}`} name={`message-${i}`} form={NEXT} type="text" maxLength={line.messageMax} defaultValue={item.message} autoComplete="off" />
                         </div>
                         <MessagePreview inputId={`msg-${i}`} initial={item.message} caption={s.request.preview} max={line.messageMax} />
                       </div>
-                      <button type="submit" className="btn btn-quiet btn-small">
+                      <button type="submit" form={NEXT} name="action" value="messages" className="btn btn-quiet btn-small">
                         {c.saveMessage}
                       </button>
-                    </form>
+                    </div>
                   )}
                 </div>
               </li>
             ))}
           </ul>
+          <KeepMessages form={NEXT} />
         </section>
 
         <section aria-labelledby="boite-total" className="box-summary summary-card">
@@ -284,6 +305,7 @@ export async function BoxTemplate({ locale, shop, query = {} }) {
           {days.length ? (
             <>
               <p className="field-hint">{c.dayHint}</p>
+              {avail.ready?.bulk && <p className="field-hint">{c.bulk(avail.ready.bulk)}</p>}
               <ul className="chips day-chips">
                 {shown.map((d) => {
                   const p = dayParts(d.date, locale)
@@ -308,18 +330,24 @@ export async function BoxTemplate({ locale, shop, query = {} }) {
               <CurrentChip within=".box-days" list=".day-chips" current='[aria-current="true"]' />
             </>
           ) : (
-            <p className="notice">
-              {c.noDays} {errorText(avail.reason, locale)}
-            </p>
+            <div className="notice">
+              <p>
+                {c.noDays} {['capacity_full', 'windows_full'].includes(avail.reason) ? c.allFull : errorText(avail.reason, locale)}
+              </p>
+              <CallShop business={business} locale={locale} />
+              {/* No day to go on with: the messages can still be saved. */}
+              <form method="post" action="/svc/boite/" id={NEXT}>
+                <Hidden fields={{ token, locale }} />
+              </form>
+            </div>
           )}
         </section>
 
         {selected && (
           <section aria-labelledby="boite-heure" className="window-chips">
             <h2 id="boite-heure">{c.windowTitle(longDayLabel(selected.date, locale))}</h2>
-            <form method="get" action={checkoutPath(locale)}>
-              <input type="hidden" name="boite" value={token} />
-              <input type="hidden" name={Q.day} value={selected.date} />
+            <form method="post" action="/svc/boite/" id={NEXT}>
+              <Hidden fields={{ token, locale, [Q.day]: selected.date }} />
               <fieldset>
                 <legend className="field-hint">{c.windowHint}</legend>
                 {partsOfDay(selected.windows).map(([part, list]) => (
@@ -334,7 +362,7 @@ export async function BoxTemplate({ locale, shop, query = {} }) {
                     <ul className="chips" aria-labelledby={`plages-${part}`}>
                       {list.map(({ w, i }) => (
                         <li key={w.start}>
-                          <input type="radio" id={`plage-${i}`} name={Q.window} value={w.start} required defaultChecked={i === 0} />
+                          <input type="radio" id={`plage-${i}`} name={Q.window} value={w.start} required defaultChecked={w.start === firstStart} />
                           <label className="chip" htmlFor={`plage-${i}`}>
                             {clock(w.start, locale)}
                             {/* Scarcity only when it is real and close (02 §7): live count, last places only. */}
@@ -353,7 +381,7 @@ export async function BoxTemplate({ locale, shop, query = {} }) {
               </fieldset>
               <div className="box-continue">
                 {totals && <p className="box-continue-total">{c.totalLine(money(totals.totalCents, locale))}</p>}
-                <button type="submit" className="btn btn-primary">
+                <button type="submit" name="action" value="continuer" className="btn btn-primary">
                   {c.continue}
                   <Icon name="arrow" size={20} />
                 </button>
@@ -404,16 +432,26 @@ async function ReviewStep({ locale, business, box, day, start }) {
   const back = `${boxPath(locale, box)}${ISO_DAY.test(day || '') ? `?${Q.day}=${day}` : ''}`
   const draft = ctx.checkoutDraft || {}
   const values = draft.v || {}
-  const errors = (draft.e || []).map((e) => ({ ...e, field: e.field && ['firstName', 'lastName', 'email', 'phone', 'terms', 'frenchFirst', 'allergyNote'].includes(e.field) ? `c-${e.field}` : null, text: errorText(e.code, locale) }))
+  // The errors belong to the box, the day and the time they were sent for; what the customer typed is kept for any other.
+  const sent = draft.k === checkoutKey(box, day, start) ? draft.e || [] : []
+  const errors = sent.map((e) => ({ ...e, field: e.field && ['firstName', 'lastName', 'email', 'phone', 'terms', 'frenchFirst', 'allergyNote'].includes(e.field) ? `c-${e.field}` : null, text: s.errors[e.code] || errorText(e.code, locale) }))
   const err = (f) => errors.find((e) => e.field === `c-${f}`)?.text
-  const slotError = (draft.e || []).find((e) => e.field === 'pickup')
+  // Health data never travels in the draft cookie: a note that was typed has to be written again, and the page says so.
+  const noteError = err('allergyNote') || (draft.a ? c.allergyAgain : undefined)
+  if (draft.a && errors.length) errors.push({ field: 'c-allergyNote', text: c.allergyAgain })
+  const slotError = sent.find((e) => e.field === 'pickup')
 
   let slot = null
   let alternatives = []
+  let nextDay = null
+  let reason = 'pickup_required'
   if (!blockers.length && ISO_DAY.test(day || '')) {
-    const d = dayAvailability(lines, ectx.shop, day, { now, pools: ectx.pools, usage: ectx.usage, ready: earliestReady(lines, ectx.shop, now) })
+    const engine = { now, pools: ectx.pools, usage: ectx.usage }
+    const d = dayAvailability(lines, ectx.shop, day, engine)
+    reason = d.reason || 'slot_taken'
     slot = d.windows.find((w) => w.start === start) || null
     if (!slot) alternatives = closestWindows(d.windows, start || '00:00')
+    if (!slot && !alternatives.length) nextDay = bookableDays(lines, ectx.shop, { ...engine, limit: 1 }).days[0]?.date || null
   }
   let totals = null
   try {
@@ -441,7 +479,7 @@ async function ReviewStep({ locale, business, box, day, start }) {
             <p>{[...new Set(blockers)].map((b) => errorText(b, locale)).join(' ')}</p>
           ) : (
             <>
-              <p>{errorText(slotError?.code && slotError.code !== 'slot_taken' ? slotError.code : 'slot_taken', locale)}</p>
+              <p>{errorText(slotError?.code || reason, locale)}</p>
               {alternatives.length > 0 && (
                 <p className="alternatives">
                   {c.alternatives}{' '}
@@ -453,9 +491,15 @@ async function ReviewStep({ locale, business, box, day, start }) {
                   ))}
                 </p>
               )}
+              {nextDay && (
+                <p className="alternatives">
+                  {c.nextDay} <a href={`${boxPath(locale, box)}?${Q.day}=${nextDay}#boite-heure`}>{longDayLabel(nextDay, locale)}</a>
+                </p>
+              )}
               <p>
                 <a href={back}>{c.back}</a>
               </p>
+              {!slot && !alternatives.length && !nextDay && <CallShop business={business} locale={locale} />}
             </>
           )}
         </div>
@@ -557,8 +601,8 @@ async function ReviewStep({ locale, business, box, day, start }) {
                 </span>
                 {c.allergyTitle}
               </legend>
-              <Field id="c-allergyNote" label={c.allergy} hint={c.allergyHint} error={err('allergyNote')}>
-                <textarea id="c-allergyNote" name="allergyNote" rows={3} maxLength={500} aria-describedby={describedBy('c-allergyNote', { hint: true, error: err('allergyNote') })} />
+              <Field id="c-allergyNote" label={c.allergy} hint={c.allergyHint} error={noteError}>
+                <textarea id="c-allergyNote" name="allergyNote" rows={3} maxLength={500} aria-describedby={describedBy('c-allergyNote', { hint: true, error: noteError })} />
               </Field>
               <p className="small">
                 <KeepPhone text={c.allergyCall(business?.phoneDisplay)} phone={business?.phoneDisplay} />

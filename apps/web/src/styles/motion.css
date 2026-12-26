@@ -224,7 +224,8 @@ html.cv-enter body::after {
    (animation-timeline: view(inline); Chrome 115, Safari 26, Firefox 159). Older browsers keep a plain swipe rail. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .turntable-item {
+    /* Two classes: the display is a .rail too, and the rail's own effect (section 5, .rail > li) must not replace its turn. */
+    .turntable-rail > .turntable-item {
       animation: cv-turn linear both;
       animation-timeline: view(inline);
     }
@@ -233,15 +234,12 @@ html.cv-enter body::after {
 @keyframes cv-turn {
   0% {
     transform: rotateY(48deg) translateZ(-160px) scale(0.82);
-    opacity: 0.45;
   }
   50% {
     transform: none;
-    opacity: 1;
   }
   100% {
     transform: rotateY(-48deg) translateZ(-160px) scale(0.82);
-    opacity: 0.45;
   }
 }
 
@@ -638,20 +636,6 @@ html.cv-enter body::after {
 .atelier-wiz-head h3 {
   scroll-margin-block-start: calc(var(--sticky-top, 4rem) + 1rem);
 }
-.atelier-done {
-  text-align: center;
-}
-.atelier-done p {
-  color: var(--ink-soft);
-}
-.atelier-recap {
-  text-align: left;
-  background: var(--paper-blush);
-  border: 1.5px dashed var(--caramel);
-  border-radius: var(--radius);
-  padding: var(--space-2);
-  margin-block: var(--space-2);
-}
 /* The drawing: each choice re-draws its part with a small, satisfying motion. */
 .sk-line {
   fill: none;
@@ -721,9 +705,6 @@ html.cv-enter body::after {
   fill: none;
   stroke: var(--caramel);
   stroke-width: 1.5;
-}
-.sk-bounce {
-  animation: cv-bounce 0.5s var(--ease-whip);
 }
 @keyframes cv-bounce {
   40% {
@@ -1041,8 +1022,10 @@ html.cv-enter body::after {
       animation-range: entry 0% cover 38%;
     }
 
-    /* Cards and blocks rise a little and settle (the ones Motion.js already reveals are left to it). */
-    :is(.card, .info-card, .ready-card, .menu-family, .summary-card, .form-group, .sizes, .allergen-block, .atelier, .order-request .request-head):not([data-reveal], [data-reveal] *, [data-reveal-stagger] *) {
+    /* Cards and blocks rise a little and settle (the ones Motion.js already reveals are left to it). Never the block a
+       link points to (/commander/#demande): the browser lines its title up first, and the rise then slid it under the
+       header. */
+    :is(.card, .info-card, .ready-card, .menu-family, .summary-card, .form-group, .sizes, .allergen-block, .atelier, .order-request .request-head):not([data-reveal], [data-reveal] *, [data-reveal-stagger] *, :has(:target)) {
       animation: cv-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 30%;
@@ -1368,7 +1351,7 @@ html.cv-enter body::after {
   html.cv-enter body::after {
     display: none;
   }
-  .turntable-item,
+  .turntable-rail > .turntable-item,
   .flavour,
   .flavour-bob,
   .hero h1,
@@ -1392,7 +1375,6 @@ html.cv-enter body::after {
   .order-request[data-wiz] .order-form .is-wiz-on,
   .sk-drop,
   .sk-msg,
-  .sk-bounce,
   .atelier-candle.is-lit::after,
   .atelier-sprinkles,
   .atelier-burst i {

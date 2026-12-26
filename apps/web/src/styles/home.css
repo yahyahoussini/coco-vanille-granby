@@ -581,48 +581,6 @@
   white-space: nowrap;
 }
 
-/* « En bref » is one card at every width: the fade and « Lire la suite » stay inside it (ReadMore, site.css). Closed,
-   it shows its title and the first two lines: the height is the title's line, the air under it and two lines of a fact
-   (the box takes the facts' type, so 1lh, which the fade uses, is exactly one of their lines). */
-
-.intro-facts {
-  --clamp-height: calc(var(--step-1) * 1.1 + 0.8rem + 2lh);
-  padding: var(--card-pad) var(--card-pad) 0.75rem;
-  background: var(--paper-raised);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-soft);
-}
-
-.intro-facts .clamp-body {
-  font-size: 0.9375rem;
-  line-height: 1.55;
-}
-
-.intro-facts .read-more {
-  margin-block-start: 0.25rem;
-}
-
-.intro-facts .key-facts {
-  max-inline-size: none;
-  margin: 0;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.intro-facts .key-facts li {
-  padding-block: 0.55rem;
-  font-size: 0.9375rem;
-  line-height: 1.55;
-}
-
-.intro-facts .key-facts li::before {
-  inset-block-start: 0.8rem;
-}
-
 .services-grid {
   list-style: none;
   padding: 0;

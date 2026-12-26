@@ -4,6 +4,8 @@
 // first), else null. Pure and serialisable (a server component hands it to the client widget); node --test.
 import { pathFor } from '../routes.js'
 import { normalizePhone, phoneDisplay } from '../ordering/customer.js'
+import { liveChannels } from '../messaging/senders.js'
+import { replyBy } from './validate.js'
 import { hoursSummary, pillSchedule, upcomingSpecialDays } from '../../components/site/hours.js'
 
 const LOCALES = ['fr', 'en', 'es']
@@ -21,7 +23,7 @@ function addressLine(address = {}, locale) {
 
 const active = (g, now) => Boolean(g?.active) && (!g.until || new Date(g.until).getTime() > new Date(now).getTime())
 
-export function chatFacts({ business = {}, shop = {}, locale = 'fr', served = null, now = new Date() } = {}) {
+export function chatFacts({ business = {}, shop = {}, locale = 'fr', served = null, now = new Date(), channels = liveChannels() } = {}) {
   const l = LOCALES.includes(locale) ? locale : 'fr'
   const b = business || {}
   const s = shop || {}
@@ -50,6 +52,8 @@ export function chatFacts({ business = {}, shop = {}, locale = 'fr', served = nu
     mobileDisplay: mobile && mobileDisplay ? mobileDisplay : null,
     facebook: facebook ? facebook.url : null,
     orderingOpen: Boolean(s.ordering?.enabled) && !active(s.onlinePause, now),
+    // How a reply may also leave: 'both', 'sms', 'email' or null. Known when the page is made, so it stays cacheable.
+    replyBy: replyBy(channels),
     links: {
       order,
       cake: order ? `${order}#demande` : null,

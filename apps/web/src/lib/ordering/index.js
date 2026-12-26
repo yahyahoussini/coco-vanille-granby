@@ -1,4 +1,4 @@
-// The ordering engine's public surface for Studio (admin.cocovanillegranby.com) and other server code.
+// The ordering engine's public surface for Studio (admin.cocovanille.ca) and other server code.
 // Everything here runs on the server with the Payload Local API; callers check the staff role first
 // (createOrder and sendQuote also refuse a `req` whose user is not staff).
 export { createOrder, sendQuote, availableWindows, availableDays, capacityOn, offerStates, HOLD_MINUTES } from './create-order.js'

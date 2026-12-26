@@ -7,7 +7,7 @@ import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { PAGES } from '../../src/lib/routes.js'
-import { gatePages, siteConfig, normalizeHref, internalLinks, sitemapPaths, markersIn, classifyAudit, linkFails, ownerTodo, todoMarkdown } from '../gate-lib.mjs'
+import { gatePages, siteConfig, asSite, normalizeHref, internalLinks, sitemapPaths, markersIn, classifyAudit, linkFails, ownerTodo, todoMarkdown } from '../gate-lib.mjs'
 
 const GUARDED = '<meta name="robots" content="noindex, follow"/><h1>[[FACT NEEDED: titre de la page]]</h1>'
 const BAKERY = '<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Bakery","name":"Pâtisserie Coco Vanille","address":{"@type":"PostalAddress"}}]}</script>'
@@ -57,6 +57,13 @@ test('internalLinks and sitemapPaths', () => {
   assert.deepEqual(sitemapPaths(xml), ['/', '/en/menu/'])
 })
 
+test('a server on a test address is read as the live site; the live site is read as it is', () => {
+  const page = (origin) => `<link rel="canonical" href="${origin}/carte/"/><loc>${origin}/en/menu/</loc>`
+  for (const base of ['http://localhost:3000', 'https://staging.cocovanillegranby.com']) assert.equal(asSite(page(base), base), page('https://cocovanille.ca'))
+  // A live page that names another address stays wrong.
+  assert.equal(asSite(page('http://localhost:3000'), 'https://cocovanille.ca'), page('http://localhost:3000'))
+})
+
 test('markersIn lists each distinct marker once', () => {
   assert.deepEqual(markersIn('<p>[[FACT NEEDED: prix]] et [[FACT NEEDED: prix]] puis [[FACT NEEDED: portions]]</p>'), ['[[FACT NEEDED: prix]]', '[[FACT NEEDED: portions]]'])
   assert.deepEqual(markersIn('<p>rien</p>'), [])
@@ -78,6 +85,17 @@ test('classifyAudit: only marker-explained FAILs pass', () => {
   // No exception left for the business node: tools/audit.mjs recognises Bakery itself (test below).
   assert.deepEqual(real.map((f) => f.where), ['/carte/', '/carte/', '/carte/', '/', '/faq/', 'site'])
   assert.deepEqual(real.slice(0, 3).map((f) => f.message), ['content page is noindex', 'missing meta description', 'img without alt: /media/a.avif'])
+})
+
+test('classifyAudit: a French-only article and simple products that look alike are known; the same elsewhere is a defect', () => {
+  const alike = (a, b) => `near-duplicate pages (89% shared text once digits and place names are removed): ${a} ↔ ${b} — doorway-page pattern`
+  const report = {
+    pages: ['/journal/histoire-paris-brest/', '/journal/', '/faq/'].map((path) => ({ path, fails: ['bilingual site but no hreflang alternates'] })),
+    site: { fails: [alike('/pains-baguettes/baguette/', '/viennoiseries/croissant/'), alike('/en/bread/baguette/', '/en/bread/harcha/'), alike('/prix/', '/carte/'), alike('/gateaux/', '/gateaux/buche-au-sapin/')] },
+  }
+  const { known, real } = classifyAudit(report, {}, PAGES)
+  assert.deepEqual(known.map((f) => f.where), ['/journal/histoire-paris-brest/', 'site', 'site'])
+  assert.deepEqual(real.map((f) => f.where), ['/journal/', '/faq/', 'site', 'site'])
 })
 
 test('classifyAudit: a marker does not excuse a real defect on the same page', () => {

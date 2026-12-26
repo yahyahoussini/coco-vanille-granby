@@ -7,16 +7,15 @@ import { localParts, addDays } from './studio/time.js'
 export const BAKERY_ID = `${SITE_ORIGIN}/#bakery`
 export const WEBSITE_ID = `${SITE_ORIGIN}/#website`
 
+// A node left with nothing but its type says nothing.
+const says = (v) => !(v && typeof v === 'object') || (Array.isArray(v) ? v.length > 0 : Object.keys(v).some((k) => k !== '@type'))
 const clean = (obj) => {
   if (Array.isArray(obj)) return obj.map(clean).filter((v) => v !== undefined)
   if (obj && typeof obj === 'object') {
     const out = {}
     for (const [k, v] of Object.entries(obj)) {
       const c = clean(v)
-      if (c === undefined) continue
-      if (Array.isArray(c) && c.length === 0) continue
-      if (c && typeof c === 'object' && !Array.isArray(c) && Object.keys(c).length === 0) continue
-      out[k] = c
+      if (c !== undefined && says(c)) out[k] = c
     }
     return out
   }
@@ -171,7 +170,10 @@ const AVAILABILITY = {
 const DATED = ['https://schema.org/BackOrder', 'https://schema.org/PreOrder']
 
 export function productNode({ product, url, imageUrls = [], offer = null }) {
-  const availability = offer?.schemaAvailability || AVAILABILITY[product.availability] || AVAILABILITY.instock
+  // Pre-orders closed but in today's display case (the last Yule logs): the page says « Au comptoir » (site/offer.js
+  // atCounter), and so does the offer.
+  const lastOnes = offer?.reason === 'season_closed' && product.vitrine
+  const availability = (lastOnes && 'https://schema.org/InStoreOnly') || offer?.schemaAvailability || AVAILABILITY[product.availability] || AVAILABILITY.instock
   const starts = offer ? (DATED.includes(availability) && offer.availabilityDate) || undefined : ['backorder', 'preorder'].includes(product.availability) ? product.availabilityDate : undefined
   // A price the owner has not checked yet stays on the page, marked « indicatif », and out of the structured data.
   const offers = (product.priceEstimated ? [] : product.variants || [])
@@ -186,6 +188,10 @@ export function productNode({ product, url, imageUrls = [], offer = null }) {
       url,
       seller: { '@id': BAKERY_ID },
     }))
+  // No confirmed price, or no photo of the shop's own (an illustration is never given as the product's): Google reports a
+  // Product without its offer or its image as invalid. A MenuItem requires neither and still says what the shop makes, with
+  // its price when there is one; the Product comes back by itself with the price and the photo.
+  if (!offers.length || !imageUrls.length) return { '@type': 'MenuItem', '@id': `${url}#product`, name: product.title, description: product.summary, url, image: imageUrls, offers: offers.length ? offers : undefined }
   return {
     '@type': 'Product',
     '@id': `${url}#product`,

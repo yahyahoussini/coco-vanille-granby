@@ -14,11 +14,12 @@ const dayShort = (iso, l) => {
 const call = { fr: (p) => (p ? `appelez le ${p}` : 'appelez la boutique'), en: (p) => (p ? `call ${p}` : 'call the shop'), es: (p) => (p ? `llame al ${p}` : 'llame a la tienda') }
 
 const T = {
-  // Fermeture exceptionnelle: the customer chooses a new date or a refund; Studio never moves the pickup (G12).
+  // Fermeture exceptionnelle: the customer chooses a new date or cancels; Studio never moves the pickup (G12). No word of a
+  // refund: most orders are paid at pickup (the cancel screen shows the refund step when an order was paid).
   closure: {
-    fr: (d) => `Coco Vanille : fermé le ${d.day}. Commande ${d.number} : ${call.fr(d.phone)} pour une autre date ou un remboursement. ${STOP.fr}`,
-    en: (d) => `Coco Vanille: closed ${d.day}. Order ${d.number}: ${call.en(d.phone)} for another date or a refund. ${STOP.en}`,
-    es: (d) => `Coco Vanille: cerrado el ${d.day}. Pedido ${d.number}: ${call.es(d.phone)} para otra fecha o un reembolso. ${STOP.es}`,
+    fr: (d) => `Coco Vanille : fermé le ${d.day}. Commande ${d.number} : ${call.fr(d.phone)} pour changer la date ou annuler. ${STOP.fr}`,
+    en: (d) => `Coco Vanille: closed ${d.day}. Order ${d.number}: ${call.en(d.phone)} to change the date or cancel. ${STOP.en}`,
+    es: (d) => `Coco Vanille: cerrado el ${d.day}. Pedido ${d.number}: ${call.es(d.phone)} para cambiar la fecha o cancelar. ${STOP.es}`,
   },
   other_slot: {
     fr: (d) => `Coco Vanille : pour la commande ${d.number}, pouvons-nous changer l'heure de cueillette? ${call.fr(d.phone).replace(/^a/, 'A')}. ${STOP.fr}`,

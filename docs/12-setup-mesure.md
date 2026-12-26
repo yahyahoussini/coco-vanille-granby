@@ -6,7 +6,7 @@ Rédigé le jeudi 29 octobre 2026. Ce document liste les réglages exacts : Sear
 
 Liens : [docs/02](02-rythme-hebdo.md) (quand on lit quoi), [docs/07](07-rapport-mensuel.md) (le rapport), [docs/13 A20 et A37 à A40](13-taches-humaines.md) (les tâches à faire à la main).
 
-**Pendant l'adresse temporaire (depuis le 1er novembre 2026).** Le site tourne d'abord sur le serveur partagé de l'agence, à une adresse `cocovanille.<ip>.sslip.io` marquée « ne pas indexer » (`X-Robots-Tag: noindex, nofollow, noarchive` sur chaque réponse, [infra/README.md](../infra/README.md), « Shared server on a temporary address »; [docs/22](22-acces-et-premiers-pas.md)). Rien de ce document ne s'y mesure : aucune propriété Search Console ni Bing pour cette adresse, aucun plan du site soumis, aucun avis IndexNow, aucune balise GA4, aucun lien depuis la fiche Google. Ce qui peut se faire avant la mise en ligne : vérifier Search Console (propriété « Domaine ») et Bing Webmaster Tools par l'enregistrement TXT **dès que `cocovanillegranby.com` est enregistré** (il ne l'est pas le 1er novembre 2026 : réponse 404 du registre RDAP de Verisign), avant même que le site y réponde. Le jour du passage au vrai domaine : redirection 301 de l'adresse temporaire ([docs/18 §2](18-redirections.md)), plan du site soumis, « Demander l'indexation » sur l'accueil.
+**État au 23 décembre 2026.** Le site est en ligne sur cocovanille.ca : propriété Search Console vérifiée, plan du site soumis, accueil et page des gâteaux personnalisés dans l'index. Le reste de ce paragraphe décrit la période de l'adresse temporaire, terminée. **Pendant l'adresse temporaire (depuis le 1er novembre 2026).** Le site tourne d'abord sur le serveur partagé de l'agence, à une adresse `cocovanille.<ip>.sslip.io` marquée « ne pas indexer » (`X-Robots-Tag: noindex, nofollow, noarchive` sur chaque réponse, [infra/README.md](../infra/README.md), « Shared server on a temporary address »; [docs/22](22-acces-et-premiers-pas.md)). Rien de ce document ne s'y mesure : aucune propriété Search Console ni Bing pour cette adresse, aucun plan du site soumis, aucun avis IndexNow, aucune balise GA4, aucun lien depuis la fiche Google. Ce qui peut se faire avant la mise en ligne : vérifier Search Console (propriété « Domaine ») et Bing Webmaster Tools par l'enregistrement TXT **dès que `cocovanillegranby.com` est enregistré** (il ne l'est pas le 1er novembre 2026 : réponse 404 du registre RDAP de Verisign), avant même que le site y réponde. Le jour du passage au vrai domaine : redirection 301 de l'adresse temporaire ([docs/18 §2](18-redirections.md)), plan du site soumis, « Demander l'indexation » sur l'accueil.
 
 ## 0. La règle du consentement (Loi 25), avant tout outil de mesure
 
@@ -27,16 +27,16 @@ Texte de bannière proposé (adapté de [research/07 §7](../research/07-legal-q
 
 ## 1. Google Search Console
 
-1. **Ajouter la propriété « Domaine »** `cocovanillegranby.com` (elle couvre http, https, www et les sous-domaines). Vérification par un enregistrement TXT chez l'hébergeur DNS (la ligne est prévue dans le tableau DNS de [infra/README.md](../infra/README.md)).
+1. **Ajouter la propriété « Domaine »** `cocovanille.ca` (fait en décembre 2026) (elle couvre http, https, www et les sous-domaines). Vérification par un enregistrement TXT chez l'hébergeur DNS (la ligne est prévue dans le tableau DNS de [infra/README.md](../infra/README.md)).
 2. **Utilisateurs** : le compte Google de l'entreprise est propriétaire ; l'agence est utilisateur complet ; le compte de service des scripts aussi (§7).
-3. **Plan du site** : soumettre `https://cocovanillegranby.com/sitemap.xml`. Il ne contient que les pages publiées : il est vide tant que la garde de publication ne laisse passer aucune page.
+3. **Plan du site** : soumettre `https://cocovanille.ca/sitemap.xml`. Il ne contient que les pages publiées : il est vide tant que la garde de publication ne laisse passer aucune page.
 4. **Paramètres › contrôle de l'IA générative de la recherche** : laisser « Inclure ». « Exclure » coupe tout trafic et toute impression venant des fonctions d'IA de Google ([research/06 (e)](../research/06-seo-aeo-geo-2026-verified.md)). Contrôle chaque premier vendredi du mois.
 5. **Performances › IA générative** : lancé le 3 juin 2026 ; des **impressions seulement** dans l'Aperçu IA, le Mode IA et Discover, par page, pays, appareil et date ; ni clics ni requêtes ([Google Search Central](https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports), via research/06). Noter la valeur de départ. Sa disponibilité pour tous les sites est contestée : l'autotest T4 tranche ([research/06 §4](../research/06-seo-aeo-geo-2026-verified.md)).
 6. **Inspection de l'URL › « Demander l'indexation »** : l'accueil, puis chaque nouvelle page.
 7. **Préférences de courriel** : toutes les alertes activées (actions manuelles, problèmes de sécurité), pour le propriétaire et pour l'agence.
 8. **Propriétés de plateforme** : Instagram (et YouTube quand la chaîne existera), annoncées le 7 juillet 2026 selon des sources secondaires ([research/12 D6](../research/12-plan-review.md)) : à confirmer dans la console.
 
-À lire sans se tromper : on filtre toujours sur `https://cocovanillegranby.com/` (la préproduction et Coco Studio sont exclus de l'index) et sur les questions suivies avant de lire une position moyenne (référence rank-first 10 §5).
+À lire sans se tromper : on filtre toujours sur `https://cocovanille.ca/` (la préproduction et Coco Studio sont exclus de l'index) et sur les questions suivies avant de lire une position moyenne (référence rank-first 10 §5).
 
 ## 2. Bing Webmaster Tools, IndexNow et Bing Places
 
@@ -44,15 +44,15 @@ Bing compte pour environ une recherche sur dix au Canada (StatCounter, mai à se
 
 1. **Ajouter le site** en l'**important depuis Search Console** (vérification en un clic).
 2. **Soumettre le plan du site.**
-3. **IndexNow** (un signal qui avertit Bing, Yandex, Naver, Seznam et Yep qu'une page a changé ; Google ne l'utilise pas, [research/06 (h)](../research/06-seo-aeo-geo-2026-verified.md)) : la clé est la variable `INDEXNOW_KEY` du `.env` de production (vide en préproduction, qui n'avertit jamais personne). **À brancher :** le site ne sert pas encore le fichier `https://cocovanillegranby.com/<clé>.txt`, sans lequel IndexNow répond 403, et n'avertit pas encore à la publication. D'ici là : soumission des adresses dans Bing Webmaster Tools. Ensuite : `node tools/indexnow.mjs --key <clé> https://cocovanillegranby.com/<page>/` (réponse attendue : 200 ou 202).
-4. **Vérifier** `site:cocovanillegranby.com` dans Bing quelques jours après la mise en ligne.
-   - **Les autres index des moteurs d'IA** (couche 14) : Claude cherche avec Brave Search et Perplexity a son propre index (référence rank-first 08, couche 14.2a). Après la mise en ligne, chaque vendredi avec le contrôle de Bing ([docs/02 §7](02-rythme-hebdo.md)) : `site:cocovanillegranby.com` sur search.brave.com, et dans Perplexity la question « Quelles pages de cocovanillegranby.com connais-tu? » (nouvelle conversation, sans connexion). Noter le nombre de pages trouvées, la date et le moteur dans le rapport du lundi, à côté de Google et de Bing. Zéro page après deux semaines en ligne : vérifier que `crawler-access.mjs` laisse passer PerplexityBot et que les journaux montrent son passage (§5).
+3. **IndexNow** (un signal qui avertit Bing, Yandex, Naver, Seznam et Yep qu'une page a changé ; Google ne l'utilise pas, [research/06 (h)](../research/06-seo-aeo-geo-2026-verified.md)) : la clé est la variable `INDEXNOW_KEY` du `.env` de production (vide en préproduction, qui n'avertit jamais personne). **À brancher :** le site ne sert pas encore le fichier `https://cocovanille.ca/<clé>.txt`, sans lequel IndexNow répond 403, et n'avertit pas encore à la publication. D'ici là : soumission des adresses dans Bing Webmaster Tools. Ensuite : `node tools/indexnow.mjs --key <clé> https://cocovanille.ca/<page>/` (réponse attendue : 200 ou 202).
+4. **Vérifier** `site:cocovanille.ca` dans Bing quelques jours après la mise en ligne.
+   - **Les autres index des moteurs d'IA** (couche 14) : Claude cherche avec Brave Search et Perplexity a son propre index (référence rank-first 08, couche 14.2a). Après la mise en ligne, chaque vendredi avec le contrôle de Bing ([docs/02 §7](02-rythme-hebdo.md)) : `site:cocovanille.ca` sur search.brave.com, et dans Perplexity la question « Quelles pages de cocovanille.ca connais-tu? » (nouvelle conversation, sans connexion). Noter le nombre de pages trouvées, la date et le moteur dans le rapport du lundi, à côté de Google et de Bing. Zéro page après deux semaines en ligne : vérifier que `crawler-access.mjs` laisse passer PerplexityBot et que les journaux montrent son passage (§5).
 5. **AI Performance** (aperçu public annoncé le 10 février 2026) : les citations dans Copilot, les résumés d'IA de Bing et certains partenaires ; les requêtes d'ancrage (« grounding queries ») ; **un échantillon**, exportable en CSV seulement ([Microsoft Bing Webmaster blog](https://blogs.bing.com/webmaster/February-2026/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview), via research/06 (f)). Lecture chaque lundi, export chaque mois. Autotest T5.
 6. **Bing Places** (bing.com/forbusiness) : importé depuis la fiche Google **une fois celle-ci finale** ([research/06 (c)](../research/06-seo-aeo-geo-2026-verified.md)).
 
 ## 3. GA4 (prévu, après la bannière de consentement)
 
-1. **Une propriété** dans le compte Google de l'entreprise ; **un flux Web** pour `https://cocovanillegranby.com/` seulement (ni Coco Studio, ni la préproduction).
+1. **Une propriété** dans le compte Google de l'entreprise ; **un flux Web** pour `https://cocovanille.ca/` seulement (ni Coco Studio, ni la préproduction).
 2. **Chargement** seulement après l'accord du visiteur (mode de base, §0) ; jamais sur les pages de paiement.
 3. **Événements clés** (Administration › Événements › marquer comme événement clé) :
 
@@ -79,12 +79,12 @@ Bing compte pour environ une recherche sur dix au Canada (StatCounter, mai à se
 
 ## 4. La fiche Google (et Apple Business)
 
-- **Lien du site**, mot pour mot (plan-v1 §11) : `https://cocovanillegranby.com/?utm_source=google&utm_medium=organic&utm_campaign=business_profile`. Il sépare les visites venues de la fiche de la recherche classique.
+- **Lien du site**, mot pour mot (plan-v1 §11) : `https://cocovanille.ca/?utm_source=google&utm_medium=organic&utm_campaign=business_profile`. Il sépare les visites venues de la fiche de la recherche classique.
 - **Dans les commandes** : chaque commande enregistre déjà sa langue et le fait qu'elle vienne du navigateur intégré d'Instagram ou de Facebook. Les étiquettes de suivi (`utm_*`) et la réponse à « Comment nous avez-vous connus? » sont prévues (décision D18, [research/15](../research/15-decisions-and-risks.md)), pas encore enregistrées.
 - **Performances de la fiche** : noter le jour 1 (recherches, appels, itinéraires, clics vers le site). Google arrondit ces chiffres et garde un historique limité (référence rank-first 10 §1) : on les recopie chaque mois dans le rapport.
-- **Lien d'avis** : copier le lien « demander des avis » de la fiche, puis le coller dans Coco Studio › Plus › Réglages (lien d'avis). C'est la cible de `cocovanillegranby.com/avis`, l'adresse imprimée sous le code QR : la carte ne change jamais, même si le lien change.
-- **Section « Commander »** : après l'ouverture de la commande en ligne, un lien personnalisé vers `https://cocovanillegranby.com/commander/`, marqué « préféré pour la cueillette », si Google offre la section pour votre catégorie (autotest T2 ; [research/06 (d)](../research/06-seo-aeo-geo-2026-verified.md)).
-- **Apple Business** : action « Commander » vers `https://cocovanillegranby.com/commander/?utm_source=apple&utm_medium=organic` si le formulaire accepte l'étiquette de suivi, sinon l'adresse simple (autotest T3).
+- **Lien d'avis** : copier le lien « demander des avis » de la fiche, puis le coller dans Coco Studio › Plus › Réglages (lien d'avis). C'est la cible de `cocovanille.ca/avis`, l'adresse imprimée sous le code QR : la carte ne change jamais, même si le lien change.
+- **Section « Commander »** : après l'ouverture de la commande en ligne, un lien personnalisé vers `https://cocovanille.ca/commander/`, marqué « préféré pour la cueillette », si Google offre la section pour votre catégorie (autotest T2 ; [research/06 (d)](../research/06-seo-aeo-geo-2026-verified.md)).
+- **Apple Business** : action « Commander » vers `https://cocovanille.ca/commander/?utm_source=apple&utm_medium=organic` si le formulaire accepte l'étiquette de suivi, sinon l'adresse simple (autotest T3).
 
 ## 5. Les journaux du serveur : la preuve que les moteurs lisent le site
 
@@ -93,7 +93,7 @@ Bing compte pour environ une recherche sur dix au Canada (StatCounter, mai à se
   `node tools/log-bots.mjs coco-public.access.log --paths /,/carte/,/commander/ --verify --week`.
   Attendu : Googlebot et Bingbot (vérifiés par DNS inverse) chaque semaine sur les pages clés ; au moins deux robots d'IA (OAI-SearchBot, GPTBot, PerplexityBot, Claude-SearchBot, ClaudeBot) au moins une fois. Zéro robot d'IA sur un site qui les autorise, c'est une règle du serveur à corriger.
 - **Rien ne bloque les robots** : pas de réseau de diffusion (CDN) au lancement, donc rien n'impose « ai-train=no » à notre insu ; `robots.txt` autorise tous les robots et déclare `Content-Signal: search=yes, ai-input=yes, ai-train=yes`, une préférence qu'aucun moteur ne s'est engagé à respecter ([research/06 (i)](../research/06-seo-aeo-geo-2026-verified.md)). Le choix sur l'entraînement des IA vous appartient (research/14 T9). Les limites de débit du serveur ne doivent jamais bloquer un robot vérifié : `crawler-access.mjs` le contrôle après chaque déploiement.
-- **Signaux Web essentiels** (vitesse et stabilité, mesurées au 75e centile des vraies visites : chargement ≤ 2,5 s, réactivité ≤ 200 ms, stabilité ≤ 0,1, [research/06 (p)](../research/06-seo-aeo-geo-2026-verified.md)) : `node tools/cwv.mjs --sitemap https://cocovanillegranby.com/sitemap.xml --max 6` (les données réelles apparaissent quand le site a assez de visites). La mesure sur les visites réelles par le site lui-même est prévue, pas encore construite.
+- **Signaux Web essentiels** (vitesse et stabilité, mesurées au 75e centile des vraies visites : chargement ≤ 2,5 s, réactivité ≤ 200 ms, stabilité ≤ 0,1, [research/06 (p)](../research/06-seo-aeo-geo-2026-verified.md)) : `node tools/cwv.mjs --sitemap https://cocovanille.ca/sitemap.xml --max 6` (les données réelles apparaissent quand le site a assez de visites). La mesure sur les visites réelles par le site lui-même est prévue, pas encore construite.
 
 ## 6. La mesure des questions suivies (27 notées, 3 de marque, les variantes)
 

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { PAGES, resolvePath, pathFor, isIndexable, SITE_ORIGIN, LOCALES, HTML_LANG, localeEnabled, pageByKey } from '@/lib/routes'
-import { getBusiness, getShop, getPageDoc, getProductBySlugs, getOfferStates, getServed, getServedPosts, getPostBySlug, payloadClient } from '@/lib/data'
+import { getBusiness, getShop, getPageDoc, getProducts, getProductBySlugs, getOfferStates, getServed, getServedPosts, getPostBySlug, payloadClient } from '@/lib/data'
 import { containsMarker, publishGuard } from '@/lib/facts'
 import { readyCopy, servedAlternates, productServed, productReady } from '@/lib/publish'
 import { journalRoute, paginate, postAlternates, isoWithOffset, dateModifiedOf, CATEGORY_LABELS, PAGE_SIZE } from '@/lib/journal'
@@ -16,8 +16,10 @@ import { Breadcrumb } from './Contract'
 import { TEMPLATES } from '../templates'
 import { ogPath } from './og-path'
 import { closureNotice } from '@/lib/studio/closure'
+import { Q } from '@/lib/ordering/paths'
 import { upcomingSpecialDays } from './hours'
-import { RelatedPages } from './Related'
+import { RelatedPages, RelatedProducts } from './Related'
+import { nextProducts } from './offer'
 import { JournalLinks } from './JournalLinks'
 import { ownHeroOf } from '../templates/journal'
 import { notFoundMetadata } from './NotFoundPage'
@@ -189,10 +191,10 @@ export async function SitePage({ locale, segments = [], query }) {
     const { page } = hit
     pageKey = page.key
     doc = await getPageDoc(page.key, locale)
-    // Strict: the Journal index also needs a served post in its language (lib/journal.js withJournal). In any mode, a
-    // conditional page with a fact still missing (the chef's page) does not exist (lib/publish.js).
-    if (strict && (!readyCopy(doc) || (page.key === 'journal' && !served[locale]?.has('journal')))) notFound()
-    if (page.status === 'conditional' && !served[locale]?.has(page.key)) notFound()
+    // One rule for the page and for the links to it (lib/publish.js, and lib/journal.js withJournal for the Journal
+    // index): under strict the site answers only what it serves; in any mode, a conditional page with a fact still missing
+    // (the chef's page) does not exist.
+    if ((strict || page.status === 'conditional') && !served[locale]?.has(page.key)) notFound()
     // A list page past the last one (/journal/page/9/) does not exist.
     if (page.key === 'journal' && !paginate(posts[locale] || [], hit.listPage)) notFound()
     Template = TEMPLATES[page.template] || TEMPLATES.content
@@ -200,6 +202,9 @@ export async function SitePage({ locale, segments = [], query }) {
     pageName = doc?.h1 || doc?.title
     crumbs = crumbsFor(page.key, locale, doc?.h1, strict ? served[locale] : null)
   }
+
+  // A confirmation or a checkout exists only with its code: the other language's link keeps it.
+  const code = hit.kind === 'page' && ['checkout', 'thanks'].includes(hit.page.template) ? new URLSearchParams(['boite', Q.day, Q.window, Q.order, Q.quote, Q.request].filter((k) => typeof query?.[k] === 'string').map((k) => [k, query[k]])).toString() : ''
 
   // Payment pages run only the processor's scripts (10 §1.4): no chat there.
   const checkout = hit.kind === 'page' && hit.page.template === 'checkout'
@@ -231,7 +236,7 @@ export async function SitePage({ locale, segments = [], query }) {
       // The same dates as the visible meta line (Contract.js MetaLine, a post's byline): content changes, not any
       // database write.
       datePublished: post ? published : doc ? [doc.createdAt, doc.contentUpdatedAt].filter(Boolean).sort()[0] : props.product?.createdAt,
-      dateModified: post ? modified : doc?.contentUpdatedAt || doc?.updatedAt || props.product?.updatedAt,
+      dateModified: post ? modified : doc?.contentUpdatedAt || doc?.updatedAt || props.product?.contentUpdatedAt,
       mentions: hit.kind === 'page' && hit.page.key === 'zoo-de-granby' ? ZOO_DE_GRANBY : undefined,
       // The About page is the source of truth about the shop; the Visit page holds the address, phones and hours.
       ...(hit.kind === 'page' && PAGE_TYPE[hit.page.key] ? { type: PAGE_TYPE[hit.page.key] } : {}),
@@ -241,6 +246,7 @@ export async function SitePage({ locale, segments = [], query }) {
       ? blogPostingNode({ url, post, locale, business, published, modified, section: CATEGORY_LABELS[locale]?.[post.category], ownImageUrl: ownHeroOf(post) ? mediaUrl(post.hero, 'hero') : null })
       : null,
   ]
+  const siblings = hit.kind === 'product' ? nextProducts(hit.product, await getProducts({ locale, productionCategory: hit.product.productionCategory })) : []
   const extra = Template.schema ? await Template.schema({ ...props, url }) : []
   // « À lire dans le journal » under a page that posts are about (not the home page, the index, legal or utility pages).
   const journalLinks = hit.kind === 'page' && !['home', 'journal'].includes(hit.page.key) && hit.page.template !== 'legal' && hit.page.status !== 'utility'
@@ -252,7 +258,7 @@ export async function SitePage({ locale, segments = [], query }) {
       {Object.entries(languages).map(([lang, href]) => (
         <link key={lang} rel="alternate" hrefLang={lang} href={href} />
       ))}
-      <Header locale={locale} pageKey={pageKey} served={served} alternates={languages} business={business} shop={shop} product={hit.kind === 'product'} post={hit.kind === 'post'} />
+      <Header locale={locale} pageKey={pageKey} served={served} alternates={languages} business={business} shop={shop} product={hit.kind === 'product'} post={hit.kind === 'post'} code={code} />
       <main id="contenu" className="site-main">
         <div className="wrap">
           {notice && (
@@ -264,6 +270,7 @@ export async function SitePage({ locale, segments = [], query }) {
         </div>
         <Template {...props} />
         {hit.kind !== 'post' && <RelatedPages pageKey={pageKey} locale={locale} served={served[locale]} />}
+        {siblings.length > 0 && <RelatedProducts products={siblings} locale={locale} />}
         {journalLinks && <JournalLinks pageKey={pageKey} locale={locale} posts={posts[locale] || []} />}
       </main>
       <Footer business={business} shop={shop} locale={locale} served={served} chat={chat} />

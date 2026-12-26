@@ -428,15 +428,6 @@ address {
   color: var(--paper-raised);
 }
 
-.btn-soft {
-  background: var(--caramel);
-  color: var(--ink);
-}
-
-.btn-soft::before {
-  background: var(--paper-caramel);
-}
-
 .btn-light {
   background: var(--paper-raised);
   color: var(--ink);
@@ -1525,7 +1516,6 @@ th a {
 
 .hours th {
   font-weight: 600;
-  text-transform: capitalize;
 }
 
 .hours td {
@@ -2196,7 +2186,7 @@ html.motion-ready [data-reveal]:not(.is-in) {
 
 html.motion-ready [data-reveal].is-in {
   animation: reveal var(--reveal-dur) var(--ease-whip) backwards;
-  animation-delay: calc(var(--i, 0) * var(--reveal-stagger));
+  animation-delay: calc(var(--wait, var(--i, 0)) * var(--reveal-stagger));
 }
 
 /* ---------- Larger screens only add layout ---------- */

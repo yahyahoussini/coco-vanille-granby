@@ -57,6 +57,16 @@ export function quebecHolidays(year) {
   ]
 }
 
+const byYear = new Map()
+
+// The statutory holiday on this day, or null.
+export function holidayOn(day) {
+  const year = Number(String(day || '').slice(0, 4))
+  if (!year) return null
+  if (!byYear.has(year)) byYear.set(year, new Map(quebecHolidays(year).map((h) => [h.date, h])))
+  return byYear.get(year).get(day) || null
+}
+
 export const HOLIDAY_YEARS = [2026, 2027, 2028]
 
 // Special-day rows Studio can pre-load (state « à confirmer »), skipping dates already in the shop's list

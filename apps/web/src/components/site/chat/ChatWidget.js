@@ -211,7 +211,7 @@ export function ChatWidget({ locale = 'fr', facts }) {
       }
       setThread(data)
       setProfileOpen(false)
-      setProfileNote(c.saved(Boolean(data.profile?.replyByConsent)))
+      setProfileNote(c.saved(data.profile?.replyBy))
     } catch {
       setError(c.errors.network)
     }
@@ -322,10 +322,12 @@ export function ChatWidget({ locale = 'fr', facts }) {
                     <input name="contact" autoComplete="tel" inputMode="email" maxLength={120} />
                   </label>
                 </div>
-                <label className="chat-consent">
-                  <input type="checkbox" name="consent" />
-                  <span>{c.consent}</span>
-                </label>
+                {facts.replyBy && (
+                  <label className="chat-consent">
+                    <input type="checkbox" name="consent" />
+                    <span>{c.consent(facts.replyBy)}</span>
+                  </label>
+                )}
                 <p className="chat-privacy">
                   {c.privacy} {facts.links?.privacy && <a href={facts.links.privacy}>{c.privacyLink}</a>}
                 </p>

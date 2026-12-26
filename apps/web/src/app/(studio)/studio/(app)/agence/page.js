@@ -11,12 +11,13 @@ export const metadata = { title: 'Agence · Coco Studio' }
 export default async function Agence() {
   const ctx = await studioPage('agence')
   const now = new Date()
-  const [gates, scoreboard, system, questions, log] = await Promise.all([
+  const [gates, scoreboard, system, questions, log, devices] = await Promise.all([
     readReport('gates.json'),
     readReport('scoreboard.json'),
     systemTile(ctx.payload, { now }),
     ctx.payload.find({ collection: 'questions', where: { status: { equals: 'new' } }, sort: '-createdAt', limit: 20, depth: 0, ...ctx.as }),
     ctx.payload.find({ collection: 'audit-log', sort: '-createdAt', limit: 20, depth: 0, ...ctx.as }),
+    ctx.payload.count({ collection: 'push-subscriptions', overrideAccess: true }),
   ])
   const failing = (gates || []).filter((g) => g.status !== 'pass')
   return (
@@ -57,7 +58,7 @@ export default async function Agence() {
             </tbody>
           </table>
         ) : (
-          <p className="empty">Aucun rapport de gates pour l’instant. Les résultats de rank-first (exécution du vendredi) apparaîtront ici en lecture seule.</p>
+          <p className="empty">Aucun rapport de gates pour l’instant. Les résultats du vendredi apparaîtront ici en lecture seule.</p>
         )}
         {gates && <p className="meta">{failing.length ? `${failing.length} en échec` : 'Tout passe.'}</p>}
       </section>
@@ -87,14 +88,14 @@ export default async function Agence() {
             </tbody>
           </table>
         ) : (
-          <p className="empty">Pas encore de scoreboard. Il faut 4 semaines de mesure (weekly.mjs) avant la première tendance.</p>
+          <p className="empty">Pas encore de scoreboard. Il faut 4 semaines de mesure avant la première tendance.</p>
         )}
       </section>
 
       <section aria-labelledby="integrations">
         <h2 id="integrations">Intégrations</h2>
         <ul className="rows card">
-          {integrations(process.env, { stripe: (await paymentOptions(ctx.payload)).connected }).map((i) => (
+          {integrations(process.env, { stripe: (await paymentOptions(ctx.payload)).connected, devices: devices.totalDocs }).map((i) => (
             <li key={i.key}>
               <span className="grow">{i.label}</span>
               <span className="tag" data-tone={i.ok ? 'ok' : 'warn'}>
@@ -110,7 +111,7 @@ export default async function Agence() {
         <div className="st-banner" data-tone={system.tone}>
           <span>{system.text}</span>
         </div>
-        <p className="meta">Sauvegardes, disponibilité et certificat : moniteur de l’agence (17 §8.2).</p>
+        <p className="meta">Sauvegardes, disponibilité et certificat : moniteur de l’agence.</p>
       </section>
 
       <section aria-labelledby="questions">
@@ -144,7 +145,7 @@ export default async function Agence() {
           ))}
         </ul>
         <p>
-          <a href="/admin/collections/audit-log">Tout le registre des changements dans « Avancé »</a>
+          <a href="/admin/collections/audit-log">Tout le registre des changements dans « Réglages techniques »</a>
         </p>
       </section>
     </div>

@@ -130,7 +130,7 @@ Ce que dit Google (Search Central, « Règles relatives au spam pour la recherc
 - **H1** : « Café et pâtisserie près du Zoo de Granby »
 - **Bloc réponse** (56 mots; la première phrase se dit à voix haute, sans symbole ni parenthèse) :
 
-> La Pâtisserie Coco Vanille est au 3, rue Court, au centre-ville de Granby, à environ 5 à 8 minutes en auto du Zoo de Granby. On y sert café, viennoiseries et salé, sur place ou à emporter. Elle est ouverte le dimanche de 9 h 30 à 17 h et fermée le lundi et le mardi.
+> La Pâtisserie Coco Vanille est au 3, rue Court, au centre-ville de Granby, à environ 5 à 8 minutes en auto du Zoo de Granby. On y sert café, viennoiseries et salé, sur place ou à emporter. Elle est ouverte le dimanche de 9 h 30 à 16 h et fermée le lundi et le mardi.
 
 ### 3.2 Les intertitres, la réponse d'abord
 
@@ -184,7 +184,7 @@ Preuve en dessous : les boissons, sur place ou à emporter.
 
 **1. C’est-tu ouvert le lundi?** (formulée comme on le dit à Granby; la réponse est en français standard)
 
-> Non : la Pâtisserie Coco Vanille est fermée le lundi et le mardi. Elle est ouverte du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 17 h; les jours fériés et les fermetures exceptionnelles sont dans le tableau des heures de la page Nous trouver.
+> Non : la Pâtisserie Coco Vanille est fermée le lundi et le mardi. Elle est ouverte du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 16 h; les jours fériés et les fermetures exceptionnelles sont dans le tableau des heures de la page Nous trouver.
 
 **2. Peut-on s’asseoir pour prendre un café?**
 
@@ -229,7 +229,7 @@ Le gabarit `content` n'affiche pas encore de bloc « En bref ». Ces lignes se
 |---|---|---|
 | La Pâtisserie Coco Vanille est au 3, rue Court, au centre-ville de Granby (Québec). | Registraire des entreprises (research/20a) | prêt |
 | La Pâtisserie Coco Vanille est à environ 5 à 8 minutes en auto du Zoo de Granby, soit 3 à 4 km selon le trajet (calcul du 29 octobre 2026). | research/20c Z-8 | prêt |
-| La Pâtisserie Coco Vanille est ouverte du mercredi au samedi de 8 h 30 à 17 h 30 et le dimanche de 9 h 30 à 17 h; elle est fermée le lundi et le mardi. | Fiche Google relayée le 27 octobre 2026 (à confirmer par vous, research/14 H1) | prêt |
+| La Pâtisserie Coco Vanille est ouverte du mercredi au samedi de 8 h 30 à 17 h 30 et le dimanche de 9 h 30 à 16 h; elle est fermée le lundi et le mardi. | Fiche Google relue le 23 décembre 2026 (à confirmer par vous, research/14 H1) | prêt |
 | La Pâtisserie Coco Vanille sert le café et des boissons froides, sur place ou à emporter (publication du 25 août 2026). | research/20b S-14 à S-16 | prêt |
 | La Pâtisserie Coco Vanille offre des ateliers créatifs du vendredi au dimanche, sur réservation au 438-528-7818 (publication du 22 octobre 2026). | research/20b S-17 à S-19 | prêt |
 

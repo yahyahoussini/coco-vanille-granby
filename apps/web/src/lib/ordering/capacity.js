@@ -81,6 +81,7 @@ export function needFor(lines = [], pickupISO) {
 }
 
 // Can every pool take this box for this pickup day? → { ok, problems: [{ date, category, limit, used, need, reason }] }
+// `too_many`: more than the shop makes in a day, even with nothing else booked (another day will not help).
 export function poolsCheck(lines, pickupISO, { pools = [], usage, todayISO } = {}) {
   const problems = []
   for (const n of needFor(lines, pickupISO)) {
@@ -88,7 +89,7 @@ export function poolsCheck(lines, pickupISO, { pools = [], usage, todayISO } = {
     const used = usedUnits(usage, n.date, n.category)
     if (todayISO && n.date < todayISO) problems.push({ ...n, limit, used, need: n.units, reason: 'production_past' })
     else if (limit === null) problems.push({ ...n, limit, used, need: n.units, reason: 'capacity_missing' })
-    else if (used + n.units > limit) problems.push({ ...n, limit, used, need: n.units, reason: 'capacity_full' })
+    else if (used + n.units > limit) problems.push({ ...n, limit, used, need: n.units, reason: limit > 0 && n.units > limit ? 'too_many' : 'capacity_full' })
   }
   return { ok: problems.length === 0, problems }
 }

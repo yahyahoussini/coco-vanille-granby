@@ -38,7 +38,7 @@ La semaine 0 a commencé le lundi 26 octobre 2026 ([research/12 §6](../research
 | 3 | du lundi 16 au dimanche 22 novembre 2026 | Demandes de correction (§4.3) : Wanderlog (ville et dimanche, modèle C), MapQuest (nom, signalement gratuit, modèle C), find-open.ca et canada.chamberofcommerce.com (heures, et retrait des heures de fête que la boutique n'a pas données, modèle D), RestoMontreal (mention de fermeture et heures, modèle A), dès que la façon d'écrire à RestoMontreal est connue. | Fiche Google corrigée et visible dans Google |
 | 4 à 6 | du lundi 23 novembre au dimanche 13 décembre 2026 | Chambre de commerce et d'industrie Haute-Yamaska, Tourisme Granby région, Tourisme Cantons-de-l'Est (adhésion, fiche sur son site), Bonjour Québec (inscription gratuite seulement si la boutique répond aux critères, §3), Haltes gourmandes (si admissible). | Décision et budget de la boutique (plafond attendu le 13 décembre 2026, [STRATEGIE §8](STRATEGIE-SEO-AEO-GEO.md)); frais : [[FACT NEEDED: frais d'adhésion de la CCIHY et de Tourisme Cantons-de-l'Est, conditions d'inscription de Tourisme Granby région]] |
 | Avant le 1er décembre 2026 | — | Heures des Fêtes sur Google, Apple, Bing et Facebook, le même jour ([docs/05](05-gbp-checklist.md) §3). | Heures des Fêtes fournies (research/14 H2) |
-| Mise en ligne du site | [[FACT NEEDED: date de mise en ligne du site]] | Ajouter cocovanillegranby.com dans chaque fiche; demander les liens du Marché public et de Tourisme Granby région ([docs/04](04-pitch-media.md) §5.3; §5 ci-dessous). | Domaine enregistré et site en ligne |
+| Mise en ligne du site | faite en décembre 2026 | Ajouter cocovanille.ca dans chaque fiche; demander les liens du Marché public et de Tourisme Granby région ([docs/04](04-pitch-media.md) §5.3; §5 ci-dessous). | Domaine enregistré et site en ligne |
 | Bloqués | — | WeddingWire.ca, Bridebook et Mariages.net (gâteaux de mariage), applications de livraison (livraison), Le Panier Bleu (fonctionne-t-il encore?), Aliments du Québec (par produit). | Réponses de la boutique (research/14 P2, O3) |
 | Chaque trimestre | — | Balayage des copies : foodpages, allbiz, D&B, bdir.in, Sluurpy, 411, Restaurant Guru (deux fiches), MapQuest, Cylex (deux fiches), Yellow Pages (anglais) et Canada411, FindGlocal. | — |
 
@@ -168,7 +168,7 @@ Envoi : [[FACT NEEDED: lien « propriétaire » ou de correction de RestoMont
 >
 > Votre fiche « Pâtisserie Cocovanille » (https://www.restomontreal.ca/resto/patisserie-cocovanille-granby/20633/fr/) affiche « Cette entreprise peut être temporairement fermée », et vos listes de Granby la répètent. La boutique est ouverte : [[FACT NEEDED: confirmation de la boutique (research/14 S1) et capture d'écran datée de la fiche Google]].
 >
-> Nos heures, identiques à notre fiche Google : du mercredi au samedi, de 8 h 30 à 17 h 30; le dimanche, de 9 h 30 à 17 h; fermé le lundi et le mardi. Votre fiche indique le dimanche de 9 h à 17 h 30.
+> Nos heures, identiques à notre fiche Google : du mercredi au samedi, de 8 h 30 à 17 h 30; le dimanche, de 9 h 30 à 16 h; fermé le lundi et le mardi. Votre fiche indique le dimanche de 9 h à 17 h 30.
 >
 > Pourriez-vous retirer cette mention et mettre les heures à jour? Merci!
 >
@@ -182,7 +182,7 @@ Envoi : support@threebestrated.ca (l'adresse que les pages affichent), en semai
 >
 > Bonjour,
 >
-> Vos pages « Meilleures Boulangeries à Granby » (https://threebestrated.ca/fr-boulangeries-in-granby-qc) et « Best Bakeries in Granby, QC » (https://threebestrated.ca/bakeries-in-granby-qc) indiquent que la Pâtisserie Coco Vanille ouvre le dimanche à 9 h. Les heures de notre fiche Google sont : du mercredi au samedi, de 8 h 30 à 17 h 30; le dimanche, de 9 h 30 à 17 h; fermé le lundi et le mardi. Notre numéro principal : 450-372-7177.
+> Vos pages « Meilleures Boulangeries à Granby » (https://threebestrated.ca/fr-boulangeries-in-granby-qc) et « Best Bakeries in Granby, QC » (https://threebestrated.ca/bakeries-in-granby-qc) indiquent que la Pâtisserie Coco Vanille ouvre le dimanche à 9 h. Les heures de notre fiche Google sont : du mercredi au samedi, de 8 h 30 à 17 h 30; le dimanche, de 9 h 30 à 16 h; fermé le lundi et le mardi. Notre numéro principal : 450-372-7177.
 >
 > Pourriez-vous corriger l'heure du dimanche sur les deux pages? Merci!
 >
@@ -211,7 +211,7 @@ Envoi : [[FACT NEEDED: lien de correction de chaque site (pages refusées à la
 
 Envoi : le formulaire public https://www.pagesjaunes.ca/marchand/miseajour/102750737 (champs : nom, adresse, téléphone, site Web, Facebook, X; connexion ou courriel, et une case de contexte); les heures, par le tableau de bord du marchand. Erreurs relevées le 29 octobre 2026 (lu) : « Patisserie Coco Vanille Inc » (« Inc » dans le nom commercial, aucun accent), aucune heure, ni page Facebook ni site.
 
-> **Nom :** [[FACT NEEDED: nom exact de l'enseigne (research/14 S3)]], sans « Inc » · **Adresse :** 3, rue Court, Granby (Québec) J2G 4Y6 · **Téléphone :** 450-372-7177 · **Facebook :** https://www.facebook.com/PatisserieCocoVanille/ · **Site Web :** cocovanillegranby.com, seulement le jour de la mise en ligne
+> **Nom :** [[FACT NEEDED: nom exact de l'enseigne (research/14 S3)]], sans « Inc » · **Adresse :** 3, rue Court, Granby (Québec) J2G 4Y6 · **Téléphone :** 450-372-7177 · **Facebook :** https://www.facebook.com/PatisserieCocoVanille/ · **Site Web :** https://cocovanille.ca/
 >
 > **Contexte :** « Bonjour, la fiche 102750737 affiche « Patisserie Coco Vanille Inc » : « Inc » ne fait pas partie du nom commercial. Merci d'ajouter aussi notre page Facebook. Pâtisserie Coco Vanille, 450-372-7177. »
 
@@ -276,7 +276,7 @@ Mentions trouvées au point de départ : [[FACT NEEDED: nombre de pages tierces
 >
 > Bonjour [Prénom],
 >
-> Merci d'avoir parlé de la Pâtisserie Coco Vanille dans « [[FACT NEEDED: titre de la page]] » ([[FACT NEEDED: adresse de la page]]). Notre site est maintenant en ligne : https://cocovanillegranby.com/
+> Merci d'avoir parlé de la Pâtisserie Coco Vanille dans « [[FACT NEEDED: titre de la page]] » ([[FACT NEEDED: adresse de la page]]). Notre site est maintenant en ligne : https://cocovanille.ca/
 >
 > Serait-il possible d'ajouter le lien sur notre nom? Vos lecteurs y trouveront nos heures et notre carte.
 >

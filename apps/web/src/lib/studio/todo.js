@@ -1,32 +1,75 @@
-// « À faire » on Aujourd'hui: at most 3 cards, filtered by role (16 §3.1, §4.5). Shop work first:
-// late answers, unpicked orders after closing, failed textos, the display-case photo, holidays to confirm.
-import { canSee } from './roles.js'
-import { answerTimer, stars, customerName, money } from './format.js'
+// « À faire » on Aujourd'hui: 3 cards at first sight, the others one tap away, filtered by role (16 §3.1, §4.5). Shop work
+// first: late answers, unpicked orders after closing, customers to call, then the cake request to answer, a message of the
+// site, failed textos, reviews, new orders, holidays to confirm, the display-case photo.
+import { can, canSee } from './roles.js'
+import { answerTimer, stars, customerName, money, plural } from './format.js'
 import { shortDay, addDays, localParts, closingOf, toMinutes, dayBounds, relative } from './time.js'
+import { leftOrders, ordersBetween, LEFT_STATUSES } from './orders.js'
+import { ordersToMove } from './closure.js'
 import { holidaySuggestions } from '../ordering/holidays.js'
 
 export const MAX_CARDS = 3
 
+// What a queued or failed message is about, in the shop's words (the templates' names are English keys).
+export const MESSAGE_WORDS = { order_confirmed: 'confirmation de commande', order_ready: 'commande prête', order_reminder: 'rappel de cueillette', order_not_picked_up: 'commande non récupérée', other_slot: 'autre créneau', payment_link: 'lien de paiement', quote_sent: 'soumission', request_answer: 'réponse à une demande', request_received: 'demande reçue', closure: 'fermeture' }
+
+// → { first, more }: a card that finds no place at first sight is never lost.
 export function pickCards(cards, max = MAX_CARDS) {
-  return [...cards].sort((a, b) => a.rank - b.rank).slice(0, max)
+  const sorted = [...cards].sort((a, b) => a.rank - b.rank)
+  return { first: sorted.slice(0, max), more: sorted.slice(max) }
 }
 
-export async function todoCards(ctx, { now = new Date(), shop = {}, todayOrders = [], photoToday = null } = {}) {
+// « Pour bien démarrer » (owner, Aujourd'hui): the launch steps in the order of docs/22, each with what is left of it.
+// Set on this device by « Masquer »: the owner can always find the list again in Plus › Aide.
+export const START_HIDDEN_COOKIE = 'cv_demarrer'
+
+export async function startList(ctx, { now = new Date(), shop = {} } = {}) {
+  const { payload, user } = ctx
+  const count = async (collection, where) => (await payload.count({ collection, where, overrideAccess: true }).catch(() => null))?.totalDocs ?? 0
+  const today = localParts(now).iso
+  const n = (x, one, many) => `${x} ${x > 1 ? many : one}`
+  const prices = await count('products', { and: [{ priceEstimated: { equals: true } }, { availability: { not_equals: 'discontinued' } }] })
+  const allergens = await count('products', { and: [{ 'allergensVerified.at': { exists: false } }, { _status: { equals: 'published' } }, { availability: { not_equals: 'discontinued' } }] })
+  const facts = await count('site-facts', { proposed: { equals: true } })
+  // Nothing marks these settings as read: saving the form once is the owner saying they are right.
+  const ordering = await count('audit-log', { and: [{ action: { equals: 'shop.ordering' } }, { undoneAt: { exists: false } }] })
+  // Christmas and New Year's Day when they are near, while nobody has chosen: not in the shop's list yet, or there « à confirmer ».
+  const near = addDays(today, 90)
+  const feast = (iso) => (iso.endsWith('-12-25') ? 'Noël' : iso.endsWith('-01-01') ? 'Jour de l’An' : null)
+  const open = holidaySuggestions(shop, { fromISO: today }).map((h) => h.date)
+  const unsure = (shop.specialDays || []).filter((d) => d.state === 'to_confirm').map((d) => String(d.date).slice(0, 10))
+  const feasts = [...open, ...unsure].filter((iso) => feast(iso) && iso >= today && iso <= near).sort().map(feast)
+  const push = await count('push-subscriptions', { user: { equals: user.id } })
+  const line = (key, title, left, href, action) => ({ key, title, left, href, action, done: !left })
+  return [
+    line('prices', 'Les prix', prices ? n(prices, 'produit à vérifier', 'produits à vérifier') : '', '/plus/produits/?vue=prix', 'Vérifier'),
+    line('allergens', 'Les allergènes', allergens ? n(allergens, 'fiche à cocher', 'fiches à cocher') : '', '/plus/produits/?vue=allergenes', 'Cocher'),
+    line('facts', 'Les réponses du site', facts ? n(facts, 'réponse à vérifier', 'réponses à vérifier') : '', '/plus/faits/', 'Vérifier'),
+    line('ordering', 'La commande en ligne', ordering ? '' : 'L’heure limite et les quantités sont proposées par l’agence : relisez, puis enregistrez', '/boutique/#reservation', 'Relire'),
+    line('feasts', 'Les heures des Fêtes', feasts.length ? `${feasts.join(', ')} : ouvert ou fermé?` : '', '/boutique/#jours-speciaux', 'Choisir'),
+    line('push', 'Les alertes sur votre téléphone', push ? '' : 'Sans alerte, une commande ne se voit que Studio ouvert', '/plus/reglages/#alertes-section', 'Activer'),
+  ]
+}
+
+// `launch: false` while the owner has « Pour bien démarrer » on the same screen: the same steps once, not twice.
+export async function todoCards(ctx, { now = new Date(), shop = {}, todayOrders = [], photoToday = null, launch = true } = {}) {
   const { payload, user } = ctx
   const as = { user, overrideAccess: false }
   const here = localParts(now)
   const cards = []
 
   if (canSee(user, 'demandes')) {
-    const req = await payload.find({ collection: 'requests', where: { status: { equals: 'new' } }, sort: 'answerBy', limit: 3, depth: 0, ...as })
+    // One card, the first to answer: five requests must not hide everything else. The big number above counts them all.
+    const req = await payload.find({ collection: 'requests', where: { status: { equals: 'new' } }, sort: 'answerBy', limit: 1, depth: 0, ...as })
     for (const r of req.docs) {
       const t = answerTimer(r.answerBy, now)
+      const others = (req.totalDocs || 1) - 1
       cards.push({
         key: `req-${r.id}`,
-        rank: t.overdue ? 0 : 2,
+        rank: t.overdue ? 0 : 1,
         tone: t.overdue ? 'bad' : t.urgent ? 'warn' : undefined,
         title: `Demande · ${r.occasion}${r.guests ? ` · ${r.guests} pers.` : ''} · ${shortDay(r.eventDate)}`,
-        why: t.text,
+        why: others ? `${t.text} · et ${plural(others, 'autre demande', 'autres demandes')}` : t.text,
         href: `/demandes/#demande-${r.id}`,
         action: 'Ouvrir',
       })
@@ -37,7 +80,7 @@ export async function todoCards(ctx, { now = new Date(), shop = {}, todayOrders 
     const rev = await payload.find({ collection: 'reviews', where: { status: { equals: 'unanswered' } }, sort: 'rating', limit: 3, depth: 0, ...as })
     for (const r of rev.docs) {
       const t = answerTimer(new Date(new Date(r.receivedAt).getTime() + 24 * 3600000), now)
-      cards.push({ key: `rev-${r.id}`, rank: r.rating <= 3 ? 1 : 3, tone: r.rating <= 3 ? 'warn' : undefined, title: `Avis ${r.rating}★ · brouillon prêt`, why: t.text, href: `/avis/#avis-${r.id}`, action: 'Ouvrir', label: stars(r.rating) })
+      cards.push({ key: `rev-${r.id}`, rank: r.rating <= 3 ? 2 : 3, tone: r.rating <= 3 ? 'warn' : undefined, title: `Avis ${r.rating}★ · réponse proposée`, why: t.text, href: `/avis/#avis-${r.id}`, action: 'Ouvrir', label: stars(r.rating) })
     }
   }
 
@@ -62,16 +105,20 @@ export async function todoCards(ctx, { now = new Date(), shop = {}, todayOrders 
   }
 
   if (canSee(user, 'aujourdhui')) {
-    // After closing: orders still on the shelf (16 §3.1 « 2 commandes non récupérées · [Décider] »).
+    // Orders still on the shelf (16 §3.1): today's once the shop has closed, then the last two weeks' until someone acts.
     const closes = closingOf(shop, here.iso)
-    if (closes && here.minutes >= toMinutes(closes)) {
-      const left = todayOrders.filter((o) => ['paid', 'ready'].includes(o.status))
-      if (left.length) cards.push({ key: 'unpicked', rank: 0, tone: 'bad', title: `${left.length} ${left.length > 1 ? 'commandes non récupérées' : 'commande non récupérée'}`, why: 'La boutique est fermée : garder pour demain ou annuler selon la politique.', href: '/commandes/?onglet=aujourdhui', action: 'Décider' })
-    }
+    const evening = closes && here.minutes >= toMinutes(closes) ? todayOrders.filter((o) => LEFT_STATUSES.includes(o.status)) : []
+    const left = evening.length + (await leftOrders(ctx, here.iso)).length
+    // Comptoir hands over; only the owner and the manager cancel.
+    const settle = can(user, 'order.cancel') ? 'remettez ou annulez' : 'remettez'
+    if (left) cards.push({ key: 'unpicked', rank: 0, tone: 'bad', title: `${left} ${left > 1 ? 'commandes non récupérées' : 'commande non récupérée'}`, why: `Appelez ${left > 1 ? `les clients, puis ${settle} chaque commande` : `le client, puis ${settle} la commande`}.`, href: `/commandes/?onglet=aujourdhui${evening.length ? '' : '#non-recuperees'}`, action: 'Voir' })
+    // A day closed, or hours changed, after these orders were made: nobody tells the customers but the team.
+    const toMove = canSee(user, 'boutique') && user.role !== 'agence' ? ordersToMove(await ordersBetween(ctx, here.iso, addDays(here.iso, 400), { statuses: ['paid', 'ready'] }), shop, now) : []
+    if (toMove.length) cards.push({ key: 'move', rank: 0, tone: 'bad', title: plural(toMove.length, 'client à appeler', 'clients à appeler'), why: `${toMove.length > 1 ? 'Leur cueillette tombe' : 'La cueillette tombe'} un jour fermé ou en dehors des heures.`, href: '/boutique/#a-appeler', action: 'Voir' })
     const failed = await payload.find({ collection: 'messages', where: { and: [{ status: { equals: 'failed' } }, { updatedAt: { greater_than_equal: dayBounds(addDays(here.iso, -1)).from } }] }, limit: 3, depth: 1, overrideAccess: true })
     for (const m of failed.docs) {
       const order = m.order && typeof m.order === 'object' ? m.order : null
-      cards.push({ key: `sms-${m.id}`, rank: 1, tone: 'bad', title: `Texto non livré${order ? ` à ${customerName(order.customer)}` : ''}`, why: order ? `Commande ${order.number}` : m.template, href: order ? `/commandes/${order.id}/` : '/commandes/', action: 'Appeler' })
+      cards.push({ key: `sms-${m.id}`, rank: 1, tone: 'bad', title: `${m.channel === 'email' ? 'Courriel' : 'Texto'} non livré${order ? ` à ${customerName(order.customer)}` : ''}`, why: order ? `Commande ${order.number}` : MESSAGE_WORDS[m.template] || 'message au client', href: order ? `/commandes/${order.id}/` : '/commandes/', action: 'Appeler' })
     }
     const open = (shop.hours || []).some((h) => h.day === here.weekday)
     if (open && here.hh >= 10 && !photoToday && canSee(user, 'vitrine')) cards.push({ key: 'photo', rank: 4, title: 'Pas encore de photo de la vitrine aujourd’hui', why: 'La photo du jour s’affiche sur le site.', href: '/vitrine/#photo', action: 'Prendre la photo' })
@@ -81,7 +128,7 @@ export async function todoCards(ctx, { now = new Date(), shop = {}, todayOrders 
   if (canSee(user, 'commandes') && user.role !== 'agence') {
     const since = new Date(now.getTime() - 24 * 3600000).toISOString()
     const fresh = await payload.count({ collection: 'orders', where: { and: [{ source: { equals: 'web' } }, { createdAt: { greater_than_equal: since } }, { status: { in: ['paid', 'ready'] } }] }, overrideAccess: true }).catch(() => null)
-    if (fresh?.totalDocs) cards.push({ key: 'fresh', rank: 1, title: `${fresh.totalDocs} ${fresh.totalDocs > 1 ? 'commandes reçues' : 'commande reçue'} sur le site depuis hier`, why: 'À préparer pour leur jour de cueillette.', href: '/commandes/', action: 'Voir' })
+    if (fresh?.totalDocs) cards.push({ key: 'fresh', rank: 2, title: `${fresh.totalDocs} ${fresh.totalDocs > 1 ? 'commandes reçues' : 'commande reçue'} sur le site depuis hier`, why: 'À préparer pour leur jour de cueillette.', href: '/commandes/?recues=1', action: 'Voir' })
   }
 
   if (['proprietaire', 'gerant'].includes(user.role)) {
@@ -96,9 +143,9 @@ export async function todoCards(ctx, { now = new Date(), shop = {}, todayOrders 
     for (const h of soon.slice(0, 2)) cards.push({ key: `hol-${h.date}`, rank: 3, title: `Le ${shortDay(h.date)} approche : ouvert ou fermé?`, why: `${h.label || 'Jour férié'} · à confirmer`, href: '/boutique/#jours-speciaux', action: 'Choisir' })
   }
   // The launch list (2026-11-03): what the agency filled in with approximations, for the owner to check. After the shop's work.
-  if (['proprietaire', 'gerant'].includes(user.role)) {
+  if (launch && ['proprietaire', 'gerant'].includes(user.role)) {
     const count = async (collection, where) => (await payload.count({ collection, where, overrideAccess: true }).catch(() => null))?.totalDocs ?? 0
-    if (!(await count('push-subscriptions', { user: { exists: true } }))) cards.push({ key: 'push', rank: 4, title: 'Recevoir les nouvelles commandes sur votre téléphone', why: 'Sans alerte, une commande ne se voit que Studio ouvert : aucun courriel ni texto ne part encore.', href: '/plus/reglages/#alertes-section', action: 'Activer' })
+    if (!(await count('push-subscriptions', { user: { exists: true } }))) cards.push({ key: 'push', rank: 4, title: 'Recevoir les nouvelles commandes sur votre téléphone', why: 'Sans alerte, une commande ou un message du site ne se voit que Studio ouvert.', href: '/plus/reglages/#alertes-section', action: 'Activer' })
     const facts = await count('site-facts', { proposed: { equals: true } })
     if (facts) cards.push({ key: 'facts', rank: 5, title: `${facts} ${facts > 1 ? 'réponses du site' : 'réponse du site'} à vérifier`, why: 'Le site affiche des réponses proposées par l’agence : lisez-les et touchez « C’est bon », ou changez-les.', href: '/plus/faits/', action: 'Vérifier' })
     const prices = await count('products', { and: [{ priceEstimated: { equals: true } }, { availability: { not_equals: 'discontinued' } }] })

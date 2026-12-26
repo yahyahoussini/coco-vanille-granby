@@ -88,7 +88,7 @@ export function PrepList({ rows }) {
 // The three nearest pickups only (a long list pushed the day's pickups out of sight); the rest are one tap away.
 const SHOWN = 3
 
-export function RequestsWaiting({ requests: all, total = all.length, now }) {
+export function RequestsWaiting({ requests: all, total = all.length, now, byLink = false }) {
   const c = atelierCopy('fr')
   const requests = all.slice(0, SHOWN)
   return (
@@ -156,7 +156,7 @@ export function RequestsWaiting({ requests: all, total = all.length, now }) {
                   </p>
                   <p className="gl-request-actions">
                     <a className="btn btn-primary" href={`/demandes/#demande-${r.id}`}>
-                      Donner un prix
+                      {byLink ? 'Donner un prix' : 'Confirmer le prix'}
                     </a>
                     {r.customer?.phone ? (
                       <a className="btn" href={`tel:${r.customer.phone}`}>

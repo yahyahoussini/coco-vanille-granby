@@ -4,12 +4,12 @@ Planning and research for two sites of **Pâtisserie Coco Vanille** (3 rue Court
 
 | Host | Role |
 |---|---|
-| `cocovanillegranby.com` | Public site: French at `/`, `/en/`, `/es/`, with ordering inside the site |
-| `admin.cocovanillegranby.com` | **Coco Studio**, the admin: functional and easy for the owner and staff |
+| `cocovanille.ca` | Public site: French at `/`, `/en/`, `/es/`, with ordering inside the site |
+| `admin.cocovanille.ca` | **Coco Studio**, the admin: functional and easy for the owner and staff |
 
-Both will be self-hosted on the owner's VPS. Goals, in order: SEO/AEO/GEO first, ordering inside the site, exceptional UI/UX (`research/requirements-2026-10-25.md`).
+Both are live, self-hosted (`infra/README.md`, « CyberPanel server »). Goals, in order: SEO/AEO/GEO first, ordering inside the site, exceptional UI/UX (`research/requirements-2026-10-25.md`).
 
-**Stage (2026-10-26): built, not deployed.** The app is in `apps/web` (JavaScript only). Owner facts are still `[[FACT NEEDED]]` markers, so production mode publishes nothing until the owner answers `research/14-owner-questions.md`.
+**Stage (2026-12-23): live.** The app is in `apps/web` (JavaScript only). What the owner has not answered yet shows a proposed answer, to check in Studio › Plus › Faits du site (`docs/22-acces-et-premiers-pas.md`).
 
 ## The app
 
@@ -18,9 +18,9 @@ Both will be self-hosted on the owner's VPS. Goals, in order: SEO/AEO/GEO first,
 | Public site (FR/EN, ES behind `ENABLE_ES`) | `apps/web/src/app/(site-*)`, `src/components/site`, `src/components/templates`, `src/seed/content.js` | Built: page contract, schema graph, hreflang, sitemap, robots, llms.txt, OG cards, calculator, seasonal pages, legal drafts (lawyer review pending). Design « Vanille & Cacao » from the round logo (`public/brand/`, `research/sessions/04-design-direction.md`): logo stage, tab bar on phones, motion layer `src/components/site/Motion.js` (reveal, parallax, pointer effects; off with reduced motion). Premium phone pass (2026-10-29): sticky app bar with a « Menu » sheet (popover, works without JavaScript), swipe rails, compact product rows, a fixed « Ajouter » bar on product pages with a − 1 + stepper, « Lire la suite » folds, today's row in every hours table; phone pages 25–45 % shorter with the same HTML text. Styles split by area: `site.css` (tokens, shell), `content.css`, `home.css`, `catalogue.css`, `ordering.css`, `chat.css` |
 | « Écrivez-nous » (direct chat) | `src/lib/chat`, `src/app/svc/clavardage`, `src/components/site/chat`, Studio › Messages | Built: first-party chat (own database, no third party), instant answers from published facts, replies from Studio (optional copy by texto/courriel on request), 90-day purge in the worker, never on payment pages |
 | Ordering | `src/lib/ordering`, `src/lib/payments`, `src/lib/messaging`, `src/worker`, `src/app/svc` | Built: pickup availability, slots + capacity with a DB lock, GST/QST, « Ma boîte », LPC checkout, Stripe + mock, custom-cake request → quote → deposit, SMS/email adapters, worker |
-| Coco Studio (`admin.cocovanillegranby.com`) | `src/app/(studio)`, `src/lib/studio`, `src/components/studio` | Built: 6 daily screens, Cette semaine, Plus, Agence, roles + step-up, PIN, passkey, undo, offline outbox, live updates, PWA, audit log |
+| Coco Studio (`admin.cocovanille.ca`) | `src/app/(studio)`, `src/lib/studio`, `src/components/studio` | Built: 6 daily screens, Cette semaine, Plus, Agence, roles + step-up, PIN, passkey, undo, offline outbox, live updates, PWA, audit log |
 | Data model | `src/collections`, `src/globals`, `src/migrations` | Payload 3 on Postgres 16; initial migration committed |
-| Infra + CI | `infra/`, `.github/workflows/`, `apps/web/Dockerfile`, `apps/web/scripts/gate.mjs` | Built, not yet run on a real VPS or GitHub Actions: see `infra/README.md` |
+| Infra + CI | `infra/`, `.github/workflows/`, `apps/web/Dockerfile`, `apps/web/scripts/gate.mjs` | Live since 2026-12-22 on the agency's CyberPanel server: see `infra/README.md` |
 
 Run it locally (Node 22, Postgres 16):
 
@@ -28,8 +28,7 @@ Run it locally (Node 22, Postgres 16):
 cd apps/web
 cp .env.example .env            # set DATABASE_URI and PAYLOAD_SECRET
 npm ci
-npm run migrate && npm run seed
-SEED_DEMO=true npm run seed:demo-catalogue   # optional: 6 test products + photos (local only; SEED_DEMO=clean … then npm run seed removes them)
+npm run migrate && npm run seed && npm run seed:catalogue && npm run seed:launch && npm run seed:journal
 npm run build && npm start      # public: http://localhost:3000 · Studio: http://admin.localhost:3000
                                 # on a busy laptop or a small VPS: NEXT_BUILD_WORKERS=2 npm run build
 npm test                        # unit tests

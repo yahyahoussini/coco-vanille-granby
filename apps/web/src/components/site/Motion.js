@@ -4,9 +4,12 @@ import { useEffect } from 'react'
 // One small motion layer for the public site (no library). Enhancement only: every element is visible and usable
 // without it, with CSS animations off, and with prefers-reduced-motion (then nothing moves at all).
 //   data-reveal              fades up once when it enters the viewport (hidden only after this script has run)
-//   data-reveal-stagger      sets --i on its children so their reveal is staggered
+//   data-reveal-stagger      sets --i on its children (their rank), and --wait on those that come in together, so their
+//                            reveal is staggered
 //   data-parallax="0.12"     drifts with the scroll (transform only; never on a touch screen)
 //   data-scroll-progress     gets --progress (0 → 1) while it crosses the viewport (ring rotation, marquee)
+//   data-turn                a swipe rail that also turns as the page scrolls past it (the home's turning display), until
+//                            the visitor touches it: from then on it is theirs
 //   data-magnetic            follows the pointer by a few pixels      ┐ fine pointer with hover only
 //   data-spotlight           gets --mx / --my for a soft radial glow  │
 //   data-tilt                tilts by up to 4°                        │
@@ -60,6 +63,49 @@ export function Motion() {
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(tick)
     }
+
+    // [data-turn]: while the rail crosses the screen, each pixel of page scroll moves it a little. Snapping waits
+    // meanwhile (it would pull the rail back at every step), then the rail glides to the nearest item and snaps again.
+    // A finger, a wheel or the keyboard on the rail ends it for good: it never moves under someone's hand.
+    const turn = (rail) => {
+      if (reduce || rail.dataset.turn === 'on') return
+      rail.dataset.turn = 'on'
+      let lastY = window.scrollY
+      let onScreen = false
+      let settle = 0
+      const seen = new IntersectionObserver(([e]) => {
+        onScreen = e.isIntersecting
+        lastY = window.scrollY
+      })
+      seen.observe(rail)
+      const rest = () => {
+        const middle = rail.scrollLeft + rail.clientWidth / 2
+        const near = Array.from(rail.children).reduce((best, li) => {
+          const at = li.offsetLeft + li.offsetWidth / 2
+          return !best || Math.abs(at - middle) < Math.abs(best - middle) ? at : best
+        }, 0)
+        rail.scrollTo({ left: near - rail.clientWidth / 2, behavior: 'smooth' })
+        settle = setTimeout(() => (rail.style.scrollSnapType = ''), 420)
+      }
+      const drive = () => {
+        const moved = window.scrollY - lastY
+        lastY = window.scrollY
+        if (!onScreen || !moved || Math.abs(moved) > window.innerHeight) return
+        clearTimeout(settle)
+        rail.style.scrollSnapType = 'none'
+        rail.scrollLeft += moved * 0.62
+        settle = setTimeout(rest, 160)
+      }
+      const theirs = () => {
+        clearTimeout(settle)
+        rail.style.scrollSnapType = ''
+        seen.disconnect()
+        window.removeEventListener('scroll', drive)
+      }
+      window.addEventListener('scroll', drive, { passive: true })
+      for (const type of ['pointerdown', 'wheel', 'focusin']) rail.addEventListener(type, theirs, { passive: true, once: true })
+      cleanups.push(theirs)
+    }
     on(window, 'scroll', schedule, { passive: true })
     on(window, 'resize', schedule, { passive: true })
 
@@ -74,8 +120,17 @@ export function Motion() {
       ? null
       : new IntersectionObserver(
           (entries) => {
+            // Cards that come in together follow one another; a card that comes in alone starts at once. (The wait used to
+            // follow the card's rank in its list: on a phone, every card after the eighth stayed blank for half a second.)
+            const together = new Map()
             for (const e of entries) {
               if (!e.isIntersecting) continue
+              const list = e.target.parentElement
+              if (list?.hasAttribute('data-reveal-stagger')) {
+                const n = together.get(list) || 0
+                e.target.style.setProperty('--wait', String(Math.min(n, 8)))
+                together.set(list, n + 1)
+              }
               e.target.classList.add('is-in')
               revealer.unobserve(e.target)
             }
@@ -88,6 +143,7 @@ export function Motion() {
         Array.from(list.children).forEach((child, i) => child.style.setProperty('--i', String(Math.min(i, 8))))
       })
       scope.querySelectorAll?.('[data-parallax], [data-scroll-progress]').forEach((el) => watcher.observe(el))
+      scope.querySelectorAll?.('[data-turn]').forEach(turn)
       if (!revealer) return
       const vh = window.innerHeight
       scope.querySelectorAll?.('[data-reveal]:not(.is-in)').forEach((el) => {

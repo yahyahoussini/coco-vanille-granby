@@ -11,7 +11,7 @@ const agency = u('agence')
 
 describe('access matrix (16 §2.2)', () => {
   test('Comptoir cannot cancel, refund, or change prices, allergens or taxes', () => {
-    for (const a of ['order.cancel', 'order.refund', 'product.price', 'product.allergens', 'product.tax', 'settings.deposit', 'request.quote', 'shop.hours', 'shop.pause', 'capacity.adjust']) {
+    for (const a of ['order.cancel', 'order.refund', 'product.formats', 'product.allergens', 'product.tax', 'settings.deposit', 'request.quote', 'shop.hours', 'shop.pause', 'capacity.adjust']) {
       assert.equal(can(counter, a), false, a)
     }
   })
@@ -26,7 +26,7 @@ describe('access matrix (16 §2.2)', () => {
       assert.equal(can(manager, a), false, `gérant ${a}`)
     }
     assert.ok(can(manager, 'order.cancel'))
-    assert.ok(can(manager, 'product.price'))
+    assert.ok(can(manager, 'product.formats'))
   })
 
   test('Fermeture for Comptoir only when the owner allows it', () => {
@@ -38,8 +38,9 @@ describe('access matrix (16 §2.2)', () => {
   test('Agence acts on nothing in the shop', () => {
     for (const a of Object.keys(ACTIONS)) {
       // fact.answer and fact.confirm are site copy, not the shop: the agency types the owner's answers into « Faits du site ». The
-      // Journal's post.* actions are site copy too: the agency writes and schedules posts.
-      if (['question.create', 'device.mode', 'fact.answer', 'fact.confirm'].includes(a) || a.startsWith('post.')) continue
+      // Journal's post.* actions are site copy too: the agency writes and schedules posts. The site's validation codes
+      // come from the accounts the agency keeps for the shop (Search Console, Pinterest, Meta).
+      if (['question.create', 'device.mode', 'fact.answer', 'fact.confirm', 'settings.siteCodes'].includes(a) || a.startsWith('post.')) continue
       assert.equal(can(agency, a), false, a)
     }
   })
@@ -61,7 +62,7 @@ describe('access matrix (16 §2.2)', () => {
   })
 
   test('step-up for money, prices, allergens, taxes and people', () => {
-    for (const a of ['order.refund', 'product.price', 'product.allergens', 'product.tax', 'users.pin']) assert.ok(needsStepUp(a), a)
+    for (const a of ['order.refund', 'product.formats', 'product.allergens', 'product.tax', 'users.pin', 'settings.siteCodes']) assert.ok(needsStepUp(a), a)
     assert.equal(needsStepUp('order.ready'), false)
   })
 

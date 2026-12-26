@@ -1,6 +1,6 @@
 // Pickup windows (10 §3.1): windowMinutes-long slots from opening to closing, at most maxPerWindow
 // orders each, all in America/Toronto. No hours → no online slots (zero invention).
-import { hoursFor, localParts, addDays, toMinutes, fromMinutes, zonedTime, dayOf } from '../studio/time.js'
+import { hoursFor, localParts, addDays, toMinutes, fromMinutes, zonedTime } from '../studio/time.js'
 import { bookedInWindow } from './capacity.js'
 
 const positiveInt = (n) => Number.isInteger(n) && n > 0
@@ -80,5 +80,3 @@ export const isWithinHorizon = (shop, iso, now = new Date()) => {
   const today = localParts(now).iso
   return iso >= today && iso <= addDays(today, windowSettings(shop).maxDaysAhead)
 }
-
-export const toConfirmDay = (shop, iso) => (shop.specialDays || []).some((s) => dayOf(s.date) === iso && s.state === 'to_confirm')

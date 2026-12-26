@@ -1,10 +1,11 @@
 // Earliest pickup, bookable days and windows, closures and the product availability state (10 §3, 06 k).
 import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
-import { onlineState, earliestReady, bookableDays, dayAvailability, firstBookable, readyLabel, cutoffLine, productOfferState } from '../../../src/lib/ordering/availability.js'
+import { onlineState, earliestReady, bookableDays, dayAvailability, firstBookable, readyLabel, cutoffLine, isTomorrow, productOfferState } from '../../../src/lib/ordering/availability.js'
 import { productLine } from '../../../src/lib/ordering/lines.js'
 import { usageFrom } from '../../../src/lib/ordering/capacity.js'
 import { openWindows, closestWindows } from '../../../src/lib/ordering/slots.js'
+import { errorText } from '../../../src/lib/ordering/errors.js'
 import { shop, pools, cake, croissant, local } from './fixtures.js'
 
 const line = (p, qty = 1) => productLine(p, 0, qty)
@@ -61,6 +62,11 @@ describe('earliest pickup', () => {
     assert.equal(r.firstDay, '2026-10-30')
     assert.match(cutoffLine(s), /\[\[FACT NEEDED: heure limite pour le lendemain\]\]/)
     assert.equal(cutoffLine(shop()), 'Commandez avant 14 h pour demain')
+    // Shown only while tomorrow can be booked, by Granby's calendar (22 h there is already the next day in UTC).
+    const late = new Date('2026-12-24T03:00:00Z')
+    assert.equal(isTomorrow({ date: '2026-12-24' }, late), true)
+    assert.equal(isTomorrow({ date: '2026-12-25' }, late), false)
+    assert.equal(isTomorrow(undefined, late), false)
     assert.equal(cutoffLine(shop(), 'en'), 'Order by 2 p.m. for tomorrow')
   })
 
@@ -106,7 +112,7 @@ describe('bookable days and windows', () => {
     assert.equal(r.reason, 'capacity_missing')
   })
 
-  test('closed and « à confirmer » special days: closed is skipped, to-confirm is not auto-closed', () => {
+  test('closed and « à confirmer » days: the site offers neither; by phone the second can be booked, and says so', () => {
     const now = local('2026-10-27', '10:00')
     const s = shop({
       specialDays: [
@@ -115,9 +121,45 @@ describe('bookable days and windows', () => {
       ],
     })
     const { days } = bookableDays([line(cake())], s, { now, pools: pools() })
-    assert.equal(days[0].date, '2026-10-30')
-    assert.equal(days[0].toConfirm, true)
-    assert.ok(!days.some((d) => d.date === '2026-10-29'))
+    assert.equal(days[0].date, '2026-10-31')
+    assert.equal(dayAvailability([line(cake())], s, '2026-10-30', { now, pools: pools() }).reason, 'holiday')
+    const phone = bookableDays([line(cake())], s, { now, pools: pools(), source: 'phone' }).days
+    assert.deepEqual([phone[0].date, phone[0].toConfirm], ['2026-10-30', true])
+    assert.ok(!phone.some((d) => d.date === '2026-10-29'))
+  })
+
+  test('a statutory holiday nobody has answered for is not offered on the site; once the shop says « ouvert », it is', () => {
+    // Friday 1 January 2027, a day the shop usually opens.
+    const now = local('2026-12-23', '10:00', '-05:00')
+    const offered = (over) => bookableDays([line(cake())], shop({ ordering: { maxDaysAhead: 20 }, ...over }), { now, pools: pools() }).days.map((d) => d.date)
+    assert.ok(!offered().includes('2027-01-01'))
+    assert.ok(offered().includes('2027-01-02'))
+    assert.ok(offered({ specialDays: [{ date: '2027-01-01T12:00:00.000Z', state: 'open' }] }).includes('2027-01-01'))
+    assert.ok(!offered({ specialDays: [{ date: '2027-01-01T12:00:00.000Z', state: 'closed' }] }).includes('2027-01-01'))
+  })
+
+  test('large quantities wait as long as the site says; a phone order is the shop’s own choice', () => {
+    const now = local('2026-10-27', '10:00') // Tuesday
+    const many = (n, over = {}) => [line(croissant({ leadTimeHours: 24, ...over }), n)]
+    assert.equal(earliestReady(many(11), shop(), now).firstDay, '2026-10-28')
+    const bulk = earliestReady(many(12), shop(), now)
+    assert.deepEqual([bulk.firstDay, bulk.bulk.from, bulk.bulk.hours], ['2026-10-29', 12, 48])
+    assert.equal(earliestReady(many(12), shop(), now, { source: 'phone' }).firstDay, '2026-10-28')
+    // Two boxes of six count as twelve, and so do two kinds of croissants.
+    assert.equal(earliestReady([line({ ...croissant({ leadTimeHours: 24 }), variants: [{ label: 'Boîte de 6', priceCents: 2400, packCount: 6 }] }, 2)], shop(), now).firstDay, '2026-10-29')
+    assert.equal(earliestReady([...many(6), line(croissant({ id: 15, leadTimeHours: 24 }), 6)], shop(), now).firstDay, '2026-10-29')
+    assert.equal(earliestReady(many(6, { productionCategory: 'pains' }), shop(), now).firstDay, '2026-10-29')
+    assert.equal(earliestReady(many(12, { productionCategory: 'patisseries' }), shop(), now).firstDay, '2026-10-30')
+    // Nothing to say when the product itself already needs as long.
+    assert.equal(earliestReady(many(12, { leadTimeHours: 48 }), shop(), now).bulk, null)
+  })
+
+  test('more than the shop makes in a day is said as such, not as « complet »', () => {
+    const r = bookableDays([line(cake(), 7)], shop(), { now: local('2026-10-27', '10:00'), pools: pools() })
+    assert.deepEqual([r.days.length, r.reason], [0, 'too_many'])
+    // The team taking a call is never told to call the shop.
+    const phone = bookableDays([line(cake(), 7)], shop(), { now: local('2026-10-27', '10:00'), pools: pools(), source: 'phone' })
+    assert.deepEqual([phone.reason, /appelez/.test(errorText(phone.reason))], ['too_many_phone', false])
   })
 
   test('special opening hours replace the week', () => {
@@ -170,19 +212,19 @@ describe('bookable days and windows', () => {
 describe('product offer state (06 k)', () => {
   const now = local('2026-10-27', '10:00')
 
-  test('instock and orderable online → InStock + « Prête dès … »', () => {
+  test('instock and orderable online → InStock + « Disponible dès … »', () => {
     const st = productOfferState(cake(), shop(), now, { pools: pools() })
     assert.equal(st.state, 'disponible')
     assert.equal(st.schemaAvailability, 'https://schema.org/InStock')
-    assert.equal(st.label, 'Prête dès jeudi 29 oct.')
+    assert.equal(st.label, 'Disponible dès jeudi 29 oct.')
     assert.equal(st.orderable, true)
     assert.equal(productOfferState(cake(), shop(), now, { pools: pools(), locale: 'en' }).label, 'Ready Thursday, Oct 29')
   })
 
   test('ready labels: today, tomorrow, a day', () => {
-    assert.equal(nb(readyLabel({ date: '2026-10-29', start: '14:15' }, local('2026-10-29', '10:07'))), 'Prête dès aujourd’hui, 14 h 15')
-    assert.equal(readyLabel({ date: '2026-10-30', start: '09:00' }, local('2026-10-29', '10:07')), 'Prête dès demain')
-    assert.equal(readyLabel({ date: '2026-11-01', start: '09:00' }, local('2026-10-29', '10:07')), 'Prête dès dimanche 1er nov.')
+    assert.equal(nb(readyLabel({ date: '2026-10-29', start: '14:15' }, local('2026-10-29', '10:07'))), 'Disponible dès aujourd’hui, 14 h 15')
+    assert.equal(readyLabel({ date: '2026-10-30', start: '09:00' }, local('2026-10-29', '10:07')), 'Disponible dès demain')
+    assert.equal(readyLabel({ date: '2026-11-01', start: '09:00' }, local('2026-10-29', '10:07')), 'Disponible dès dimanche 1er nov.')
   })
 
   test('missing hours → InStock with a visible marker, never a date', () => {
@@ -193,7 +235,23 @@ describe('product offer state (06 k)', () => {
   })
 
   test('not flagged for online orders → in store only', () => {
-    assert.equal(productOfferState(cake({ onlineOrderable: false }), shop(), now).label, 'En boutique seulement')
+    const st = productOfferState(cake({ onlineOrderable: false }), shop(), now)
+    assert.deepEqual([st.label, st.reason, st.schemaAvailability], ['En boutique seulement', 'not_online', 'https://schema.org/InStoreOnly'])
+  })
+
+  test('pre-orders over → nothing to book, never « Précommande » nor in stock, before and after the last pickup day', () => {
+    const season = { key: 'noel', preorderOpensAt: '2026-11-01T04:00:00.000Z', preorderClosesAt: '2026-12-18T22:00:00.000Z', pickupDates: [{ date: '2026-12-23T12:00:00.000Z' }, { date: '2026-12-24T12:00:00.000Z' }] }
+    for (const day of ['2026-12-19', '2026-12-23', '2026-12-27', '2027-06-01']) {
+      const st = productOfferState(cake({ season }), shop(), local(day, '10:00', '-05:00'), { pools: pools() })
+      assert.deepEqual([st.orderable, st.label, st.reason, st.schemaAvailability], [false, null, 'season_closed', 'https://schema.org/SoldOut'], day)
+    }
+  })
+
+  test('next year’s dates set, pre-orders not open yet → not « PreOrder » before that day, « PreOrder » from it', () => {
+    const season = { key: 'noel', preorderOpensAt: '2027-11-02T04:00:00.000Z', preorderClosesAt: '2027-12-18T22:00:00.000Z', pickupDates: [{ date: '2027-12-23T12:00:00.000Z' }] }
+    const on = (day) => productOfferState(cake({ season, everSold: false }), shop(), local(day, '10:00', '-04:00'), { pools: pools() })
+    assert.deepEqual([on('2027-10-01').schemaAvailability, on('2027-10-01').orderable], ['https://schema.org/OutOfStock', false])
+    assert.equal(on('2027-11-03').schemaAvailability, 'https://schema.org/PreOrder')
   })
 
   test('« Épuisé » → SoldOut, with its return date when set; it ends on its own', () => {
@@ -212,7 +270,7 @@ describe('product offer state (06 k)', () => {
     const back = productOfferState(cake({ availability: 'backorder', availabilityDate: '2026-12-19T12:00:00.000Z', everSold: true }), shop(), now)
     assert.deepEqual([back.state, back.schemaAvailability, back.availabilityDate, back.label], ['retour_saison', 'https://schema.org/BackOrder', '2026-12-19', 'De retour le samedi 19 déc.'])
     const fresh = productOfferState(cake({ availability: 'preorder', availabilityDate: '2026-12-19T12:00:00.000Z', everSold: false }), shop(), now)
-    assert.deepEqual([fresh.state, fresh.schemaAvailability, fresh.label], ['nouveaute', 'https://schema.org/PreOrder', 'Précommande · prête dès le samedi 19 déc.'])
+    assert.deepEqual([fresh.state, fresh.schemaAvailability, fresh.label], ['nouveaute', 'https://schema.org/PreOrder', 'Précommande · disponible dès le samedi 19 déc.'])
   })
 
   test('a « preorder » product sold before is a BackOrder (06 corrects v0a)', () => {

@@ -9,9 +9,9 @@ export async function PasskeySettings({ ctx }) {
   const codes = Array.isArray(me.backupCodes) ? me.backupCodes.length : 0
   return (
     <section aria-labelledby="cles-titre" id="cles">
-      <h2 id="cles-titre">Clés d’accès et codes de secours</h2>
+      <h2 id="cles-titre">Face ID ou empreinte, et codes de secours</h2>
       <PasskeyManager keys={keys} />
-      <p className="meta">{codes ? `${codes} codes de secours inutilisés.` : 'Pas encore de codes de secours : ils sont créés avec la première clé d’accès.'}</p>
+      <p className="meta">{codes ? `${codes} codes de secours inutilisés.` : 'Pas encore de codes de secours : ils sont créés quand vous ajoutez Face ID ou l’empreinte.'}</p>
     </section>
   )
 }

@@ -1,8 +1,9 @@
 // A shop reply also sent by texto or courriel, only when the visitor asked for it (« M'envoyer aussi la réponse
 // par texto ou courriel ») and left a phone or an email. Transactional (an answer to the visitor's own question,
 // template 'chat_reply'), queued through lib/messaging/queue.js like every customer message. Pure, node --test.
+import { liveChannels } from '../messaging/senders.js'
 import { freeTextSms } from '../studio/texts.js'
-import { contactKind } from './validate.js'
+import { contactKind, contactChannel } from './validate.js'
 
 export const RELAY_TEMPLATE = 'chat_reply'
 
@@ -34,6 +35,18 @@ const W = {
     stop: (p) => `Para no recibir más correos, responda «baja»${p ? ` o llame al ${p}` : ''}.`,
     sms: 'Responda STOP para darse de baja.',
   },
+}
+
+// The channel a copy can really leave on for this visitor ('sms', 'email'), or null: not asked, or no such service.
+export function relayChannel(conversation, live = liveChannels()) {
+  const channel = conversation?.replyByConsent ? contactChannel(conversation.contact) : null
+  return live[channel] ? channel : null
+}
+
+// The visitor left a phone or an email that no service reaches: the team calls ('sms') or writes ('email') itself.
+export function silentChannel(conversation, live = liveChannels()) {
+  const channel = contactChannel(conversation?.contact)
+  return channel && !live[channel] ? channel : null
 }
 
 // → { channel, to, subject?, body, html?, segments? } or null (no consent, or nothing to reach the visitor with).

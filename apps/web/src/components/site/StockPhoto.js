@@ -43,7 +43,7 @@ export function StockPhoto({ name, locale = 'fr', sizes = '100vw', priority = fa
       </span>
     )
   }
-  const c = photo.credit || {}
+  const c = { ...photo.credit, ...photo.creditIn?.[locale] }
   // French typography: a no-break space before the colon.
   const colon = locale === 'fr' ? ' : ' : ': '
   return (

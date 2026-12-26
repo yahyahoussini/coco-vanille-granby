@@ -64,6 +64,40 @@ describe('host and role isolation', () => {
     assert.ok(passes(call(proxy, 'admin.cocovanille.ca', '/api/users/me')))
   })
 
+  test('the admin host serves the site’s pictures (Journal « Aperçu »), never a customer’s request photo', async () => {
+    const proxy = await proxyFor('studio')
+    for (const path of ['/photos/cafe-800.webp', '/media/x.webp']) {
+      const res = call(proxy, 'admin.cocovanille.ca', path)
+      assert.ok(passes(res), path)
+      assert.match(res.headers.get('x-robots-tag'), /noindex/)
+    }
+    const closed = call(proxy, 'admin.cocovanille.ca', '/media/demandes/demande-1.jpg')
+    assert.equal(passes(closed), false)
+    assert.match(rewrite(closed), /\/studio\/media\/demandes\/demande-1\.jpg$/)
+  })
+
+  test('/admin/forgot answers 404 while no email leaves, and works again with an email service', async () => {
+    const proxy = await proxyFor('studio')
+    const keys = ['EMAIL_PROVIDER', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY']
+    const before = Object.fromEntries(keys.map((k) => [k, process.env[k]]))
+    try {
+      process.env.EMAIL_PROVIDER = 'log'
+      for (const path of ['/admin/forgot', '/admin/forgot/']) {
+        const res = call(proxy, 'admin.cocovanille.ca', path)
+        assert.equal(res.status, 404, path)
+        assert.match(await res.text(), /appelez l’agence/)
+      }
+      assert.ok(passes(call(proxy, 'admin.cocovanille.ca', '/admin/login')))
+      Object.assign(process.env, { EMAIL_PROVIDER: 'ses', AWS_ACCESS_KEY_ID: 'test', AWS_SECRET_ACCESS_KEY: 'test' })
+      assert.ok(passes(call(proxy, 'admin.cocovanille.ca', '/admin/forgot')))
+    } finally {
+      for (const k of keys) {
+        if (before[k] === undefined) delete process.env[k]
+        else process.env[k] = before[k]
+      }
+    }
+  })
+
   test('unknown public URLs get the 404 page of their language, with status 404', async () => {
     const proxy = await proxyFor('all')
     const cases = [

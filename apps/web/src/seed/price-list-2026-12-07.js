@@ -68,15 +68,26 @@ export const PASTRIES = [
   },
 ]
 
+// One of them as the site stores it, French and English: the same for a site already live (migration) and a fresh install.
+export function pastryRecord(p, category) {
+  const { en, ...format } = { ...(p.variant || { label: 'À l’unité', en: 'Each', portionsMin: 1, portionsMax: 1 }), priceCents: p.priceCents }
+  return {
+    fr: { title: p.title, slug: p.slug, summary: p.fr, category, productionCategory: 'patisseries', variants: [format], taxClass: 'pending', leadTimeHours: 48, availability: 'instock', onlineOrderable: false, priceEstimated: false, priceOnRequest: false, _status: 'published' },
+    en: { title: p.en, slug: p.enSlug, summary: p.enText, label: en },
+  }
+}
+
 // The Paris-Brest already on the site: one individual price (« Paris Brest: 5,50$ »); the « à partager » format was an
 // estimate and is not in the owner's list.
 export const PARIS_BREST = { slug: 'paris-brest', variants: [{ label: 'Individuel', en: 'Individual', portionsMin: 1, portionsMax: 1, priceCents: 550, unitWeightGrams: 120 }] }
 
-// Site answers that repeat these prices (lib/facts-proposals.js), with the owner's numbers.
+// Site answers that repeat these prices (lib/facts-proposals.js), with the owner's numbers. The range of the pastries goes
+// up to 7,50 $: the Gâteau Royal and the kunafa verrine, on the site before this list at a price the shop has not checked
+// yet (launch-data.js SHOP_PRODUCTS), hence « à titre indicatif ».
 export const FACTS = {
   'prix-format': { fr: '32 $ pour 6 personnes, 42 $ pour 8, 52 $ pour 10 et 63 $ pour 12, avant taxes, pour un gâteau classique', en: '$32 for 6 people, $42 for 8, $52 for 10 and $63 for 12, before taxes, for a classic cake' },
   'prix-plus-petit': { fr: '32 $', en: '$32' },
   'portions-plus-petit': { fr: '6', en: '6' },
   'portions-format': { fr: 'pour 6, 8, 10 ou 12 personnes', en: 'for 6, 8, 10 or 12 people' },
-  'prix-patisseries': { fr: 'de 4,95 $ à 7,25 $ la pâtisserie individuelle, avant taxes', en: '$4.95 to $7.25 for an individual pastry, before taxes' },
+  'prix-patisseries': { fr: '5,50 $ le Paris-Brest, avant taxes; à titre indicatif, les autres pâtisseries sucrées individuelles vont de 4,95 $ à 7,50 $', en: '$5.50 for the Paris-Brest, before taxes; as a guide, the other individual sweet pastries run from $4.95 to $7.50' },
 }

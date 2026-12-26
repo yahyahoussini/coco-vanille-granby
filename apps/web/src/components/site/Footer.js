@@ -26,8 +26,9 @@ export const socialLinks = (business) =>
 // Legal boilerplate is data-nosnippet so it is never lifted as a snippet.
 // `served` (lib/publish.js): links only to pages the site answers; a legal page missing in this language
 // links to the French one. Phones (< 60rem): brand and address, three big actions (Appeler, Itinéraire, Écrire:
-// any [data-chat-open] opens the chat, `chat` false on payment pages), compact hours, guides in two columns,
-// legal links small and quiet. The desktop keeps its four columns.
+// any [data-chat-open] opens the chat, `chat` false on payment pages), then the hours and the guides one tap away (a native
+// <details>: their words and links stay in the HTML, visual.css .footer-fold), the legal links always in view. The desktop
+// keeps its four columns, everything open.
 export function Footer({ business, shop, locale, served, chat = false }) {
   const s = t(locale)
   const answers = (key, l) => Boolean(pathFor(key, l)) && (!served || served[l]?.has(key))
@@ -123,21 +124,34 @@ export function Footer({ business, shop, locale, served, chat = false }) {
           )}
         </section>
         <section className="footer-hours" aria-label={s.hours}>
-          <HoursTable shop={shop} locale={locale} compact />
-          <p className="footer-pickup small">
-            <Icon name="box" size={16} /> {s.shell.pickupOnly}
-          </p>
+          <details className="footer-fold">
+            <summary>
+              <Icon name="clock" size={20} />
+              <span className="footer-title">{s.hours}</span>
+              <Icon name="chevron" size={20} className="fold-chevron" />
+            </summary>
+            <HoursTable shop={shop} locale={locale} compact />
+            <p className="footer-pickup small">
+              <Icon name="box" size={16} /> {s.shell.pickupOnly}
+            </p>
+          </details>
         </section>
         {explore.length > 0 && (
           <nav className="footer-explore" aria-labelledby="footer-explore">
-            <h2 id="footer-explore" className="footer-title">{s.explore}</h2>
-            <ul className="footer-links">
-              {explore.map((key) => (
-                <li key={key}>
-                  <Link href={pathFor(key, locale)}>{s.pageNames[key]}</Link>
-                </li>
-              ))}
-            </ul>
+            <details className="footer-fold">
+              <summary>
+                <Icon name="sparkles" size={20} />
+                <h2 id="footer-explore" className="footer-title">{s.explore}</h2>
+                <Icon name="chevron" size={20} className="fold-chevron" />
+              </summary>
+              <ul className="footer-links">
+                {explore.map((key) => (
+                  <li key={key}>
+                    <Link href={pathFor(key, locale)}>{s.pageNames[key]}</Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </nav>
         )}
         <nav className="footer-legal-nav" aria-labelledby="footer-legal-title" data-nosnippet="">

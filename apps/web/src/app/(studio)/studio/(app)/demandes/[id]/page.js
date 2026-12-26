@@ -4,20 +4,25 @@ import { studioPage } from '@/lib/studio/guard'
 import { capacityOn } from '@/lib/ordering'
 import { shortDay, longDay, dayOf } from '@/lib/studio/time'
 import { customerName, whenFr } from '@/lib/studio/format'
+import { reachable } from '@/lib/studio/requests'
 import { toGive } from '@/lib/facts'
 import { ActionForm } from '@/components/studio/ActionForm'
 import { quotesByLink } from '@/lib/payments/provider'
 import { paymentOptions } from '@/lib/payments/settings'
-import { liveChannels } from '@/lib/messaging/senders'
 import { phoneDisplay } from '@/lib/ordering/customer'
 import { QuotePreview } from '@/components/studio/QuotePreview'
 import { Flash } from '@/components/studio/Flash'
 
 export const metadata = { title: 'Donner un prix · Coco Studio' }
 
-// « Chiffrer » (16 §3.4, F6): total before taxes → deposit and balance → recap → « Envoyer le lien d'acompte ».
+// The decorated cakes as priced on the site: a starting point for a price on request.
+const PRICE_HINT = 'À titre de repère : un gâteau décoré de 6 po est à 65 $, de 8 po à 85 $, de 10 po à 125 $ (voir Produits).'
+const STATUS_WORDS = { quoted: 'soumission envoyée', deposit_paid: 'acompte reçu', confirmed: 'confirmée', declined: 'refusée', expired: 'expirée' }
+
+// « Donner un prix » (16 §3.4, F6): total before taxes → deposit and balance → recap → « Envoyer le lien d'acompte ».
 // The deposit % has no default until the owner sets it (10 §1.2); the tax class comes from the accountant.
-// While nothing is paid online: call the customer, then the price agreed makes the order, paid at pickup.
+// While nothing is paid online, or no message can reach this customer: call, then the price agreed makes the order, paid at
+// pickup.
 export default async function Chiffrer({ params, searchParams }) {
   const ctx = await studioPage('demandes')
   const { id } = await params
@@ -35,7 +40,10 @@ export default async function Chiffrer({ params, searchParams }) {
   const photo = (r.photos || []).find((p) => p && typeof p === 'object')
   const validUntil = typeof hours === 'number' ? new Date(now.getTime() + hours * 3600000) : null
 
-  if (!quotesByLink(await paymentOptions(ctx.payload), liveChannels())) {
+  const to = reachable(r.customer)
+  const by = [to.email && 'courriel', to.phone && 'texto'].filter(Boolean)
+
+  if (!quotesByLink(await paymentOptions(ctx.payload), { email: to.email, sms: to.phone })) {
     return (
       <>
         <p>
@@ -49,7 +57,7 @@ export default async function Chiffrer({ params, searchParams }) {
           </span>
         </div>
         <Flash ctx={ctx} searchParams={searchParams} back={back} />
-        {r.status !== 'new' && <p className="error-summary">Cette demande n’attend plus de prix (statut : {r.status}).</p>}
+        {r.status !== 'new' && <p className="error-summary">Cette demande n’attend plus de prix : {STATUS_WORDS[r.status] || 'déjà traitée'}.</p>}
         {full && <p className="st-banner" data-tone="warn">Le {shortDay(day)} est complet ({cap.used}/{cap.limit}).</p>}
         <div className="card">
           <p>
@@ -73,7 +81,7 @@ export default async function Chiffrer({ params, searchParams }) {
           <div className="field">
             <label htmlFor="price">Prix convenu, avant taxes</label>
             <input id="price" name="price" type="text" inputMode="decimal" autoComplete="off" placeholder="ex. 120" required />
-            <span className="hint">À titre de repère : un gâteau décoré de 6 po est à 65 $, de 8 po à 85 $, de 10 po à 125 $ (voir Produits).</span>
+            <span className="hint">{PRICE_HINT}</span>
           </div>
           <fieldset className="field">
             <legend>Taxes</legend>
@@ -116,7 +124,7 @@ export default async function Chiffrer({ params, searchParams }) {
         </span>
       </div>
       <Flash ctx={ctx} searchParams={searchParams} back={back} />
-      {r.status !== 'new' && <p className="error-summary">Cette demande n’attend plus de prix (statut : {r.status}).</p>}
+      {r.status !== 'new' && <p className="error-summary">Cette demande n’attend plus de prix : {STATUS_WORDS[r.status] || 'déjà traitée'}.</p>}
       {full && <p className="st-banner" data-tone="warn">Le {shortDay(day)} est complet ({cap.used}/{cap.limit}).</p>}
 
       <ActionForm id={formId} type="request.quote" fields={{ requestId: r.id }} back={back} needsNetwork pending="Envoi de la soumission…">
@@ -124,7 +132,7 @@ export default async function Chiffrer({ params, searchParams }) {
           <div className="field">
             <label htmlFor="price">Prix total, avant taxes</label>
             <input id="price" name="price" type="text" inputMode="decimal" autoComplete="off" placeholder="ex. 120" required />
-            <span className="hint">Grille de prix : {toGive('grille de prix des gâteaux sur demande')}</span>
+            <span className="hint">{PRICE_HINT}</span>
           </div>
           <fieldset className="field">
             <legend>Taxes (selon le comptable)</legend>
@@ -160,7 +168,7 @@ export default async function Chiffrer({ params, searchParams }) {
         <details className="card">
           <summary className="btn btn-text">Récapitulatif + photo · aperçu</summary>
           <p>
-            Le client reçoit, en {r.customer?.language === 'en' ? 'anglais (français d’abord pour les conditions)' : r.customer?.language === 'es' ? 'espagnol (français d’abord pour les conditions)' : 'français'}, par {[r.customer?.email && 'courriel', r.customer?.phone && 'texto'].filter(Boolean).join(' et ') || '—'} :
+            Le client reçoit, en {r.customer?.language === 'en' ? 'anglais (français d’abord pour les conditions)' : r.customer?.language === 'es' ? 'espagnol (français d’abord pour les conditions)' : 'français'}, par {by.join(' et ')} :
           </p>
           <ul>
             <li>
@@ -179,7 +187,7 @@ export default async function Chiffrer({ params, searchParams }) {
         <button className="btn btn-primary" type="submit" disabled={r.status !== 'new' || typeof pct !== 'number'}>
           Envoyer le lien d’acompte
         </button>
-        <p className="meta">Le courriel et le texto partent 30 secondes après, le temps d’« Annuler ». Envoi impossible hors ligne.</p>
+        <p className="meta">{by.length > 1 ? 'Le courriel et le texto partent' : `Le ${by[0]} part`} 30 secondes après, le temps d’« Annuler ». Envoi impossible hors ligne.</p>
       </ActionForm>
     </>
   )

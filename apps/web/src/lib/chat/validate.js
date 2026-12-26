@@ -1,6 +1,6 @@
 // « Écrivez-nous »: what a visitor may send to /svc/clavardage/ (pure, node --test). Lengths are counted after
 // cleaning, as the textarea's maxLength counts them. Nothing here touches the database.
-import { normalizePhone, phoneDisplay } from '../ordering/customer.js'
+import { normalizePhone } from '../ordering/customer.js'
 
 export const LIMITS = { text: 1000, name: 60, contact: 120, perDay: 30, body: 8000 }
 
@@ -33,7 +33,11 @@ export function parseContact(raw) {
 }
 
 export const contactKind = (value) => (!value ? null : String(value).includes('@') ? 'email' : 'phone')
-export const contactDisplay = (value) => (contactKind(value) === 'phone' ? phoneDisplay(value) : value || '')
+// The message channel that reaches a contact: 'sms', 'email' or null.
+export const contactChannel = (value) => ({ phone: 'sms', email: 'email' })[contactKind(value)] || null
+
+// Which of the two channels work (`live`, lib/messaging/senders.js liveChannels) → what the visitor may be promised.
+export const replyBy = ({ sms, email }) => (sms && email ? 'both' : sms ? 'sms' : email ? 'email' : null)
 
 // The page the visitor wrote from: a path on this site, without its query string or fragment (a thank-you
 // page's query carries the order's access token, which must never be stored).
@@ -77,15 +81,19 @@ export function readVisitorPost(body) {
   }
 }
 
-// Profile fields after a post: what was given replaces what was there. The consent needs a way to reach the
-// visitor: without one it is refused ('contact_required').
-export function mergeProfile(current = {}, { present = new Set(), value = {} } = {}) {
+// Profile fields after a post: what was given replaces what was there. The consent needs a contact that a working
+// channel reaches (`live`): without one it is refused, saying which. No channel at all: the box is not on the page.
+const ASK_FOR = { both: 'contact_required', sms: 'contact_phone', email: 'contact_email' }
+export function mergeProfile(current = {}, { present = new Set(), value = {} } = {}, live = { sms: true, email: true }) {
   const next = {
     name: present.has('name') ? value.name || null : current.name || null,
     contact: present.has('contact') ? value.contact || null : current.contact || null,
     replyByConsent: present.has('replyByConsent') ? Boolean(value.replyByConsent) : Boolean(current.replyByConsent),
   }
-  if (next.replyByConsent && !next.contact) return { error: 'contact_required', next }
+  // A plain message never fails on what was saved earlier.
+  const given = present.has('contact') || present.has('replyByConsent')
+  const by = replyBy(live)
+  if (given && next.replyByConsent && by && !live[contactChannel(next.contact)]) return { error: ASK_FOR[by], next }
   return { next }
 }
 

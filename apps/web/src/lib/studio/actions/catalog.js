@@ -3,7 +3,7 @@
 // human allergen verification (G3), tax class (owner, G13); the owner's own editing of a product: « Ces prix sont les bons »,
 // formats with their servings and prices, words in both languages, lead time, photos, retiring it, a new product.
 import { localParts, addDays, shortDay } from '../time.js'
-import { money, parseMoney } from '../format.js'
+import { parseMoney } from '../format.js'
 import { sentence } from '../audit.js'
 import { soldOutUntilToday, soldOutUntilDay, INDEFINITE, untilLabel, vitrineAlt, VITRINE_CREDIT } from '../vitrine.js'
 import { frTypo } from '../../typo.js'
@@ -189,35 +189,6 @@ export const catalogActions = {
     async undo(ctx, entry) {
       await ctx.payload.delete({ collection: 'media', id: entry.entityId, ...SYS, context: { studioAudited: true } })
       return { message: 'Photo retirée du site.' }
-    },
-  },
-
-  // Prices: owner and manager, after a step-up; the audit log keeps the price history (G14).
-  'product.price': {
-    undoSeconds: 30,
-    async run(ctx, input) {
-      const product = await load(ctx, 'products', input.productId)
-      const vi = Number(input.variantIndex) || 0
-      const variant = product.variants?.[vi]
-      if (!variant) refuse('variant', 'Format introuvable.', 404)
-      const cents = parseMoney(input.price)
-      if (!cents) refuse('price_invalid', 'Prix invalide (ex. 6,50).', 422)
-      const variants = product.variants.map((v, i) => ({ ...v, priceCents: i === vi ? cents : v.priceCents }))
-      await saveProduct(ctx, product, { variants })
-      return {
-        entity: 'products',
-        entityId: product.id,
-        before: { variantIndex: vi, priceCents: variant.priceCents ?? null },
-        after: { variantIndex: vi, priceCents: cents },
-        summary: sentence(ctx.user, ctx.device, `a changé le prix de ${product.title} (${variant.label}) : ${variant.priceCents ? money(variant.priceCents) : 'à confirmer'} → ${money(cents)}`, ctx.now),
-        message: `${product.title} · ${variant.label} : ${money(cents)} (taxes en sus). Les commandes déjà confirmées gardent leur prix.`,
-      }
-    },
-    async undo(ctx, entry) {
-      const product = await ctx.payload.findByID({ collection: 'products', id: entry.entityId, locale: 'fr', ...SYS })
-      const variants = product.variants.map((v, i) => ({ ...v, priceCents: i === entry.before.variantIndex ? entry.before.priceCents : v.priceCents }))
-      await saveProduct(ctx, product, { variants }, { system: true })
-      return { message: 'Annulé · ancien prix remis.' }
     },
   },
 

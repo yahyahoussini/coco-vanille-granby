@@ -45,14 +45,15 @@ async function slotsInCopy(payload) {
   return out
 }
 
-// À vérifier: an answer from the agency nobody at the shop has looked at · À donner: no answer at all (the chef's page,
+// À vérifier: an answer from the agency nobody at the shop has looked at · À répondre: no answer at all (the chef's page,
 // off until then) · Vérifié: a person kept it or wrote it.
 const stateOf = (answer) => (!answer?.fr ? 'missing' : answer.proposed ? 'proposed' : answer.enReview ? 'english' : 'verified')
-const TAG = { missing: ['À donner', 'warn'], proposed: ['À vérifier', 'warn'], english: ['Anglais à revoir', 'warn'], verified: ['Vérifié', 'ok'] }
+const TAG = { missing: ['À répondre', 'warn'], proposed: ['À vérifier', 'warn'], english: ['Anglais à revoir', 'warn'], verified: ['Vérifié', 'ok'] }
 
-// « Faits du site » (Plus): every sentence of the site that depends on the shop, grouped as the owner thinks about it. The
+// « Infos du site à compléter » (Plus): every sentence of the site that depends on the shop, grouped as the owner thinks about it. The
 // site shows the proposed answer from day one; the owner reads it and taps « C'est bon », or changes it. Structured facts
-// keep their own screens: Produits, Boutique & heures.
+// keep their own screens: Produits, Boutique & heures. Folded by group (the flat list was 43,000 px on a phone): the first group
+// with something left to do is open; ?tout=1 opens them all.
 export default async function Faits({ searchParams }) {
   const ctx = await studioPage('faits')
   const sp = (await searchParams) || {}
@@ -72,7 +73,8 @@ export default async function Faits({ searchParams }) {
   const verified = items.filter((f) => state(f) === 'verified').length
   const toCheck = items.filter((f) => ['proposed', 'english'].includes(state(f))).length
   const toGive = items.filter((f) => state(f) === 'missing').length
-  const groups = [...FACT_GROUPS, { id: 'autres', title: 'Autres faits', hint: 'Des phrases du site que la liste ne range pas encore.' }]
+  const groups = [...FACT_GROUPS, { id: 'autres', title: 'Autres réponses', hint: 'Des phrases du site que la liste ne range pas encore.' }]
+  const firstOpen = groups.find((g) => items.some((f) => f.group === g.id && state(f) !== 'verified'))?.id
 
   return (
     <>
@@ -89,7 +91,7 @@ export default async function Faits({ searchParams }) {
         </h2>
         <progress max={items.length || 1} value={verified} aria-labelledby="faits-etat" />
         <p>
-          {toCheck} à vérifier · {toGive} à donner
+          {toCheck} à vérifier · {toGive} à répondre
         </p>
         <p>
           Le site affiche déjà une réponse proposée par l’agence. Lisez-la : si elle est juste, touchez « C’est bon ». Sinon, changez-la : le site suit aussitôt, en français et en anglais. Une réponse effacée revient à la proposition.
@@ -106,15 +108,19 @@ export default async function Faits({ searchParams }) {
         if (!list.length) return null
         const shown = all ? list : list.filter((f) => state(f) !== 'verified')
         const done = list.filter((f) => state(f) === 'verified').length
+        const open = all || g.id === firstOpen
         return (
           <section key={g.id} aria-labelledby={`g-${g.id}`} className="facts-group">
-            <div className="facts-group-head">
+            <details className="fold" open={open || undefined}>
+            <summary>
               <h2 id={`g-${g.id}`}>{g.title}</h2>
-              <span className="tag" data-tone={done === list.length ? 'ok' : 'warn'}>
-                {done} / {list.length}
-              </span>
-            </div>
-            <p className="meta">{g.hint}</p>
+              <small>
+                <span className="tag" data-tone={done === list.length ? 'ok' : 'warn'}>
+                  {done} / {list.length}
+                </span>{' '}
+                {g.hint}
+              </small>
+            </summary>
             {!shown.length && <p className="card empty">Tout est vérifié dans cette section.</p>}
             {shown.map((f) => {
               const a = answers.get(f.id)
@@ -173,6 +179,7 @@ export default async function Faits({ searchParams }) {
                 </article>
               )
             })}
+            </details>
           </section>
         )
       })}

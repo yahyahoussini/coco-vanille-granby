@@ -78,7 +78,7 @@ Questions et pages : [scoreboard/prompts.csv](../scoreboard/prompts.csv) et `app
 
 **Texte à dire**
 > « Bonjour! Ici [Prénom], de la Pâtisserie Coco Vanille, au 3, rue Court, au centre-ville de Granby.
-> On est ouverts du mercredi au samedi, de 8 h 30 à 17 h 30, et le dimanche, de 9 h 30 à 17 h. On est fermés le lundi et le mardi.
+> On est ouverts du mercredi au samedi, de 8 h 30 à 17 h 30, et le dimanche, de 9 h 30 à 16 h. On est fermés le lundi et le mardi.
 > Pour vous stationner : [[FACT NEEDED: stationnement]]. La porte est juste ici, [[FACT NEEDED: repère]].
 > Sur Google Maps, vous nous trouverez peut-être sous le nom Cocovanille, en un mot : c'est bien nous.
 > Nos heures des Fêtes sont sur notre site, à la page Nous trouver. À bientôt! »
@@ -86,7 +86,7 @@ Questions et pages : [scoreboard/prompts.csv](../scoreboard/prompts.csv) et `app
 La phrase « Cocovanille » se garde seulement si Google Maps affiche encore ce nom ([docs/05](05-gbp-checklist.md) §0). Avant la mise en ligne du site, remplacer la dernière phrase par « Nos heures des Fêtes sont sur notre page Facebook. ».
 
 **Texte de la publication**
-> Où nous trouver : 3, rue Court, au centre-ville de Granby. Ouvert du mercredi au samedi, de 8 h 30 à 17 h 30, et le dimanche, de 9 h 30 à 17 h; fermé le lundi et le mardi. Heures, itinéraire et stationnement : cocovanillegranby.com/nous-trouver/
+> Où nous trouver : 3, rue Court, au centre-ville de Granby. Ouvert du mercredi au samedi, de 8 h 30 à 17 h 30, et le dimanche, de 9 h 30 à 16 h; fermé le lundi et le mardi. Heures, itinéraire et stationnement : cocovanille.ca/nous-trouver/
 >
 > *Find us at 3 rue Court, downtown Granby, Québec. Open Wednesday to Saturday, 8:30 a.m. to 5:30 p.m., and Sunday, 9:30 a.m. to 5 p.m.; closed Monday and Tuesday.*
 
@@ -121,7 +121,7 @@ La phrase « Cocovanille » se garde seulement si Google Maps affiche encore ce 
 > Vous les trouvez dans la vitrine, au 3, rue Court. »
 
 **Texte de la publication**
-> Le croissant aux amandes, du four à la vitrine, à la Pâtisserie Coco Vanille, au centre-ville de Granby. Toutes nos viennoiseries : cocovanillegranby.com/viennoiseries/ [[FACT NEEDED: prix, s'il est confirmé et daté]]
+> Le croissant aux amandes, du four à la vitrine, à la Pâtisserie Coco Vanille, au centre-ville de Granby. Toutes nos viennoiseries : cocovanille.ca/viennoiseries/ [[FACT NEEDED: prix, s'il est confirmé et daté]]
 
 **Où publier** : Instagram et Facebook; la fiche Google (vidéo de 30 secondes au plus, et la même photo pour le produit); YouTube à partir de mars 2027.
 
@@ -150,7 +150,7 @@ La phrase « Cocovanille » se garde seulement si Google Maps affiche encore ce 
 > « Oui! À la Pâtisserie Coco Vanille, rue Court, à Granby, commandez avant [[FACT NEEDED: heure limite]] pour une cueillette le lendemain.
 > Pour le lendemain, on peut faire [[FACT NEEDED: gâteaux et formats offerts]].
 > Pour un gâteau personnalisé, comptez [[FACT NEEDED: délai en jours]] jours d'avance.
-> Appelez-nous au 450-372-7177 [après la mise en ligne : ou commandez sur cocovanillegranby.com]. »
+> Appelez-nous au 450-372-7177 [après la mise en ligne : ou commandez sur cocovanille.ca]. »
 
 **Texte à dire (version B : la boutique ne prend pas les commandes pour le lendemain)**
 > « À la Pâtisserie Coco Vanille, rue Court, à Granby, un gâteau sur commande se commande [[FACT NEEDED: délai en jours]] jours d'avance.
@@ -158,7 +158,7 @@ La phrase « Cocovanille » se garde seulement si Google Maps affiche encore ce 
 > Appelez-nous au 450-372-7177. »
 
 **Texte de la publication**
-> Un gâteau pour demain à Granby? [[FACT NEEDED: la réponse en une phrase, oui ou non, avec l'heure limite]] Pâtisserie Coco Vanille, 3, rue Court. Tous les détails : cocovanillegranby.com/gateau-pour-demain/ (version A) ou cocovanillegranby.com/gateaux-personnalises-granby/ (version B)
+> Un gâteau pour demain à Granby? [[FACT NEEDED: la réponse en une phrase, oui ou non, avec l'heure limite]] Pâtisserie Coco Vanille, 3, rue Court. Tous les détails : cocovanille.ca/gateau-pour-demain/ (version A) ou cocovanille.ca/gateaux-personnalises-granby/ (version B)
 
 **Où publier** : Instagram, Facebook, la fiche Google (30 secondes au plus); YouTube à partir de mars 2027.
 
@@ -189,7 +189,7 @@ La phrase « Cocovanille » se garde seulement si Google Maps affiche encore ce 
 > Pour un autre nombre d'invités, notre calculateur de portions est sur notre site. »
 
 **Texte de la publication**
-> Pour 20 personnes : [[FACT NEEDED: format et portions, selon la boutique]]. Le calculateur de portions de la Pâtisserie Coco Vanille, à Granby : cocovanillegranby.com/calculateur-portions-gateau/
+> Pour 20 personnes : [[FACT NEEDED: format et portions, selon la boutique]]. Le calculateur de portions de la Pâtisserie Coco Vanille, à Granby : cocovanille.ca/calculateur-portions-gateau/
 
 **Où publier** : Instagram, Facebook, la fiche Google (30 secondes au plus); YouTube à partir de mars 2027.
 
@@ -209,7 +209,7 @@ La phrase « Cocovanille » se garde seulement si Google Maps affiche encore ce 
 **Accroche (0 à 3 secondes).** La personne tient son cellulaire : « Commander chez Coco Vanille sans appeler? Voici comment. »
 
 **Plans à filmer** (les six étapes viennent de la page Commander du site : `apps/web/src/seed/content.js`)
-1. Le site cocovanillegranby.com sur le cellulaire; on ajoute un produit à « Ma boîte ».
+1. Le site cocovanille.ca sur le cellulaire; on ajoute un produit à « Ma boîte ».
 2. Le choix de la date, puis d'une plage de cueillette.
 3. Le récapitulatif : produits, date, total, TPS et TVQ.
 4. La case des conditions de vente qu'on coche.
@@ -217,16 +217,16 @@ La phrase « Cocovanille » se garde seulement si Google Maps affiche encore ce 
 6. Le courriel de confirmation; puis la boutique, au 3, rue Court.
 
 **Texte à dire**
-> « Sur cocovanillegranby.com, choisissez vos produits et ajoutez-les à « Ma boîte ».
+> « Sur cocovanille.ca, choisissez vos produits et ajoutez-les à « Ma boîte ».
 > Choisissez la date, puis une plage de cueillette.
 > Vérifiez le récapitulatif : les produits, la date, le total, la TPS et la TVQ.
 > Cochez la case des conditions de vente, puis payez sur la page sécurisée.
 > Vous recevez la confirmation par courriel, en français d'abord. Et on se voit au 3, rue Court, à Granby! »
 
 **Texte de la publication**
-> Commander en ligne à la Pâtisserie Coco Vanille, à Granby : six étapes, un récapitulatif écrit avant la préparation, et la cueillette au 3, rue Court. cocovanillegranby.com/commander/
+> Commander en ligne à la Pâtisserie Coco Vanille, à Granby : six étapes, un récapitulatif écrit avant la préparation, et la cueillette au 3, rue Court. cocovanille.ca/commander/
 >
-> *Order online from Pâtisserie Coco Vanille in Granby, Québec, for pickup at 3 rue Court: cocovanillegranby.com/en/order/*
+> *Order online from Pâtisserie Coco Vanille in Granby, Québec, for pickup at 3 rue Court: cocovanille.ca/en/order/*
 
 **Où publier** : Instagram, Facebook, la fiche Google; YouTube à partir de mars 2027. Version anglaise (sous-titres) pour les visiteurs.
 

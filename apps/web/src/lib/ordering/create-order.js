@@ -2,7 +2,8 @@
 //
 // createOrder(payload, { source: 'web'|'phone', items: [{ productId, variantIndex, qty, message }],
 //   pickup: { date: 'YYYY-MM-DD', windowStart: 'HH:MM' }, customer: { firstName, lastName, phone, email, language },
-//   payment: { method: 'comptoir'|'en-ligne' (web, the customer's choice), provider: 'stripe'|'mock'|'counter'|'none' (phone) }, consent, attribution, allergyNote, req })
+//   payment: { method: 'comptoir'|'en-ligne' (web, the customer's choice), provider: 'stripe'|'mock'|'counter'|'none' (phone) }, consent, attribution, allergyNote, req,
+//   later: (send) => … takes the alert to the team's phones, for the route to send once the customer has the answer })
 // → { order, totals, errors: [], paymentLink }   (validates capacity, slot, prices, tax classes; never invents a price)
 //
 // sendQuote(payload, { requestId, totalCents, depositPercent, validHours, taxClass, force, req }) → { request, paymentLink, errors, messages }
@@ -14,11 +15,12 @@ import { hasRole } from '../access.js'
 import { productLine, lineBlockers } from './lines.js'
 import { onlineState, earliestReady, dayAvailability, bookableDays, productOfferState } from './availability.js'
 import { closestWindows, isWithinHorizon } from './slots.js'
-import { productionDay, HOLD_MINUTES, capacityLimit, usedUnits, capacitySummary } from './capacity.js'
+import { productionDay, HOLD_MINUTES, capacityLimit, usedUnits, capacitySummary, orderCounts } from './capacity.js'
 import { orderTotals } from './totals.js'
 import { taxBlocker } from './tax.js'
 import { cleanCustomer } from './customer.js'
 import { orderError } from './errors.js'
+import { checkoutPath, Q } from './paths.js'
 import { getShopSettings, getPools, getUsage, engineContext, withCapacityLock, newToken, newPickupCode, nextOrderNumber, storedDay, publicOrigin } from './context.js'
 import { webProvider } from '../payments/provider.js'
 import { paymentOptions } from '../payments/settings.js'
@@ -56,10 +58,22 @@ async function buildLines(payload, items, { source, shop, now }) {
   return { lines, errors, products }
 }
 
-const paymentLinkFor = (order) => `${publicOrigin()}${order.locale === 'en' ? '/en/order/checkout/' : order.locale === 'es' ? '/es/pedidos/pago/' : '/commander/paiement/'}?commande=${order.accessToken}`
+const paymentLinkFor = (order) => `${publicOrigin()}${checkoutPath(order.locale)}?${Q.order}=${order.accessToken}`
+
+// The same checkout sent twice (a double tap, « Retour » then « Confirmer » again): the same box, phone, day and time
+// within half an hour is the order already made, never a second one to prepare. A place held for a card is not the order
+// to pay at pickup the customer then asks for.
+const TWICE_MS = 30 * 60 * 1000
+const sentAt = (order) => new Date(order.timeline?.[0]?.at || order.createdAt).getTime()
+const sameCheckout = (orders, { boxToken, phone, pickup, counter, now }) => {
+  const same = orders.filter((o) => o.source === 'web' && o.boxToken === boxToken && o.customer?.phone === phone && dayOf(o.pickupDate) === pickup.date && o.pickupWindowStart === pickup.windowStart && orderCounts(o, now) && new Date(now).getTime() - sentAt(o) < TWICE_MS)
+  return same.find((o) => o.status !== 'pending_payment') || (!counter && same[0]) || null
+}
+
+const alertTeam = (payload, later, notice) => (later ? later(() => pushToTeam(payload, notice)) : pushToTeam(payload, notice))
 
 export async function createOrder(payload, args = {}) {
-  const { source = 'web', items = [], pickup = {}, customer: rawCustomer = {}, payment = {}, consent = {}, attribution = null, allergyNote = '', boxToken = null, req = null, now = new Date(), holdMinutes = HOLD_MINUTES } = args
+  const { source = 'web', items = [], pickup = {}, customer: rawCustomer = {}, payment = {}, consent = {}, attribution = null, allergyNote = '', boxToken = null, req = null, now = new Date(), holdMinutes = HOLD_MINUTES, later = null } = args
   const locale = ['fr', 'en', 'es'].includes(args.locale) ? args.locale : ['fr', 'en', 'es'].includes(rawCustomer.language) ? rawCustomer.language : 'fr'
   const errors = []
   const fail = (list) => ({ order: null, totals: null, errors: list, paymentLink: null })
@@ -111,9 +125,19 @@ export async function createOrder(payload, args = {}) {
   return withCapacityLock(payload, async () => {
     const pools = await getPools(payload)
     const { usage, orders } = await getUsage(payload, { now, fromISO: pickup.date, toISO: pickup.date })
+    const twin = source === 'web' && boxToken ? sameCheckout(orders, { boxToken, phone: customer.phone, pickup, counter: provider === 'counter', now }) : null
+    if (twin) {
+      // An allergy note is what a customer comes back to add: it goes on the order already made, next to the first note.
+      // The page never shows that one again, so an allergy the second note leaves out was not taken back.
+      const known = twin.allergyNote || ''
+      const allergies = !note || known.split(' · ').includes(note) ? known : note.includes(known) ? note : `${known} · ${note}`
+      const order = allergies === known ? twin : await payload.update({ collection: 'orders', id: twin.id, data: { allergyNote: allergies, timeline: [...(twin.timeline || []), timelineEntry(twin.status, { source, at: now, note: 'Note d’allergie changée par le client' })] }, ...SYS })
+      // `again`: said on the confirmation, unless it is the same tap counted twice.
+      return { order, totals, errors: [], paymentLink: order.status === 'pending_payment' ? paymentLinkFor(order) : null, again: new Date(now).getTime() - sentAt(twin) > 60 * 1000 }
+    }
     if (!isWithinHorizon(shop, pickup.date, now)) return fail([orderError(pickup.date < localParts(now).iso ? 'too_soon' : 'too_far', { field: 'pickup' })])
-    const ready = earliestReady(lines, shop, now)
-    const day = dayAvailability(lines, shop, pickup.date, { now, pools, usage, ready })
+    const ready = earliestReady(lines, shop, now, { source })
+    const day = dayAvailability(lines, shop, pickup.date, { now, pools, usage, ready, source })
     const window = day.windows.find((w) => w.start === pickup.windowStart)
     if (!window) {
       const code = day.reason || 'slot_taken'
@@ -185,7 +209,7 @@ export async function createOrder(payload, args = {}) {
       await notifyOrderConfirmed(payload, order).catch(() => null)
       await scheduleReminder(payload, order, { now }).catch(() => null)
       // An order on the site to pay at pickup: the only thing that tells the team while Studio is closed. No customer's name in it.
-      if (source === 'web') await pushToTeam(payload, { title: `Nouvelle commande · ${order.number}`, body: `${longDayLabel(pickup.date, 'fr')}, ${windowLabel(window.start, window.end, 'fr')} · ${lines.length > 1 ? `${lines.length} produits` : lines[0].title}`, url: `/commandes/${order.id}/`, tag: `commande-${order.id}` })
+      if (source === 'web') await alertTeam(payload, later, { title: `Nouvelle commande · ${order.number}`, body: `${longDayLabel(pickup.date, 'fr')}, ${windowLabel(window.start, window.end, 'fr')} · ${lines.length > 1 ? `${lines.length} produits` : lines[0].title}`, url: `/commandes/${order.id}/`, tag: `commande-${order.id}` })
     }
     return { order, totals, errors: [], paymentLink: counter ? null : paymentLinkFor(order) }
   })
@@ -200,7 +224,7 @@ export async function availableWindows(payload, { date, items = [], now = new Da
   if (errors.length) return []
   const pools = await getPools(payload)
   const { usage } = await getUsage(payload, { now, fromISO: date, toISO: date })
-  return dayAvailability(lines, shop, date, { now, pools, usage }).windows.map(({ start, end, remaining }) => ({ start, end, remaining }))
+  return dayAvailability(lines, shop, date, { now, pools, usage, source }).windows.map(({ start, end, remaining }) => ({ start, end, remaining }))
 }
 
 // Bookable days (day chips) for these items, with the reason when there are none.

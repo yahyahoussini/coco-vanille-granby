@@ -9,7 +9,7 @@
 //   5. the hours: Sunday closes at 16 h, Christmas Day 10 h to 14 h, and every page sentence that still says 17 h on Sunday.
 // Each step finds its records by slug or key and leaves alone what it cannot find. down() changes nothing back: the dump
 // that deploy.sh takes before migrating is the way back.
-import { CAKE_BY_PEOPLE, CLASSIC_CAKES, PASTRIES, PARIS_BREST, FACTS } from '../seed/price-list-2026-12-07.js'
+import { CAKE_BY_PEOPLE, CLASSIC_CAKES, PASTRIES, PARIS_BREST, FACTS, pastryRecord } from '../seed/price-list-2026-12-07.js'
 import { HOURS_GOOGLE, SPECIAL_DAYS_GOOGLE, fixSundayDeep } from '../seed/hours-2026-12-23.js'
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
@@ -47,13 +47,9 @@ export async function up({ payload, req }) {
       log.push(`no category for ${p.slug}`)
       continue
     }
-    const doc = await payload.create({
-      collection: 'products',
-      locale: 'fr',
-      data: { title: p.title, slug: p.slug, summary: p.fr, category: category.id, productionCategory: 'patisseries', variants: [{ label: variant.label, portionsMin: variant.portionsMin, portionsMax: variant.portionsMax, priceCents: variant.priceCents }], taxClass: 'pending', leadTimeHours: 48, availability: 'instock', onlineOrderable: false, priceEstimated: false, priceOnRequest: false, _status: 'published' },
-      ...SYS,
-    })
-    await payload.update({ collection: 'products', id: doc.id, locale: 'en', data: { title: p.en, slug: p.enSlug, summary: p.enText, variants: doc.variants.map((row) => ({ ...row, label: variant.en })), _status: 'published' }, ...SYS })
+    const { fr, en: { label, ...en } } = pastryRecord(p, category.id)
+    const doc = await payload.create({ collection: 'products', locale: 'fr', data: fr, ...SYS })
+    await payload.update({ collection: 'products', id: doc.id, locale: 'en', data: { ...en, variants: doc.variants.map((row) => ({ ...row, label })), _status: 'published' }, ...SYS })
   }
 
   // 4. Answers that repeat the prices.

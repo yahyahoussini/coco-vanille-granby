@@ -1,5 +1,6 @@
 import { PAGES, LOCALES, SITE_ORIGIN, pathFor, isIndexable } from '@/lib/routes'
-import { getBusiness, getShop, getServed, getServedPosts, payloadClient } from '@/lib/data'
+import { getBusiness, getShop, getServed, getPagesIn, getServedPosts, payloadClient } from '@/lib/data'
+import { readyCopy } from '@/lib/publish'
 import { containsMarker } from '@/lib/facts'
 import { postUrl, dayOfPost } from '@/lib/journal'
 import { buildLlmsTxt } from '@/components/site/llms'
@@ -14,6 +15,8 @@ export async function GET() {
   const docs = await payload.find({ collection: 'pages', where: { _status: { equals: 'published' } }, locale: 'all', limit: 500, depth: 0 })
   const byKey = Object.fromEntries(docs.docs.map((d) => [d.key, d]))
   const [served, journal] = await Promise.all([getServed(), getServedPosts()])
+  // Show mode serves a page whose fact is missing, but keeps it out of search engines: out of this list too.
+  const ready = Object.fromEntries(await Promise.all(LOCALES.map(async (l) => [l, new Set((await getPagesIn(l)).filter(readyCopy).map((d) => d.key))])))
   const pick = (field, locale) => (field && typeof field === 'object' ? field[locale] : undefined)
   const pages = []
   for (const page of PAGES) {
@@ -24,7 +27,7 @@ export async function GET() {
     for (const locale of LOCALES) {
       const path = pathFor(page.key, locale)
       const title = pick(doc.h1, locale) || pick(doc.title, locale)
-      if (!path || !title || !served[locale]?.has(page.key)) continue
+      if (!path || !title || !served[locale]?.has(page.key) || !ready[locale]?.has(page.key)) continue
       // The Journal index without a post is an empty, noindex page (show mode).
       if (page.key === 'journal' && !journal[locale]?.length) continue
       pages.push({ key: page.key, locale, status: page.status, template: page.template, url: `${SITE_ORIGIN}${path}`, title, description: pick(doc.description, locale) })

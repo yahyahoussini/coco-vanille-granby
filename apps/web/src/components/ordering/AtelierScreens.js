@@ -12,6 +12,9 @@ const plusDays = (iso, n) => {
 }
 export const daysBetween = (a, b) => Math.round((isoDay(b) - isoDay(a)) / 86400000)
 
+// `closed`: weekday numbers (0 = Sunday), from the form's date field.
+export const isClosed = (iso, closed = []) => Boolean(iso) && closed.includes(isoDay(iso).getUTCDay())
+
 const LOCALES = { fr: 'fr-CA', en: 'en-CA', es: 'es' }
 export function dayLabel(iso, locale, short = false) {
   if (!iso) return ''
@@ -21,13 +24,13 @@ export function dayLabel(iso, locale, short = false) {
 
 // The next Saturdays and Sundays from the first day the form accepts (its min, computed by the server in the shop's
 // time zone): most cakes are for a weekend.
-export function weekendDays(min, max, count = 4) {
+export function weekendDays(min, max, count = 4, closed = []) {
   const out = []
   for (let i = 0; out.length < count && i < 30; i++) {
     const iso = plusDays(min, i)
     if (max && iso > max) break
     const wd = isoDay(iso).getUTCDay()
-    if (wd === 6 || wd === 0) out.push(iso)
+    if ((wd === 6 || wd === 0) && !closed.includes(wd)) out.push(iso)
   }
   return out
 }
@@ -89,7 +92,7 @@ export function DesignStep({ id, s, c, set, pick, next, locale, bounds, question
 
   if (id === 'date') {
     const today = bounds.min ? plusDays(bounds.min, -1) : null
-    const days = bounds.min ? weekendDays(bounds.min, bounds.max) : []
+    const days = bounds.min ? weekendDays(bounds.min, bounds.max, 4, bounds.closed) : []
     const other = s.date && !days.includes(s.date)
     return (
       <div>
@@ -107,7 +110,7 @@ export function DesignStep({ id, s, c, set, pick, next, locale, bounds, question
         </label>
         {s.date && today ? (
           <p className="atelier-chosen" key={s.date}>
-            {dayLabel(s.date, locale)} · {c.inDays(daysBetween(today, s.date))}
+            {dayLabel(s.date, locale)} · {isClosed(s.date, bounds.closed) ? c.closedDay : c.inDays(daysBetween(today, s.date))}
           </p>
         ) : null}
         {bounds.hint ? <p className="atelier-note">{bounds.hint}</p> : null}
@@ -190,7 +193,7 @@ export function DesignStep({ id, s, c, set, pick, next, locale, bounds, question
     return (
       <label>
         <span className="atelier-note">{c.messageLabel}</span>
-        <input className="atelier-text" maxLength={60} value={s.message} onChange={(e) => set({ message: e.target.value })} onKeyDown={enterNext(next)} />
+        <input className="atelier-text" maxLength={bounds.messageMax} value={s.message} onChange={(e) => set({ message: e.target.value })} onKeyDown={enterNext(next)} />
       </label>
     )
 

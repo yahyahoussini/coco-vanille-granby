@@ -3,7 +3,7 @@
 // Aujourd'hui against the daily targets. Needs the demo seeds (see auth.spec.js).
 import { test, expect } from '@playwright/test'
 import sharp from 'sharp'
-import { OWNER, login, sql } from './support.js'
+import { OWNER, login, sql, hydrated } from './support.js'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -33,6 +33,33 @@ test('T1 « Il n’y a plus de croissants aux amandes. Faites-le savoir sur le s
   await expect(page.locator('.st-snack').getByRole('link', { name: 'Changer la durée' })).toBeVisible()
   await page.getByRole('button', { name: 'Remettre en vente : Croissant aux amandes' }).click()
   await expect(page.locator('.st-snack')).toContainText('de nouveau en vente')
+})
+
+test('sold out beyond the display case: « Marquer épuisé » in the same menu, same undo, and a way to put it back later', async ({ page }) => {
+  await login(page, OWNER)
+  const [p] = await sql(`select p.id, l.title from products p join products_locales l on l._parent_id = p.id and l._locale = 'fr' where p.vitrine is not true and p.availability = 'instock' and p._status = 'published' order by l.title limit 1`)
+  const state = async () => (await sql(`select availability from products where id = $1`, [p.id]))[0].availability
+  await page.goto('/vitrine/')
+  await hydrated(page)
+  const form = page.locator('form', { has: page.getByRole('button', { name: 'Marquer épuisé' }) })
+  await form.getByRole('combobox').selectOption({ label: p.title })
+  await form.getByRole('button', { name: 'Marquer épuisé' }).click()
+  await expect(page.locator('.st-snack')).toContainText(`${p.title} : épuisé`)
+  expect(await state()).toBe('soldout')
+  await expect(form.getByRole('combobox')).toHaveValue('')
+  const entries = await sql(`select action from audit_log where entity = 'products' and entity_id = $1 order by id desc limit 1`, [String(p.id)])
+  expect(entries[0].action).toBe('product.soldout')
+  await page.locator('.st-snack').getByRole('button', { name: 'Annuler' }).click()
+  await expect(page.locator('.st-snack')).toContainText('de nouveau en vente')
+  expect(await state()).toBe('instock')
+
+  // Once the undo is gone, the row stays on this screen: counter staff have no other screen to put it back from.
+  await form.getByRole('combobox').selectOption({ label: p.title })
+  await form.getByRole('button', { name: 'Marquer épuisé' }).click()
+  await expect(page.locator('.st-snack')).toContainText(`${p.title} : épuisé`)
+  await page.getByRole('button', { name: `Remettre en vente : ${p.title}` }).click()
+  await expect(page.locator('.st-snack')).toContainText('de nouveau en vente')
+  expect(await state()).toBe('instock')
 })
 
 test('T3 « Envoyez un prix de 120 $ avec l’acompte. » in 3 taps + the amount', async ({ page }) => {

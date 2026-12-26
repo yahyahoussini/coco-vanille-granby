@@ -3,6 +3,7 @@
     "key": "chocolatine-ou-pain-au-chocolat",
     "category": "histoire",
     "publishedAt": "2026-11-02",
+    "updatedAt": "2026-12-23",
     "photo": "viennoiseries",
     "related": [
       "viennoiseries",
@@ -41,9 +42,14 @@
         "date": "2026-10-29"
       },
       {
-        "label": "Fiche Google de la Pâtisserie Coco Vanille : heures d’ouverture relevées et transmises par l’Agence",
-        "url": "https://www.google.com/maps?cid=10789122976114705165",
-        "date": "2026-10-27"
+        "label": "Pâtisserie Coco Vanille, page « Nous trouver » : heures d’ouverture",
+        "url": "https://cocovanille.ca/nous-trouver/",
+        "date": "2026-12-23"
+      },
+      {
+        "label": "Pâtisserie Coco Vanille, page « Chocolatine » de la carte",
+        "url": "https://cocovanille.ca/viennoiseries/chocolatine/",
+        "date": "2026-12-23"
       }
     ],
     "fr": {
@@ -95,8 +101,8 @@
         },
         {
           "heading": "Trouve-t-on des chocolatines à la Pâtisserie Coco Vanille?",
-          "answer": "La boutique annonce des « viennoiseries & croissants », sans nommer les chocolatines : téléphonez avant de vous déplacer.",
-          "body": "Dans sa publication épinglée du 25 août 2026, la Pâtisserie Coco Vanille, au 3, rue Court, à Granby, résume son offre : viennoiseries et croissants, pains frais, pâtisseries et gâteaux sur commande. Pour savoir si des chocolatines sont en vitrine aujourd’hui, appelez au 450-372-7177. Heures selon la fiche Google de la boutique, relevées le 27 octobre 2026 : du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 17 h; fermé le lundi et le mardi."
+          "answer": "Oui : la chocolatine est à la carte de la Pâtisserie Coco Vanille; sa page, dans Viennoiseries, donne son prix et son délai de commande.",
+          "body": "Dans sa publication épinglée du 25 août 2026, la Pâtisserie Coco Vanille, au 3, rue Court, à Granby, résume son offre : viennoiseries et croissants, pains frais, pâtisseries et gâteaux sur commande. Pour savoir si des chocolatines sont en vitrine aujourd’hui, appelez au 450-372-7177. Heures de la boutique : du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 16 h; fermé le lundi et le mardi."
         }
       ],
       "faq": [
@@ -126,10 +132,10 @@
         },
         {
           "question": "Où trouver des viennoiseries au centre-ville de Granby?",
-          "answer": "La Pâtisserie Coco Vanille, au 3, rue Court, annonce des viennoiseries et des croissants dans sa publication épinglée du 25 août 2026. Téléphone : 450-372-7177."
+          "answer": "À la Pâtisserie Coco Vanille, au 3, rue Court : croissants, chocolatines et croissants aux amandes sont à la carte. Téléphone : 450-372-7177."
         }
       ],
-      "changeNote": "Première publication; fiches de l’OQLF, du Larousse et du MAPAQ consultées le 1er novembre 2026."
+      "changeNote": "Heures de la boutique mises à jour le 23 décembre 2026 (le dimanche, jusqu’à 16 h)."
     },
     "en": {
       "slug": "chocolatine-or-pain-au-chocolat",
@@ -180,8 +186,8 @@
         },
         {
           "heading": "Are there chocolatines at Pâtisserie Coco Vanille?",
-          "answer": "The shop lists “viennoiseries & croissants” without naming chocolatines, so call before you go.",
-          "body": "In its pinned post of August 25, 2026, Pâtisserie Coco Vanille, at 3 rue Court in Granby, sums up its offer: viennoiseries and croissants, fresh bread, pastries and custom cakes. To find out whether chocolatines are in the display case today, call 450-372-7177. Hours from the shop’s Google listing as of October 27, 2026: Wednesday to Saturday from 8:30 a.m. to 5:30 p.m., and Sunday from 9:30 a.m. to 5 p.m.; closed Monday and Tuesday."
+          "answer": "Yes: the chocolatine is on the menu at Pâtisserie Coco Vanille; its page, under Viennoiseries, shows its price and how far ahead to order.",
+          "body": "In its pinned post of August 25, 2026, Pâtisserie Coco Vanille, at 3 rue Court in Granby, sums up its offer: viennoiseries and croissants, fresh bread, pastries and custom cakes. To find out whether chocolatines are in the display case today, call 450-372-7177. Shop hours: Wednesday to Saturday from 8:30 a.m. to 5:30 p.m., and Sunday from 9:30 a.m. to 4 p.m.; closed Monday and Tuesday."
         }
       ],
       "faq": [
@@ -211,16 +217,17 @@
         },
         {
           "question": "Where can I find viennoiseries in downtown Granby?",
-          "answer": "Pâtisserie Coco Vanille, at 3 rue Court, lists viennoiseries and croissants in its pinned post of August 25, 2026. Phone: 450-372-7177."
+          "answer": "At Pâtisserie Coco Vanille, 3 rue Court: croissants, chocolatines and almond croissants are on the menu. Phone: 450-372-7177."
         }
       ],
-      "changeNote": "First published; OQLF, Larousse and MAPAQ records consulted on November 1, 2026."
+      "changeNote": "Shop hours updated on December 23, 2026 (Sunday until 4 p.m.)."
     }
   },
   {
     "key": "conserver-croissants-viennoiseries",
     "category": "conseils",
     "publishedAt": "2026-11-09",
+    "updatedAt": "2026-12-23",
     "photo": "hero",
     "related": [
       "viennoiseries",
@@ -270,9 +277,9 @@
         "date": "2026-10-29"
       },
       {
-        "label": "Fiche Google de la Pâtisserie Coco Vanille : heures d’ouverture relevées et transmises par l’Agence",
-        "url": "https://www.google.com/maps?cid=10789122976114705165",
-        "date": "2026-10-27"
+        "label": "Pâtisserie Coco Vanille, page « Nous trouver » : heures d’ouverture",
+        "url": "https://cocovanille.ca/nous-trouver/",
+        "date": "2026-12-23"
       }
     ],
     "fr": {
@@ -326,7 +333,7 @@
         {
           "heading": "Des croissants pour un lundi ou un mardi à Granby?",
           "answer": "Achetez-les la veille et congelez-les : la Pâtisserie Coco Vanille est fermée le lundi et le mardi.",
-          "body": "Heures de la boutique du 3, rue Court, selon sa fiche Google relevée le 27 octobre 2026 : du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 17 h; fermé le lundi et le mardi. Sa publication épinglée du 25 août 2026 annonce des « viennoiseries & croissants ». Pour une viennoiserie garnie, demandez au comptoir comment la conserver, ou appelez au 450-372-7177."
+          "body": "Heures de la boutique du 3, rue Court : du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 16 h; fermé le lundi et le mardi. Sa publication épinglée du 25 août 2026 annonce des « viennoiseries & croissants ». Pour une viennoiserie garnie, demandez au comptoir comment la conserver, ou appelez au 450-372-7177."
         }
       ],
       "faq": [
@@ -359,7 +366,7 @@
           "answer": "Donnez-leur une seconde vie : le MAPAQ suggère d’en faire de la chapelure, des croûtons, du pain doré ou du pouding au pain."
         }
       ],
-      "changeNote": "Première publication; Thermoguide+ du MAPAQ et étude de 2011 consultés le 1er novembre 2026."
+      "changeNote": "Heures de la boutique mises à jour le 23 décembre 2026 (le dimanche, jusqu’à 16 h)."
     },
     "en": {
       "slug": "how-to-keep-croissants-fresh",
@@ -412,7 +419,7 @@
         {
           "heading": "Want croissants on a Monday or Tuesday in Granby?",
           "answer": "Buy them the day before and freeze them: Pâtisserie Coco Vanille is closed on Mondays and Tuesdays.",
-          "body": "Hours of the shop at 3 rue Court, from its Google listing as of October 27, 2026: Wednesday to Saturday from 8:30 a.m. to 5:30 p.m., and Sunday from 9:30 a.m. to 5 p.m.; closed Monday and Tuesday. Its pinned post of August 25, 2026 lists “viennoiseries & croissants.” For a filled pastry, ask at the counter how to store it, or call 450-372-7177."
+          "body": "Hours of the shop at 3 rue Court: Wednesday to Saturday from 8:30 a.m. to 5:30 p.m., and Sunday from 9:30 a.m. to 4 p.m.; closed Monday and Tuesday. Its pinned post of August 25, 2026 lists “viennoiseries & croissants.” For a filled pastry, ask at the counter how to store it, or call 450-372-7177."
         }
       ],
       "faq": [
@@ -445,13 +452,14 @@
           "answer": "Give them a second life: MAPAQ suggests breadcrumbs, croutons, French toast or bread pudding."
         }
       ],
-      "changeNote": "First published; MAPAQ Thermoguide+ and the 2011 study consulted on November 1, 2026."
+      "changeNote": "Shop hours updated on December 23, 2026 (Sunday until 4 p.m.)."
     }
   },
   {
     "key": "histoire-paris-brest",
     "category": "histoire",
     "publishedAt": "2026-11-16",
+    "updatedAt": "2026-12-23",
     "photo": "patisseries",
     "related": [
       "patisseries",
@@ -481,7 +489,7 @@
         "date": "2026-11-01"
       },
       {
-        "label": "RestoMontreal, Pâtisserie Cocovanille, Granby : résumés des avis de clients (lus par résumés de recherche)",
+        "label": "RestoMontreal, Pâtisserie Cocovanille, Granby : résumés des avis de clients",
         "url": "https://www.restomontreal.ca/resto/patisserie-cocovanille-granby/20633/en/",
         "date": "2026-10-29"
       },
@@ -496,9 +504,9 @@
         "date": "2026-10-29"
       },
       {
-        "label": "Fiche Google de la Pâtisserie Coco Vanille : heures d’ouverture relevées et transmises par l’Agence",
-        "url": "https://www.google.com/maps?cid=10789122976114705165",
-        "date": "2026-10-27"
+        "label": "Pâtisserie Coco Vanille, page « Nous trouver » : heures d’ouverture",
+        "url": "https://cocovanille.ca/nous-trouver/",
+        "date": "2026-12-23"
       }
     ],
     "fr": {
@@ -551,8 +559,8 @@
         },
         {
           "heading": "Où goûter un Paris-Brest à Granby?",
-          "answer": "Des clients de la Pâtisserie Coco Vanille, au 3, rue Court, nomment son Paris-Brest dans leurs avis; appelez pour savoir s’il est en vitrine aujourd’hui.",
-          "body": "Les résumés d’avis relayés par RestoMontreal, consultés en octobre 2026, citent le Paris-Brest parmi les pâtisseries appréciées de la boutique, avec le croissant aux amandes. Téléphone : 450-372-7177. Heures selon la fiche Google, relevées le 27 octobre 2026 : du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 17 h; fermé le lundi et le mardi."
+          "answer": "À la Pâtisserie Coco Vanille, au 3, rue Court : le Paris-Brest est à la carte, et des clients le nomment dans leurs avis. Appelez pour savoir s’il est en vitrine aujourd’hui.",
+          "body": "Les résumés d’avis relayés par RestoMontreal, consultés en octobre 2026, citent le Paris-Brest parmi les pâtisseries appréciées de la boutique, avec le croissant aux amandes. Téléphone : 450-372-7177. Heures de la boutique : du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 16 h; fermé le lundi et le mardi."
         }
       ],
       "faq": [
@@ -581,7 +589,7 @@
           "answer": "Gardez-le au réfrigérateur : le MAPAQ classe les pâtisseries garnies de crème parmi les plus périssables. Faites maison ou achetées au comptoir, elles se conservent habituellement de trois à quatre jours au réfrigérateur (Thermoguide+, consulté le 1er novembre 2026)."
         }
       ],
-      "changeNote": "Première publication; site officiel de la course, Visit Paris Region et Wikipédia consultés le 1er novembre 2026."
+      "changeNote": "Heures de la boutique mises à jour le 23 décembre 2026 (le dimanche, jusqu’à 16 h)."
     },
     "en": {
       "slug": "paris-brest-history",
@@ -633,8 +641,8 @@
         },
         {
           "heading": "Where can I try a Paris-Brest in Granby?",
-          "answer": "Customers of Pâtisserie Coco Vanille, at 3 rue Court, mention its Paris-Brest in their reviews; call to check whether it is in the display case today.",
-          "body": "Review summaries relayed by RestoMontreal, consulted in October 2026, name the Paris-Brest among the shop’s well-liked pastries, along with the almond croissant. Phone: 450-372-7177. Hours from the Google listing as of October 27, 2026: Wednesday to Saturday from 8:30 a.m. to 5:30 p.m., and Sunday from 9:30 a.m. to 5 p.m.; closed Monday and Tuesday."
+          "answer": "At Pâtisserie Coco Vanille, 3 rue Court: the Paris-Brest is on the menu, and customers mention it in their reviews. Call to check whether it is in the display case today.",
+          "body": "Review summaries relayed by RestoMontreal, consulted in October 2026, name the Paris-Brest among the shop’s well-liked pastries, along with the almond croissant. Phone: 450-372-7177. Shop hours: Wednesday to Saturday from 8:30 a.m. to 5:30 p.m., and Sunday from 9:30 a.m. to 4 p.m.; closed Monday and Tuesday."
         }
       ],
       "faq": [
@@ -663,7 +671,7 @@
           "answer": "Keep it in the fridge: MAPAQ ranks cream-filled pastries among the most perishable. Homemade or bought at a service counter, they usually keep three to four days in the fridge (Thermoguide+, consulted November 1, 2026)."
         }
       ],
-      "changeNote": "First published; the race’s official website, Visit Paris Region and Wikipedia consulted on November 1, 2026."
+      "changeNote": "Shop hours updated on December 23, 2026 (Sunday until 4 p.m.)."
     }
   },
   {
@@ -886,6 +894,7 @@
     "key": "demi-journee-centre-ville-granby",
     "category": "granby",
     "publishedAt": "2026-11-30",
+    "updatedAt": "2026-12-23",
     "photo": "cafe",
     "related": [
       "nous-trouver",
@@ -949,7 +958,7 @@
         "date": "2026-10-29"
       },
       {
-        "label": "OpenStreetMap (données ODbL) : distances calculées par l’Agence depuis le point de la boutique (45,3995807, -72,7250821)",
+        "label": "OpenStreetMap (données ODbL) : distances calculées depuis le point de la boutique (45,3995807, -72,7250821)",
         "url": "https://www.openstreetmap.org/#map=17/45.39958/-72.72508",
         "date": "2026-10-29"
       },
@@ -969,22 +978,22 @@
         "date": "2026-09-20"
       },
       {
-        "label": "Heures de la boutique (mercredi au samedi 8 h 30 à 17 h 30, dimanche 9 h 30 à 17 h) : fiche Google « Pâtisserie Cocovanille », relayée par l’exploitant",
-        "url": "https://maps.google.com/?cid=10789122976114705165",
-        "date": "2026-10-27"
+        "label": "Pâtisserie Coco Vanille, page « Nous trouver » : heures d’ouverture",
+        "url": "https://cocovanille.ca/nous-trouver/",
+        "date": "2026-12-23"
       }
     ],
     "fr": {
       "slug": "demi-journee-centre-ville-granby",
       "title": "Une demi-journée à pied au centre-ville de Granby",
-      "description": "Le Palace, la place du Marché, le Défilé de Noël du 5 décembre 2026: ce qu’on trouve à pied autour du 3, rue Court, à Granby, et où se stationner gratuitement.",
+      "description": "Le Palace, la place du Marché, une pause café: ce qu’on trouve à pied autour du 3, rue Court, au centre-ville de Granby, et où se stationner gratuitement.",
       "h1": "Une demi-journée à pied au centre-ville de Granby",
-      "answer": "La Pâtisserie Coco Vanille, au 3, rue Court, est à environ 35 m de la rue Principale, au centre-ville de Granby. À pied, on rejoint vite le Palace de Granby et la place du Marché. Le samedi 5 décembre 2026, le Défilé de Noël part à 16 h sur la rue Principale, selon son organisateur.",
+      "answer": "La Pâtisserie Coco Vanille, au 3, rue Court, est à environ 35 m de la rue Principale, au centre-ville de Granby. À pied, on rejoint vite le Palace de Granby et la place du Marché. Le stationnement municipal du centre-ville est gratuit: il n’y a plus de parcomètres depuis le 12 juin 2021, selon le règlement de la Ville.",
       "sections": [
         {
           "heading": "Qu’est-ce qui se trouve à distance de marche du 3, rue Court?",
           "answer": "Autour du 3, rue Court, tout se fait à pied: la rue Principale est à environ 35 m, le Palace de Granby à environ 40 à 50 m et la place du Marché à environ 160 m.",
-          "body": "L’Agence a calculé ces distances le 29 octobre 2026, à partir du point de la boutique, sur les données d’OpenStreetMap: ce sont des ordres de grandeur, pas des trajets mesurés sur le trottoir.",
+          "body": "Ces distances ont été calculées le 29 octobre 2026, à partir du point de la boutique, sur les données d’OpenStreetMap: ce sont des ordres de grandeur, pas des trajets mesurés sur le trottoir.",
           "list": [
             {
               "item": "Rue Principale: environ 35 m"
@@ -996,7 +1005,7 @@
               "item": "Stationnement municipal Centre-Court, entre les rues Court et du Centre: environ 100 m"
             },
             {
-              "item": "Stationnement Johnson, 18, rue Johnson: environ 150 m"
+              "item": "Stationnement Johnson, 18, rue Johnson: environ 120 m"
             },
             {
               "item": "Place du Marché, 176, rue Principale, où se tient le Marché public de Granby et région: environ 160 m à pied"
@@ -1008,11 +1017,6 @@
               "item": "Centre Notre-Dame, 270, rue Principale, où s’est tenu le Salon du livre de Granby du 28 au 30 mai 2026: environ 425 m à vol d’oiseau"
             }
           ]
-        },
-        {
-          "heading": "Que faire au centre-ville le samedi 5 décembre 2026?",
-          "answer": "Le samedi 5 décembre 2026, le Défilé de Noël de Granby part à 16 h sur la rue Principale, au centre-ville, selon Vie culturelle et communautaire de Granby et le calendrier de la Ville.",
-          "body": "Au 1er novembre 2026, l’organisme n’avait encore publié ni le parcours ni la programmation détaillée: vérifiez sur vccgranby.org/defiledenoel avant de partir.\n\nLe samedi, la Pâtisserie Coco Vanille est ouverte de 8 h 30 à 17 h 30 (fiche Google, 27 octobre 2026), donc encore une heure et demie après le départ du défilé. Les fermetures exceptionnelles sont signalées sur la page Nous trouver."
         },
         {
           "heading": "Le Marché public est-il ouvert en décembre?",
@@ -1038,7 +1042,7 @@
               "item": "Sandwichs: au thon, et au cachir, un saucisson de viande (publication du 20 septembre 2026)"
             },
             {
-              "item": "Heures: du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 17 h; fermé le lundi et le mardi"
+              "item": "Heures: du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 16 h; fermé le lundi et le mardi"
             }
           ]
         },
@@ -1056,9 +1060,6 @@
               "item": "Promenade sur la rue Principale, devant le Palace de Granby (environ 40 à 50 m)"
             },
             {
-              "item": "16 h, le 5 décembre 2026: départ du Défilé de Noël sur la rue Principale"
-            },
-            {
               "item": "Avant 17 h 30: dernier arrêt à la boutique, qui ferme à cette heure-là le samedi"
             }
           ]
@@ -1074,39 +1075,35 @@
           "answer": "Non: le stationnement municipal du centre-ville est gratuit, et il n’y a plus de parcomètres depuis le 12 juin 2021, selon le règlement 1885-1990 de la Ville. Seules les limites de temps affichées s’appliquent."
         },
         {
-          "question": "Le Défilé de Noël passe-t-il sur la rue Court?",
-          "answer": "On ne le sait pas encore: au 1er novembre 2026, l’organisme annonçait seulement un départ à 16 h sur la rue Principale et promettait la programmation détaillée « prochainement ». La boutique est à environ 35 m de la rue Principale."
-        },
-        {
           "question": "Peut-on venir au centre-ville en autobus?",
           "answer": "Oui: le Terminus Centre-ville du transport urbain de Granby, rue du Centre, est à environ 300 m à pied de la boutique (dépliant de la Ville, juillet 2026). Horaires et circuits: granby.ca/fr/transport-urbain-granby."
         },
         {
           "question": "La boutique est-elle ouverte le lundi?",
-          "answer": "Non: la Pâtisserie Coco Vanille est fermée le lundi et le mardi. Elle est ouverte du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 17 h (fiche Google, 27 octobre 2026)."
+          "answer": "Non: la Pâtisserie Coco Vanille est fermée le lundi et le mardi. Elle est ouverte du mercredi au samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 16 h."
         },
         {
-          "question": "Quels événements animent le centre-ville le reste de l’année?",
-          "answer": "En 2026, la Ville a tenu au centre-ville l’Oasis de la rue Principale (10 et 11 juillet) et les Folies gourmandes (25 et 26 septembre); le Festival international de la chanson a présenté ses demi-finales et sa finale au Palace (13 au 23 août). Au 29 octobre 2026, aucun de ces organisateurs n’avait publié de dates pour 2027."
+          "question": "Quels événements animent le centre-ville pendant l’année?",
+          "answer": "En 2026, la Ville a tenu au centre-ville l’Oasis de la rue Principale (10 et 11 juillet) et les Folies gourmandes (25 et 26 septembre); le Festival international de la chanson a présenté ses demi-finales et sa finale au Palace (13 au 23 août). Au 29 octobre 2026, aucun de ces organisateurs n’avait publié de dates pour 2027. Le Défilé de Noël 2026 était annoncé pour le samedi 5 décembre, sur la rue Principale."
         },
         {
           "question": "La Pâtisserie Coco Vanille était-elle au Marché public?",
           "answer": "Oui, en 2022: pendant la réfection de la rue Principale, ses produits se vendaient au kiosque que le Marché public avait ouvert pour les marchands alimentaires de la rue Principale (Radio-Canada, 13 novembre 2022). Elle figure toujours dans la liste des exposants du Marché."
         }
       ],
-      "changeNote": "Première version: lieux, distances et stationnement vérifiés le 29 octobre 2026; défilé vérifié le 1er novembre 2026."
+      "changeNote": "Heures de la boutique mises à jour le 23 décembre 2026 (le dimanche, jusqu’à 16 h)."
     },
     "en": {
       "slug": "half-day-downtown-granby",
       "title": "Half a day on foot in downtown Granby, Québec",
-      "description": "The Palace, the market square and the Christmas parade of December 5, 2026: what is within walking distance of 3 rue Court in Granby, and where to park free.",
+      "description": "The Palace, the market square and a coffee break: what is within walking distance of 3 rue Court in downtown Granby, Québec, and where to park for free.",
       "h1": "Half a day on foot in downtown Granby",
-      "answer": "Pâtisserie Coco Vanille, at 3 rue Court, is about 35 m from rue Principale, in the heart of downtown Granby, Québec. The Palace de Granby and the market square are a few minutes away on foot. On Saturday, December 5, 2026, the Christmas parade starts on rue Principale at 4 p.m., according to its organizer.",
+      "answer": "Pâtisserie Coco Vanille, at 3 rue Court, is about 35 m from rue Principale, in the heart of downtown Granby, Québec. The Palace de Granby and the market square are a few minutes away on foot. Municipal parking downtown is free: there have been no parking meters since June 12, 2021, under the City’s by-law.",
       "sections": [
         {
           "heading": "What is within walking distance of 3 rue Court?",
           "answer": "Around 3 rue Court, everything is within walking distance: rue Principale is about 35 m away, the Palace de Granby about 40 to 50 m and the market square about 160 m.",
-          "body": "The agency computed these distances from the shop’s map point on OpenStreetMap data on October 29, 2026. They are rough guides, not distances measured along the sidewalk.",
+          "body": "These distances were computed from the shop’s map point on OpenStreetMap data on October 29, 2026. They are rough guides, not distances measured along the sidewalk.",
           "list": [
             {
               "item": "Rue Principale: about 35 m"
@@ -1118,7 +1115,7 @@
               "item": "Centre-Court municipal lot, between rue Court and rue du Centre: about 100 m"
             },
             {
-              "item": "Johnson lot, 18 rue Johnson: about 150 m"
+              "item": "Johnson lot, 18 rue Johnson: about 120 m"
             },
             {
               "item": "Place du Marché, 176 rue Principale, home of the Marché public de Granby et région: about 160 m on foot"
@@ -1130,11 +1127,6 @@
               "item": "Centre Notre-Dame, 270 rue Principale, where the Salon du livre de Granby was held on May 28 to 30, 2026: about 425 m as the crow flies"
             }
           ]
-        },
-        {
-          "heading": "What is happening downtown on Saturday, December 5, 2026?",
-          "answer": "On Saturday, December 5, 2026, the Granby Christmas parade (Défilé de Noël) starts at 4 p.m. on rue Principale, downtown, according to Vie culturelle et communautaire de Granby and the City’s calendar.",
-          "body": "As of November 1, 2026, the organizer had not yet published the route or the detailed program, so check vccgranby.org/defiledenoel before you head out.\n\nOn Saturdays, Pâtisserie Coco Vanille is open from 8:30 a.m. to 5:30 p.m. (Google listing, October 27, 2026), so it stays open an hour and a half after the parade starts. Exceptional closures are posted on the Visit page."
         },
         {
           "heading": "Is the public market open in December?",
@@ -1160,7 +1152,7 @@
               "item": "Sandwiches: tuna, and cachir, a cured meat sausage (post of September 20, 2026)"
             },
             {
-              "item": "Hours: Wednesday to Saturday 8:30 a.m. to 5:30 p.m., Sunday 9:30 a.m. to 5 p.m.; closed Monday and Tuesday"
+              "item": "Hours: Wednesday to Saturday 8:30 a.m. to 5:30 p.m., Sunday 9:30 a.m. to 4 p.m.; closed Monday and Tuesday"
             }
           ]
         },
@@ -1178,9 +1170,6 @@
               "item": "Stroll along rue Principale, past the Palace de Granby (about 40 to 50 m)"
             },
             {
-              "item": "4 p.m., December 5, 2026: the Christmas parade starts on rue Principale"
-            },
-            {
               "item": "Before 5:30 p.m.: a last stop at the shop, which closes then on Saturdays"
             }
           ]
@@ -1196,33 +1185,30 @@
           "answer": "No: municipal parking downtown is free, and there have been no parking meters since June 12, 2021, under the City’s by-law 1885-1990. Only the posted time limits apply."
         },
         {
-          "question": "Does the Christmas parade go down rue Court?",
-          "answer": "Nobody knows yet: as of November 1, 2026, the organizer only announced a 4 p.m. start on rue Principale and said the detailed program would come “soon”. The shop is about 35 m from rue Principale."
-        },
-        {
           "question": "Can I get downtown by bus?",
           "answer": "Yes: the Terminus Centre-ville of Granby’s city buses, on rue du Centre, is about 300 m on foot from the shop (City brochure, July 2026). Schedules and routes: granby.ca/fr/transport-urbain-granby."
         },
         {
           "question": "Is the shop open on Monday?",
-          "answer": "No: Pâtisserie Coco Vanille is closed Monday and Tuesday. It is open Wednesday to Saturday from 8:30 a.m. to 5:30 p.m., and Sunday from 9:30 a.m. to 5 p.m. (Google listing, October 27, 2026)."
+          "answer": "No: Pâtisserie Coco Vanille is closed Monday and Tuesday. It is open Wednesday to Saturday from 8:30 a.m. to 5:30 p.m., and Sunday from 9:30 a.m. to 4 p.m."
         },
         {
           "question": "What else happens downtown during the year?",
-          "answer": "In 2026, the City held the Oasis de la rue Principale (July 10 and 11) and Les Folies gourmandes (September 25 and 26) downtown, and the Festival international de la chanson de Granby held its semi-finals and final at the Palace (August 13 to 23). As of October 29, 2026, none of these organizers had published dates for 2027."
+          "answer": "In 2026, the City held the Oasis de la rue Principale (July 10 and 11) and Les Folies gourmandes (September 25 and 26) downtown, and the Festival international de la chanson de Granby held its semi-finals and final at the Palace (August 13 to 23). As of October 29, 2026, none of these organizers had published dates for 2027. The 2026 Christmas parade was announced for Saturday, December 5, on rue Principale."
         },
         {
           "question": "Was Pâtisserie Coco Vanille at the public market?",
           "answer": "Yes, in 2022: while rue Principale was being rebuilt, its products were sold at the kiosk the public market opened for the food merchants of rue Principale (Radio-Canada, November 13, 2022). It is still on the market’s list of exhibitors."
         }
       ],
-      "changeNote": "First version: places, distances and parking checked on October 29, 2026; parade checked on November 1, 2026."
+      "changeNote": "Shop hours updated on December 23, 2026 (Sunday until 4 p.m.)."
     }
   },
   {
     "key": "ateliers-creatifs-coco-vanille",
     "category": "boutique",
     "publishedAt": "2026-12-07",
+    "updatedAt": "2026-12-23",
     "photo": "pause",
     "related": [
       "faq",
@@ -1241,14 +1227,14 @@
         "date": "2026-10-20"
       },
       {
-        "label": "Pâtisserie Coco Vanille, bio Facebook : « Ateliers créatifs sur réservation » et (438) 528-7818, relayée par l’exploitant",
+        "label": "Pâtisserie Coco Vanille, bio Facebook : « Ateliers créatifs sur réservation » et (438) 528-7818",
         "url": "https://www.facebook.com/PatisserieCocoVanille/",
         "date": "2026-10-27"
       },
       {
-        "label": "Heures de la boutique (vendredi et samedi 8 h 30 à 17 h 30, dimanche 9 h 30 à 17 h) : fiche Google « Pâtisserie Cocovanille », relayée par l’exploitant",
-        "url": "https://maps.google.com/?cid=10789122976114705165",
-        "date": "2026-10-27"
+        "label": "Pâtisserie Coco Vanille, page « Nous trouver » : heures d’ouverture",
+        "url": "https://cocovanille.ca/nous-trouver/",
+        "date": "2026-12-23"
       },
       {
         "label": "Coco•vanille (Instagram), publication épinglée « Bienvenue chez Coco Vanille » (boissons, viennoiseries, pâtisseries)",
@@ -1297,7 +1283,7 @@
         {
           "heading": "Quand ont lieu les ateliers, et comment réserver?",
           "answer": "Les ateliers ont lieu les vendredis, samedis et dimanches, sur réservation au 438-528-7818, et les places sont limitées, précise la boutique.",
-          "body": "Ce numéro de cellulaire est celui que la boutique donne pour les ateliers dans ses publications du 20 et du 22 octobre 2026. Pour les gâteaux et les autres questions, le numéro de la boutique reste le 450-372-7177.\n\nCes jours-là, la boutique est ouverte le vendredi et le samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 17 h (fiche Google, 27 octobre 2026). Les heures de début des ateliers ne sont pas publiées: on les demande en réservant."
+          "body": "Ce numéro de cellulaire est celui que la boutique donne pour les ateliers dans ses publications du 20 et du 22 octobre 2026. Pour les gâteaux et les autres questions, le numéro de la boutique reste le 450-372-7177.\n\nCes jours-là, la boutique est ouverte le vendredi et le samedi de 8 h 30 à 17 h 30, et le dimanche de 9 h 30 à 16 h. Les heures de début des ateliers ne sont pas publiées: on les demande en réservant."
         },
         {
           "heading": "Que faut-il demander au moment de réserver?",
@@ -1307,7 +1293,7 @@
               "item": "L’heure de début de l’atelier"
             },
             {
-              "item": "L’âge minimum des participants"
+              "item": "L’âge minimum des participants: à partir de 8 ans, à confirmer en réservant"
             },
             {
               "item": "Le nombre de places par atelier"
@@ -1340,7 +1326,7 @@
         },
         {
           "question": "Les ateliers conviennent-ils aux enfants?",
-          "answer": "La boutique n’a pas encore publié d’âge minimum: posez la question en réservant, au 438-528-7818. Son activité d’Halloween 2026 était présentée comme une activité « à partager en famille ou entre amis »."
+          "answer": "Oui, à partir de 8 ans, à confirmer en réservant au 438-528-7818. L’activité d’Halloween 2026 de la boutique était présentée comme une activité « à partager en famille ou entre amis »."
         },
         {
           "question": "Les taxes sont-elles incluses dans les 37 $?",
@@ -1355,7 +1341,7 @@
           "answer": "L’atelier comprend une boisson au choix et une part de gâteau. La boutique sert aussi, sur place ou à emporter, des viennoiseries, des pâtisseries et du salé, selon ses publications d’août et de septembre 2026."
         }
       ],
-      "changeNote": "Première version: déroulement, durée, prix et jours tirés de la publication de la boutique du 22 octobre 2026."
+      "changeNote": "Heures de la boutique mises à jour le 23 décembre 2026 (le dimanche, jusqu’à 16 h)."
     },
     "en": {
       "slug": "creative-workshops-granby",
@@ -1398,7 +1384,7 @@
         {
           "heading": "When are the workshops, and how do I book?",
           "answer": "Workshops run on Fridays, Saturdays and Sundays, by reservation at 438-528-7818, and places are limited, the shop says.",
-          "body": "This cell number is the one the shop gives for workshops in its posts of October 20 and 22, 2026. For cakes and other questions, the shop’s number is still 450-372-7177.\n\nOn those days, the shop is open Friday and Saturday from 8:30 a.m. to 5:30 p.m., and Sunday from 9:30 a.m. to 5 p.m. (Google listing, October 27, 2026). Workshop start times are not published, so ask when you book."
+          "body": "This cell number is the one the shop gives for workshops in its posts of October 20 and 22, 2026. For cakes and other questions, the shop’s number is still 450-372-7177.\n\nOn those days, the shop is open Friday and Saturday from 8:30 a.m. to 5:30 p.m., and Sunday from 9:30 a.m. to 4 p.m. Workshop start times are not published, so ask when you book."
         },
         {
           "heading": "What should I ask when I book?",
@@ -1408,7 +1394,7 @@
               "item": "The workshop’s start time"
             },
             {
-              "item": "The minimum age for participants"
+              "item": "The minimum age for participants: from age 8, confirmed when you book"
             },
             {
               "item": "How many places each workshop has"
@@ -1441,7 +1427,7 @@
         },
         {
           "question": "Are the workshops suitable for kids?",
-          "answer": "The shop has not published a minimum age yet, so ask when you book at 438-528-7818. Its 2026 Halloween activity was presented as something « à partager en famille ou entre amis » (to share with family or friends)."
+          "answer": "Yes, from age 8; please confirm when you book at 438-528-7818. The shop’s 2026 Halloween activity was presented as something « à partager en famille ou entre amis » (to share with family or friends)."
         },
         {
           "question": "Are taxes included in the $37?",
@@ -1456,7 +1442,7 @@
           "answer": "The workshop includes a drink of your choice and a slice of cake. The shop also serves viennoiseries, pastries and savoury food, to stay or to go, according to its posts of August and September 2026."
         }
       ],
-      "changeNote": "First version: format, length, price and days taken from the shop’s post of October 22, 2026."
+      "changeNote": "Shop hours updated on December 23, 2026 (Sunday until 4 p.m.)."
     }
   },
   {
@@ -1607,7 +1593,7 @@
         },
         {
           "question": "La Pâtisserie Coco Vanille fait-elle des vol-au-vent?",
-          "answer": "Le vol-au-vent figure dans la section Pâtisseries du site. Pour savoir s’il est offert pour les Fêtes, avec quelle garniture et dans quel délai, appelez la boutique au 450-372-7177."
+          "answer": "Oui : le vol-au-vent est à la carte. Sa page, dans Pâtisseries, donne son prix et son délai de commande. Pour une grande quantité ou une question sur la garniture, appelez la boutique au 450-372-7177."
         },
         {
           "question": "Comment dit-on « vol-au-vent » en anglais?",
@@ -1702,7 +1688,7 @@
         },
         {
           "question": "Does Pâtisserie Coco Vanille make vol-au-vents?",
-          "answer": "The vol-au-vent is listed in the Pastries section of the website. To find out whether it is available for the holidays, with which filling and how far ahead to order, call the shop at 450-372-7177."
+          "answer": "Yes: the vol-au-vent is on the menu. Its page, under Pastries, shows its price and how far ahead to order. For a large quantity or a question about the filling, call the shop at 450-372-7177."
         },
         {
           "question": "What is a patty shell?",

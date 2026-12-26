@@ -13,7 +13,7 @@
 # after week.
 # Secrets (all optional): SERPAPI_KEY · OPENAI_API_KEY · PERPLEXITY_API_KEY · GEMINI_API_KEY ·
 #   ANTHROPIC_API_KEY · GOOGLE_SERVICE_ACCOUNT_JSON (Search Console + GA4) · GA4_PROPERTY_ID · PSI_KEY
-# Variable: SITE_LIVE=true once cocovanillegranby.com serves the site (turns on the live checks).
+# Variable: SITE_LIVE=true once cocovanille.ca serves the site (turns on the live checks).
 name: Weekly rank-first
 
 on:
@@ -124,7 +124,7 @@ jobs:
         if: env.SITE_LIVE == 'true'
         continue-on-error: true
         run: |
-          node ../tools/cwv.mjs --sitemap https://cocovanillegranby.com/sitemap.xml --max 6 \
+          node ../tools/cwv.mjs --sitemap https://cocovanille.ca/sitemap.xml --max 6 \
             ${PSI_KEY:+--key "$PSI_KEY"} --json "reports/cwv-${WEEK}.json"
 
       - name: Weekly report (score, market, Search Console, GA4, live checks, dashboard)

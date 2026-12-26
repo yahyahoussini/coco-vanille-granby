@@ -2,6 +2,8 @@
 
 Mis à jour le jeudi 29 octobre 2026, puis le dimanche 1er novembre 2026 (registres d'incidents, serveur provisoire) · Préparé par l'Agence (Yahya, BrandHub.ma) pour Pâtisserie Coco Vanille inc.
 
+**État au 23 décembre 2026.** Le site est en ligne sur **https://cocovanille.ca/** et Coco Studio sur **https://admin.cocovanille.ca/**. Les textes à copier et les marches à suivre de ce dossier portent cette adresse et la fermeture du dimanche à 16 h. Les documents datés (la recherche, le plan de 90 jours, les décisions et les questions d'octobre) gardent leur texte d'origine : `cocovanillegranby.com` y était le nom prévu, lire `cocovanille.ca`.
+
 Ces documents, en français du Québec, tirent leur contenu de la recherche du dépôt ([research/](../research/), en anglais) et de ses données ([data/](../data/)), et décrivent le site tel qu'il est construit ([README du dépôt](../README.md), « The app »). Les faits qui manquent restent marqués `[[FACT NEEDED: …]]`; aucune position dans Google ni dans les moteurs d'IA n'est promise.
 
 **Par où commencer** : la [stratégie](STRATEGIE-SEO-AEO-GEO.md), le document à envoyer à la boutique; puis [00](00-intake.md) (les faits), [01](01-plan-90-jours.md) (le plan) et [13](13-taches-humaines.md) (ce que la boutique doit faire elle-même).

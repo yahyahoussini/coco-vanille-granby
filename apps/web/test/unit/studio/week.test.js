@@ -21,7 +21,7 @@ test('5 numbers: online orders with the week-over-week change, requests, reviews
   })
   assert.equal(n.length, 5)
   assert.match(n[0].value, /^2 · 60,00\s\$ \+100 %$/)
-  assert.equal(n[1].value, '3 reçues · 2 chiffrées')
+  assert.equal(n[1].value, '3 reçues · 2 avec prix')
   assert.equal(n[2].value, '2 nouveaux · 4,5 · 1/2 répondus en 24 h')
   assert.equal(n[3].muted, true)
 })

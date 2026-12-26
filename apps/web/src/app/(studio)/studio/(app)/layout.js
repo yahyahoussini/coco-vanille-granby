@@ -1,10 +1,11 @@
 import Link from 'next/link'
 import { studioPage } from '@/lib/studio/guard'
-import { tabsFor, homeFor, ROLE_LABELS } from '@/lib/studio/roles'
+import { tabsFor, homeFor, canSee, ROLE_LABELS } from '@/lib/studio/roles'
 import { TabBar } from '@/components/studio/TabBar'
 import { SyncChip } from '@/components/studio/SyncChip'
 import { Snackbar } from '@/components/studio/Snackbar'
 import { ClientBoot } from '@/components/studio/ClientBoot'
+import { OrderBell } from '@/components/studio/OrderBell'
 import { badgeCounts } from '@/lib/studio/badges'
 
 export const dynamic = 'force-dynamic'
@@ -28,12 +29,14 @@ export default async function StudioShell({ children }) {
           <span aria-hidden="true">{device?.shared ? '⇄' : '◍'}</span> <span className="st-user-name">{user.name}</span>
         </Link>
       </header>
-      <main className="st-main" id="contenu" tabIndex={-1}>
+      {/* For the forms that refill after the identity check (draft.js): whose draft it is, and whether the check holds. */}
+      <main className="st-main" id="contenu" tabIndex={-1} data-personne={user.id} data-verifie={ctx.stepUp ? 'oui' : 'non'}>
         {children}
       </main>
       <TabBar tabs={tabsFor(user)} badges={badges} />
       <Snackbar />
-      <ClientBoot shared={Boolean(device?.shared)} />
+      <ClientBoot shared={Boolean(device?.shared)} person={user.id} />
+      {device?.shared && canSee(user, 'commandes') && <OrderBell />}
     </>
   )
 }

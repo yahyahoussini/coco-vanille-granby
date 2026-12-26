@@ -135,7 +135,7 @@ test('.env.example documents every variable the compose file interpolates', () =
   const used = new Set([...read('docker-compose.yml').matchAll(/\$\{([A-Z0-9_]+)[:?}-]/g)].map((m) => m[1]))
   const state = new Set(['BLUE_TAG', 'GREEN_TAG', 'WORKER_TAG', 'DEPLOY_TAG']) // written by deploy.sh
   for (const k of used) if (!state.has(k)) assert.ok(keys.has(k), `${k} missing from infra/.env.example`)
-  for (const k of ['PUBLISH_GUARD', 'ENABLE_ES', 'APP_ROLE', 'STRIPE_SECRET_KEY', 'TWILIO_AUTH_TOKEN', 'AWS_ACCESS_KEY_ID', 'EMAIL_PROVIDER', 'MAIL_FROM', 'REVALIDATE_SECRET', 'VAPID_PRIVATE_KEY']) assert.ok(keys.has(k), k)
+  for (const k of ['PUBLISH_GUARD', 'ENABLE_ES', 'APP_ROLE', 'STRIPE_SECRET_KEY', 'TWILIO_AUTH_TOKEN', 'AWS_ACCESS_KEY_ID', 'EMAIL_PROVIDER', 'MAIL_FROM', 'REVALIDATE_SECRET']) assert.ok(keys.has(k), k)
   assert.match(env, /^PUBLISH_GUARD=strict$/m)
   assert.match(env, /^ENABLE_ES=false$/m)
   // Every variable carries a comment above it (or in its section).
@@ -163,7 +163,7 @@ const envKeys = (file) => new Set([...readFileSync(file, 'utf8').matchAll(/^([A-
 // Set by the platform, the image or Compose, never by hand.
 const PLATFORM = new Set(['NODE_ENV'])
 // Development and CI only: not on a server.
-const DEV_ONLY = new Set(['SEED_DEV_USER', 'MESSAGE_LOG_FILE', 'WORKER_ONCE', 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', 'SES_REGION', 'AWS_SESSION_TOKEN', 'APP_VERSION', 'GIT_SHA', 'PORT', 'DATABASE_URI', 'PAYLOAD_CONFIG_PATH'])
+const DEV_ONLY = new Set(['STRIPE_API_BASE', 'SEED_DEV_USER', 'MESSAGE_LOG_FILE', 'WORKER_ONCE', 'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY', 'SES_REGION', 'AWS_SESSION_TOKEN', 'APP_VERSION', 'GIT_SHA', 'PORT', 'DATABASE_URI', 'PAYLOAD_CONFIG_PATH'])
 
 test('both .env.example files document every variable the app reads', () => {
   const used = appEnvVars()
@@ -176,7 +176,7 @@ test('both .env.example files document every variable the app reads', () => {
     if (!DEV_ONLY.has(k)) assert.ok(server.has(k), `${k} missing from infra/.env.example`)
   }
   // Same names on both sides: nothing documented that the app does not read (beyond the infra-only block).
-  const INFRA_ONLY = /^(APP_ENV|IMAGE|WEB_|STUDIO_|MEDIA_DIR|TZ|POSTGRES_|PUBLIC_HOST|ADMIN_HOST|BACKUP_|AGE_|HEARTBEAT_|INDEXNOW_KEY|SENTRY_DSN|VAPID_SUBJECT|NEXT_SERVER_ACTIONS_ENCRYPTION_KEY|REVALIDATE_URL)/
+  const INFRA_ONLY = /^(APP_ENV|IMAGE|WEB_|STUDIO_|MEDIA_DIR|TZ|POSTGRES_|PUBLIC_HOST|ADMIN_HOST|BACKUP_|AGE_|HEARTBEAT_|INDEXNOW_KEY|NEXT_SERVER_ACTIONS_ENCRYPTION_KEY|REVALIDATE_URL)/
   for (const k of server) if (!INFRA_ONLY.test(k)) assert.ok(used.has(k), `${k} is in infra/.env.example but the app never reads it`)
 })
 

@@ -102,7 +102,7 @@ export default async function Avis({ searchParams }) {
                 </nav>
                 <ActionForm type="review.answered" fields={{ reviewId: r.id }} back={BACK} needsNetwork>
                   <div className="field">
-                    <label htmlFor={`reponse-${r.id}`}>Brouillon ({r.language === 'en' ? 'anglais' : r.language === 'es' ? 'espagnol' : 'français'}) · à vérifier avant de publier</label>
+                    <label htmlFor={`reponse-${r.id}`}>Réponse proposée ({r.language === 'en' ? 'anglais' : r.language === 'es' ? 'espagnol' : 'français'}) · à vérifier avant de publier</label>
                     <textarea id={`reponse-${r.id}`} name="reply" key={`${r.id}-${kind}`} defaultValue={draft} required />
                   </div>
                   <div className="btn-row">

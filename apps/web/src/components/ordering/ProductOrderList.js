@@ -1,4 +1,4 @@
-// Products that can be ordered online, each with its « Prête dès … » line from the engine (08 P1) and a plain
+// Products that can be ordered online, each with its « Disponible dès … » line from the engine (08 P1) and a plain
 // form that adds it to « Ma boîte » (works without JavaScript). Prices as text, taxes extra (07 C-9): said once, above
 // the list. Grouped by family in the menu's order, each family a <details> with its count, the first one open, so the
 // long list stays scannable and the request form below stays within reach; an anchor into a closed family opens it
@@ -11,7 +11,7 @@ import { Fold } from '@/components/catalogue/Fold'
 import { OpenOnHash } from '@/components/catalogue/OpenOnHash'
 import { catalogueCopy } from '@/components/catalogue/copy'
 import { Icon } from '@/components/site/Icon'
-import { cutoffLine } from '@/lib/ordering/availability'
+import { cutoffLine, isTomorrow } from '@/lib/ordering/availability'
 import { errorText } from '@/lib/ordering/errors'
 import { boxPath } from '@/lib/ordering/paths'
 import { boxCount } from '@/lib/ordering/box'
@@ -63,7 +63,8 @@ function OrderRow({ product: p, state: st = {}, locale, boxToken, level }) {
 export function ProductOrderList({ locale = 'fr', products = [], states, shop, boxToken, boxItems = [] }) {
   const c = orderingCopy(locale).products
   const count = boxCount(boxItems)
-  const nextDay = products.some((p) => states.get(p.id)?.orderable && p.leadTimeHours === 24)
+  // « Commandez avant 14 h pour demain » only while tomorrow can really be booked: not past the cut-off, nor before a closed day.
+  const nextDay = products.some((p) => p.leadTimeHours === 24 && states.get(p.id)?.orderable && isTomorrow(states.get(p.id).earliest))
   const groups = byFamily(products)
   // One family (or none known): no family headings, the products keep their h3.
   const grouped = groups.length > 1

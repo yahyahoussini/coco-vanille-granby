@@ -9,7 +9,6 @@ import { windowSettings } from './slots.js'
 const SYS = { overrideAccess: true, depth: 0 }
 
 export const getShopSettings = (payload) => payload.findGlobal({ slug: 'shop', locale: 'fr', ...SYS })
-export const getBusinessSettings = (payload, locale = 'fr') => payload.findGlobal({ slug: 'business', locale, ...SYS })
 
 export async function getPools(payload) {
   const res = await payload.find({ collection: 'capacity-pools', limit: 100, pagination: false, ...SYS })

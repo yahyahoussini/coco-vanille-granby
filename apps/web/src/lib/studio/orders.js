@@ -3,7 +3,6 @@
 import { dayBounds, dayOf, localParts, toMinutes, zonedTime, addDays } from './time.js'
 import { redactOrder } from './roles.js'
 
-export const OPEN_STATUSES = ['paid', 'ready', 'not_picked_up']
 export const LIST_STATUSES = ['pending_payment', 'paid', 'ready', 'not_picked_up', 'picked_up']
 const MINUTE = 60 * 1000
 
@@ -26,6 +25,9 @@ export function sortPickups(orders, now = new Date()) {
   const rank = (o) => (o.status === 'picked_up' ? 3 : pickupState(o, now).late ? 0 : o.pickupWindowStart ? 1 : 2)
   return [...orders].sort((a, b) => rank(a) - rank(b) || (toMinutes(a.pickupWindowStart) ?? 9999) - (toMinutes(b.pickupWindowStart) ?? 9999) || (a.number || 0) - (b.number || 0))
 }
+
+// Several days in one list: by day, then by window.
+export const byDay = (orders) => [...orders].sort((a, b) => dayOf(a.pickupDate).localeCompare(dayOf(b.pickupDate)) || (toMinutes(a.pickupWindowStart) ?? 9999) - (toMinutes(b.pickupWindowStart) ?? 9999) || (a.number || 0) - (b.number || 0))
 
 // « 14 cueillettes · 3 prêtes · 1 en retard »
 export function pickupSummary(orders, now = new Date()) {
@@ -50,8 +52,6 @@ export function forwardAction(order) {
 // « 1 × Paris-Brest, 6 × Croissant aux amandes »
 export const itemsLine = (order) => (order.items || []).map((i) => `${i.qty} × ${i.title}${i.variantLabel ? ` (${i.variantLabel})` : ''}`).join(', ')
 
-export const hasMessage = (order) => (order.items || []).some((i) => i.message)
-
 // ---------- reads ----------
 export async function ordersOn(ctx, iso, { statuses = LIST_STATUSES } = {}) {
   const { from, to } = dayBounds(iso)
@@ -73,6 +73,24 @@ export async function ordersBetween(ctx, fromISO, toISO, { statuses = LIST_STATU
     limit,
     depth: 0,
     sort: 'pickupDate',
+    ...ctx.as,
+  })
+  return res.docs.map((o) => redactOrder(o, ctx.user))
+}
+
+// Still on the shelf after their day, as far back as the search goes: until someone hands them over or cancels them.
+// « Confirmée » and « Prête » too: the worker leaves the orders of a day the shop closed as they are.
+export const LEFT_STATUSES = ['paid', 'ready', 'not_picked_up']
+export const leftOrders = async (ctx, today) => byDay(await ordersBetween(ctx, addDays(today, -14), addDays(today, -1), { statuses: LEFT_STATUSES }))
+
+// Orders made on the site since a moment, whatever their pickup day.
+export async function ordersReceived(ctx, since) {
+  const res = await ctx.payload.find({
+    collection: 'orders',
+    where: { and: [{ source: { equals: 'web' } }, { createdAt: { greater_than_equal: new Date(since).toISOString() } }, { status: { in: ['paid', 'ready'] } }] },
+    limit: 100,
+    depth: 0,
+    sort: '-createdAt',
     ...ctx.as,
   })
   return res.docs.map((o) => redactOrder(o, ctx.user))

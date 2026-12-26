@@ -111,7 +111,7 @@ Cette entente est demandée dans le message au propriétaire ([research/14 §14]
 11. annoncer des prix qui ne comprennent pas tous les frais obligatoires (seules la TPS et la TVQ s'ajoutent) ;
 12. nuire à un concurrent (faux avis, signalements abusifs, référencement négatif), ni copier ses textes ou ses photos ;
 13. utiliser des robots de clics ou toute manipulation du trafic ;
-14. créer un deuxième domaine, un mini-site ou un site copie pour la même boutique : cocovanillegranby.com est le seul domaine du site (un domaine défensif, comme le .ca s'il est enregistré, ne fait que rediriger vers lui) ;
+14. créer un deuxième domaine, un mini-site ou un site copie pour la même boutique : cocovanille.ca est le seul domaine du site (un domaine défensif ne fait que rediriger vers lui) ;
 15. bourrer de mots-clés le site, les fiches ou les réponses aux avis ;
 16. faire une redirection trompeuse : envoyer les robots ou les visiteurs vers une autre page que celle qu'ils demandent, ou montrer une adresse et en servir une autre ;
 17. écrire ou modifier un article de Wikipédia sur la boutique.

@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { OWNER, login, sql } from './support.js'
 
-const SCREENS = ['/', '/commandes/', '/commandes/?onglet=production', '/commandes/telephone/', '/vitrine/', '/demandes/', '/avis/', '/boutique/', '/semaine/', '/plus/', '/plus/produits/', '/plus/reglages/', '/plus/question/', '/agence/']
+const SCREENS = ['/', '/commandes/', '/commandes/?onglet=production', '/commandes/telephone/', '/vitrine/', '/demandes/', '/avis/', '/boutique/', '/semaine/', '/plus/', '/plus/produits/', '/plus/reglages/', '/plus/question/', '/plus/aide/', '/plus/faits/', '/plus/plateformes/', '/agence/']
 
 test.use({ viewport: { width: 390, height: 844 } })
 
@@ -16,8 +16,8 @@ test('login and PIN screens have no WCAG 2.2 AA violations', async ({ page }) =>
 })
 
 test('every daily screen has no WCAG 2.2 AA violations (one h1, labels, contrast, 24 px targets)', async ({ page }) => {
-  // Fourteen screens, each loaded and scanned in full: a busy laptop needs more than the default minute.
-  test.setTimeout(180_000)
+  // Seventeen screens, each loaded and scanned in full: a busy laptop needs more than the default minute.
+  test.setTimeout(240_000)
   await login(page, OWNER)
   const found = []
   for (const path of SCREENS) {

@@ -3,7 +3,7 @@
 // it) is transactional and leaves after the undo window. « Annuler » takes the reply back and cancels the copy.
 // The audit log keeps ids and lengths, never the conversation's text, name or contact (Loi 25 minimisation).
 import { appendShopMessage, retractShopMessage, setConversationState, findConversation, notifyShop } from '../../chat/server.js'
-import { relayMessage, RELAY_TEMPLATE } from '../../chat/relay.js'
+import { relayMessage, relayChannel, silentChannel, RELAY_TEMPLATE } from '../../chat/relay.js'
 import { LIMITS, cleanText } from '../../chat/validate.js'
 import { enqueueMessage } from '../../messaging/queue.js'
 import { senderFacts } from '../../messaging/templates.js'
@@ -32,7 +32,8 @@ export const chatActions = {
       if (!text) refuse('text_required', 'Écrivez la réponse avant d’envoyer.', 422)
       if (text.length > LIMITS.text) refuse('too_long', `La réponse dépasse ${LIMITS.text} caractères : raccourcissez-la.`, 422)
       const facts = senderFacts(await ctx.payload.findGlobal({ slug: 'business', locale: 'fr', ...SYS }))
-      const relay = bool(input.relay) ? relayMessage(conv, text, { phone: facts.phone }) : null
+      // Whatever the form sent: a copy only on a channel that works.
+      const relay = bool(input.relay) && relayChannel(conv) ? relayMessage(conv, text, { phone: facts.phone }) : null
       const r = await appendShopMessage(ctx.payload, conv.id, { text, userId: ctx.user?.id ?? null, relay: relay?.channel || null, now: ctx.now })
       if (r.error) refuse('missing', 'Conversation introuvable ou déjà effacée (90 jours).', 404)
       let queued = null
@@ -42,13 +43,14 @@ export const chatActions = {
       }
       await notifyShop(ctx.payload, conv.id)
       const channel = relay ? (relay.channel === 'email' ? 'courriel' : 'texto') : null
+      const byHand = { sms: ' seulement : appelez aussi le visiteur', email: ' seulement : écrivez aussi au visiteur' }[silentChannel(conv)] || ''
       return {
         entity: 'conversations',
         entityId: conv.id,
         before: r.before,
         after: { status: 'answered', messageId: r.message.id, relay: relay?.channel || null, relayMessageId: queued?.id ?? null, length: text.length },
         summary: sentence(ctx.user, ctx.device, `a répondu à un message du site (conversation ${conv.id}${channel ? `, copie par ${channel}` : ''})`, ctx.now),
-        message: channel ? `Réponse envoyée · visible sur le site · ${channel} dans 30 s` : 'Réponse envoyée · visible sur le site',
+        message: `Réponse envoyée · visible sur le site${channel ? ` · ${channel} dans 30 s` : byHand}`,
       }
     },
     async undo(ctx, entry) {
