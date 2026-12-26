@@ -10,6 +10,7 @@ import { AnswerBlock, ConversionBand, MetaLine, Unbroken } from '../site/Contrac
 import { SizesTable, AllergenBlock, Photo, OfferBadge, PriceLine, familyOf, portionsLabel } from '../site/Products'
 import { leadTimeText, offerBadge, fromPriceCents, seasonLine, atCounter } from '../site/offer'
 import { AddToBoxForm, AddLabel, pricedVariants } from '../catalogue/AddToBox'
+import { Fold } from '../catalogue/Fold'
 import { LivePrice } from '../catalogue/LivePrice'
 import { catalogueCopy } from '../catalogue/copy'
 import { phoneAction, mapsAction, addressLine, pageHref } from './shared'
@@ -79,6 +80,13 @@ export function ProductTemplate({ product, offer, shop, locale, business, served
   const buyBar = canAdd && pricedVariants(product).length > 0
   // Quoted cake by cake: no sizes table full of blanks, one sentence.
   const onRequest = Boolean(product.priceOnRequest) && fromPriceCents(product) === null
+  const sizesTitle = <h2 id="product-sizes">{o.sizesTitle}</h2>
+  const sizes = (
+    <>
+      <SizesTable variants={product.variants} product={product} locale={locale} estimated={product.priceEstimated} />
+      {product.priceEstimated && <p className="small prices-indicative">{o.indicativeNote}</p>}
+    </>
+  )
   return (
     <article className={`wrap page product family-${familyOf(product)}`}>
       <div className="product-head">
@@ -87,7 +95,7 @@ export function ProductTemplate({ product, offer, shop, locale, business, served
             <Unbroken text={product.title} />
           </h1>
           {product.summary ? (
-            <AnswerBlock text={product.summary} />
+            <AnswerBlock text={product.summary} fold locale={locale} />
           ) : (
             <p className="answer">
               <Fact value={null} label="description du produit, 40 à 60 mots" id="summary" />
@@ -108,7 +116,7 @@ export function ProductTemplate({ product, offer, shop, locale, business, served
             </div>
             {canAdd ? (
               <>
-                <AddToBoxForm product={product} locale={locale} idPrefix={`pp-${product.id}`} className="product-add" id={formId} portions={(v) => portionsLabel(v, locale, product)} />
+                <AddToBoxForm product={product} locale={locale} idPrefix={`pp-${product.id}`} className="product-add" id={formId} portions={(v) => portionsLabel(v, locale, product)} drawn />
                 <LivePrice formId={formId} locale={locale} />
               </>
             ) : (
@@ -148,9 +156,15 @@ export function ProductTemplate({ product, offer, shop, locale, business, served
         <ProductMedia product={product} locale={locale} />
       </div>
       <section aria-labelledby="product-sizes" className="product-sizes">
-        <h2 id="product-sizes">{o.sizesTitle}</h2>
-        {onRequest ? <p className="product-on-request">{o.onRequestLine}</p> : <SizesTable variants={product.variants} product={product} locale={locale} estimated={product.priceEstimated} />}
-        {!onRequest && product.priceEstimated && <p className="small prices-indicative">{o.indicativeNote}</p>}
+        {/* The choice of a size above already shows each size and its price: the table, with the price of a serving, is one tap away. */}
+        {canAdd && pricedVariants(product).length > 1 ? (
+          <Fold summary={sizesTitle}>{sizes}</Fold>
+        ) : (
+          <>
+            {sizesTitle}
+            {onRequest ? <p className="product-on-request">{o.onRequestLine}</p> : sizes}
+          </>
+        )}
       </section>
       <div className="product-info">
         <section aria-labelledby="product-ready" className="info-card ready-card">

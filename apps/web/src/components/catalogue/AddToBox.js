@@ -3,6 +3,8 @@
 // engine says the product can be booked online; the caller decides that (state.orderable, ordering on).
 import { money } from '@/lib/i18n'
 import { Icon } from '../site/Icon'
+import { SizeCake } from '../site/SizeCake'
+import { mostServings, sizeScale } from '../site/offer'
 import { catalogueCopy } from './copy'
 import { QtyStepper } from './QtyStepper'
 
@@ -51,18 +53,46 @@ export function AddLabel({ locale }) {
   )
 }
 
+// « 6 personnes »: a large 6, then its unit; any other name stays as written.
+function SizeName({ label = '' }) {
+  const [, number, unit] = /^(\d+)\s+(.+)$/.exec(label.trim()) || []
+  return <span className="size-name">{number ? <><b>{number}</b> {unit}</> : label}</span>
+}
+
 // The full form (order page: class « order-add »; product page): size when there is a choice, quantity (« − 1 + »
 // once the script runs), button. `labels` lets the order page keep its own words ({ size, qty }); `id` names the
 // form so a button elsewhere (the product page's buy bar) can submit it with the form attribute. Each size carries
 // its price (and, given `portions`, its servings) for the product page's LivePrice.
-export function AddToBoxForm({ product, locale, idPrefix, className = 'order-add', boxToken, labels = {}, id, portions }) {
+// `drawn` (product page): the sizes as cakes seen from above, cut into their servings, one radio button each, instead of a
+// closed list. The field's name and values are the same.
+export function AddToBoxForm({ product, locale, idPrefix, className = 'order-add', boxToken, labels = {}, id, portions, drawn = false }) {
   const variants = pricedVariants(product)
   if (!variants.length) return null
   const c = { ...catalogueCopy(locale), ...labels }
+  const most = mostServings(variants)
   return (
     <form method="post" action="/svc/boite/" className={className} id={id}>
       <Base product={product} locale={locale} boxToken={boxToken} />
-      {variants.length > 1 ? (
+      {variants.length > 1 && drawn ? (
+        <fieldset className="field field-size size-choice">
+          <legend>{c.size}</legend>
+          <div className="size-options">
+            {variants.map((v, i) => {
+              const feeds = portions?.(v)
+              return (
+                <label key={v.index} className="size-option">
+                  <input type="radio" name="variantIndex" value={v.index} defaultChecked={i === 0} data-price-cents={v.priceCents} data-portions={feeds || undefined} data-scale={(0.78 + 0.22 * sizeScale(v, most)).toFixed(3)} />
+                  <SizeCake variant={v} most={most} />
+                  <SizeName label={v.label} />{' '}
+                  {/* « 6 personnes » says it already; « 6 po » does not. */}
+                  {feeds && !/personnes?|people|guests?|personas?/i.test(v.label || '') && <span className="size-servings">{feeds}</span>}{' '}
+                  <span className="size-price">{money(v.priceCents, locale)}</span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+      ) : variants.length > 1 ? (
         <div className="field field-size">
           <label htmlFor={`${idPrefix}-variant`}>{c.size}</label>
           <select id={`${idPrefix}-variant`} name="variantIndex" defaultValue={variants[0].index}>

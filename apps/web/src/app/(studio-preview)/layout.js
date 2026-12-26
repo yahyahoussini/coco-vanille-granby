@@ -3,6 +3,7 @@ import '@fontsource-variable/inter'
 import '@/styles/site.css'
 import '@/styles/content.css'
 import '@/styles/journal.css'
+import '@/styles/visual.css'
 
 export const metadata = { title: 'Aperçu · Coco Studio', robots: { index: false, follow: false, nocache: true } }
 export const viewport = { themeColor: '#FAF4E8', width: 'device-width', initialScale: 1 }

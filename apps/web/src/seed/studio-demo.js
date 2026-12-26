@@ -114,7 +114,11 @@ const now = new Date()
 const here = localParts(now)
 const DEMO_CLOSES = ['18:00', '23:45']
 const closes = DEMO_CLOSES[here.minutes >= toMinutes('17:30') ? 1 : 0]
-await payload.updateGlobal({ slug: 'shop', data: { hours: (shop.hours || []).map((h) => (DEMO_CLOSES.includes(h.closes) ? { ...h, closes } : h)) }, ...SYS })
+// A special day (25 December closes at 14 h) or a closed one: the demo day runs on the demo hours all the same. The shop's
+// own line stays under it and applies again once the demo is removed (the first line of a date is the one that counts).
+const ownDays = (shop.specialDays || []).filter((d) => !String(d.label || '').includes(DEMO))
+const ordinary = ownDays.some((d) => String(d.date).slice(0, 10) === here.iso) ? [{ date: `${here.iso}T12:00:00.000Z`, label: `Journée ordinaire ${DEMO}`, state: 'special', opens: '09:00', closes }] : []
+await payload.updateGlobal({ slug: 'shop', data: { hours: (shop.hours || []).map((h) => (DEMO_CLOSES.includes(h.closes) ? { ...h, closes } : h)), specialDays: [...ordinary, ...ownDays] }, ...SYS })
 const today = here.iso
 const stored = (iso) => `${iso}T12:00:00.000Z`
 const slot = (offsetMin) => {

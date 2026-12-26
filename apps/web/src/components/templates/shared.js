@@ -95,7 +95,7 @@ export function ContentTemplate({ doc, locale, primary, secondary, children, key
       <header className="page-head">
         <Ornament name="vanilla" className="page-head-ornament" />
         <h1>{doc?.h1 || doc?.title ? <Unbroken text={doc?.h1 || doc?.title} /> : <Fact value={null} label="titre de la page" />}</h1>
-        <AnswerBlock text={doc?.answer} />
+        <AnswerBlock text={doc?.answer} fold={folds && !boilerplate} locale={locale} />
         {!boilerplate && <PageHero doc={doc} locale={locale} />}
       </header>
       {children}

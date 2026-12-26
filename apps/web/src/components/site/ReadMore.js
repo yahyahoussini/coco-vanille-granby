@@ -22,7 +22,8 @@ const LABELS = {
 // owners of the open state could only disagree. So this renders the button once and leaves it alone: the attributes and
 // the label it may find changed are the DOM's to keep (suppressHydrationWarning), and the only thing left to do here is to
 // measure again when the block changes size, or when a move inside the site brings a new block.
-export function ReadMore({ locale = 'fr', labels }) {
+// `describedBy`: the id of the title it opens, read after « Lire la suite » when a page has several (rows of questions).
+export function ReadMore({ locale = 'fr', labels, describedBy }) {
   const [more, less] = labels || LABELS[locale] || LABELS.fr
   const ref = useRef(null)
   const id = useId()
@@ -42,7 +43,7 @@ export function ReadMore({ locale = 'fr', labels }) {
   }, [id])
 
   return (
-    <button ref={ref} type="button" className="read-more" aria-expanded="false" data-more={more} data-less={less} suppressHydrationWarning>
+    <button ref={ref} type="button" className="read-more" aria-expanded="false" aria-describedby={describedBy} data-more={more} data-less={less} suppressHydrationWarning>
       <span suppressHydrationWarning>{more}</span>
       <Icon name="chevron" size={18} />
     </button>

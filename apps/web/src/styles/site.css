@@ -2186,7 +2186,7 @@ html.motion-ready [data-reveal]:not(.is-in) {
 
 html.motion-ready [data-reveal].is-in {
   animation: reveal var(--reveal-dur) var(--ease-whip) backwards;
-  animation-delay: calc(var(--i, 0) * var(--reveal-stagger));
+  animation-delay: calc(var(--wait, var(--i, 0)) * var(--reveal-stagger));
 }
 
 /* ---------- Larger screens only add layout ---------- */

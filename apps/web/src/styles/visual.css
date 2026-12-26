@@ -1,0 +1,1709 @@
+/* Coco Vanille · pictures before words (the owner's request of 26 December 2026: more scroll effects, fewer words, a visual
+   page until the visitor wants to read). Two parts: 1 to 11, the visual blocks (question rows, the counter, the cake scene,
+   the week, picture links, the footer, the sizes), still and complete on their own; 12, the scroll effects, added to those of motion.css (none is
+   removed). Imported last by every public layout; uses only the tokens declared in site.css :root.
+   The rules of motion.css hold: transforms only, text never fades with the scroll, every word stays in the HTML, and
+   without animation-timeline, without JavaScript or with reduced motion each picture simply stands there, finished. */
+
+:root {
+  /* A line of piped cream: one wave, repeated (the rule over a section's title). */
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='10' viewBox='0 0 22 10'%3E%3Cpath d='M0 5C3.5 0 7.5 0 11 5s7.5 5 11 0' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* Running chocolate, 240 px wide, repeated (under the bordeaux band). */
+  --drips: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48' viewBox='0 0 240 48'%3E%3Cpath d='M0 0H240V6h-8.2c-3 0-4 2-4 6v17a9 9 0 0 1-18 0v-17c0-4-1-6-4-6h-8.2h-8.2c-3 0-4 2-4 6v8a7 7 0 0 1-14 0v-8c0-4-1-6-4-6h-8.2h-8.2c-3 0-4 2-4 6v27a10 10 0 0 1-20 0v-27c0-4-1-6-4-6h-8.2h-8.2c-3 0-4 2-4 6v11a7 7 0 0 1-14 0v-11c0-4-1-6-4-6h-8.2h-8.2c-3 0-4 2-4 6v20a8 8 0 0 1-16 0v-20c0-4-1-6-4-6h-8.2h-8.2c-3 0-4 2-4 6v6a6 6 0 0 1-12 0v-6c0-4-1-6-4-6h-8.2Z'/%3E%3C/svg%3E");
+}
+
+/* ---------- 1. Section rules: a line of piped cream ---------- */
+
+.section-title::before,
+.home-head::before,
+.faq h2::before {
+  inline-size: 66px;
+  block-size: 10px;
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--caramel), var(--rose));
+  -webkit-mask: var(--squiggle) 0 50% / 22px 10px repeat-x;
+  mask: var(--squiggle) 0 50% / 22px 10px repeat-x;
+  transform-origin: 0 50%;
+}
+
+/* ---------- 2. Questions: a drawing first, the answer one tap away ---------- */
+
+.qa-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border-radius: 50%;
+  background: var(--paper-caramel);
+  color: var(--ink-accent);
+}
+
+.qa-icon .icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+:is(.qa, .faq details):nth-of-type(4n + 2) .qa-icon {
+  background: var(--paper-blush);
+  color: var(--ink-rose);
+}
+
+:is(.qa, .faq details):nth-of-type(4n + 3) .qa-icon {
+  background: var(--paper-pistache);
+  color: var(--ink-sauge);
+}
+
+:is(.qa, .faq details):nth-of-type(4n) .qa-icon {
+  background: var(--paper-sunk);
+  color: var(--ink);
+}
+
+.key-facts .qa-icon {
+  background: var(--paper-blush);
+  color: var(--ink-rose);
+}
+
+@supports selector(:has(*)) {
+  :is(.qa, .key-facts) h2:has(> .qa-icon) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* The drawing stands where the caramel rule was. */
+  .qa h2:has(> .qa-icon)::before {
+    content: none;
+  }
+}
+
+.faq summary {
+  gap: 0.75rem;
+}
+
+.faq summary > .qa-icon + span {
+  flex: 1 1 auto;
+}
+
+/* A folded section on a content page: two lines, then « Lire la suite ». */
+.qa[data-clamp] {
+  --clamp-height: 2lh;
+}
+
+/* One row (the home's questions, « en bref »): the drawing, the title, a chevron. The button covers the whole row, its
+   words are read, not shown. Without JavaScript the text is simply there under the title. */
+.fold-row[data-clamp] {
+  --clamp-height: 0px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+
+.fold-row > h2 {
+  grid-area: 1 / 1;
+  align-content: center;
+  min-block-size: 3.75rem;
+  margin: 0;
+  padding: 0.5rem 3.5rem 0.5rem 0.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+.fold-row > .clamp-body {
+  grid-area: 2 / 1;
+  padding-inline: 1rem;
+}
+
+.fold-row[data-open] > .clamp-body {
+  padding-block: 0.25rem 1rem;
+}
+
+html:not(.js) .fold-row > .clamp-body {
+  padding-block: 0.25rem 1rem;
+}
+
+@media screen {
+  html.js .fold-row > .read-more:not([hidden]) {
+    grid-area: 1 / 1;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-self: stretch;
+    justify-self: stretch;
+    margin: 0;
+    padding-inline-end: 0.75rem;
+    border-radius: var(--radius);
+  }
+
+  html.js .fold-row > .read-more:not([hidden])::after {
+    content: none;
+  }
+
+  .fold-row > .read-more > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .fold-row > .read-more .icon {
+    box-sizing: content-box;
+    padding: 0.4375rem;
+    border-radius: 50%;
+    background: var(--paper-caramel);
+    color: var(--ink-accent);
+  }
+
+  .fold-row > .read-more:active .icon {
+    scale: 0.92;
+  }
+}
+
+.home-questions {
+  display: grid;
+  gap: 0.625rem;
+  margin-block-start: var(--section-gap);
+}
+
+.home-questions:empty {
+  display: none;
+}
+
+.home .home-questions .qa {
+  max-inline-size: none;
+  margin: 0;
+}
+
+.home .home-questions .fold-row > h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+.home .home-questions .clamp-body {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* ---------- 3. The answer: two lines, then « Lire la suite » ---------- */
+
+.answer[data-clamp] {
+  --clamp-height: 2lh;
+}
+
+.answer > .clamp-body {
+  margin: 0;
+}
+
+.answer > .read-more {
+  margin-block-start: 0.125rem;
+}
+
+/* ---------- 4. « Le comptoir »: a row of drawn pastries that slides with the page (site/Counter.js) ---------- */
+
+.counter {
+  position: relative;
+  overflow: clip;
+  margin-block-start: 0.75rem;
+  padding-block-start: 0.75rem;
+}
+
+.counter::after {
+  content: '';
+  display: block;
+  block-size: 0.625rem;
+  margin-block-start: -0.125rem;
+  background: linear-gradient(180deg, var(--ink) 0 2px, var(--caramel) 2px 60%, var(--dore) 60%);
+}
+
+.counter-track {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1.375rem, 1rem + 1.6vw, 2.75rem);
+  inline-size: max-content;
+  padding-inline: var(--gutter);
+}
+
+.counter-piece {
+  flex: none;
+  display: block;
+  inline-size: auto;
+  block-size: calc(var(--h) * clamp(3.5rem, 2.9rem + 2.4vw, 5.25rem));
+  overflow: visible;
+  transform-origin: 50% 100%;
+}
+
+/* ---------- 5. Home: answer and « en bref », the drawn dome, the turning display ---------- */
+
+.home-intro .key-facts {
+  align-self: start;
+  max-inline-size: none;
+  margin: 0;
+}
+
+.home-intro .key-facts ul {
+  font-size: 0.9375rem;
+}
+
+.vitrine-empty.card {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.125rem 1rem;
+  max-inline-size: 34rem;
+  padding: 0.875rem 1rem;
+  background: var(--paper-pistache);
+  color: var(--ink);
+}
+
+.vitrine-empty .cloche {
+  grid-row: 1 / span 2;
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+
+.vitrine-empty p {
+  align-self: end;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.vitrine-empty p a {
+  font-weight: 620;
+}
+
+.vitrine-empty .link-arrow {
+  align-self: start;
+  margin: 0;
+}
+
+.cloche-dome {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+}
+
+/* The cakes are cut out: nothing square behind them, the shadow follows the cake, and the display starts right under its
+   title. */
+.turntable-head h2,
+.turntable-head p {
+  margin: 0;
+}
+
+.turntable-head {
+  row-gap: 0.25rem;
+}
+
+.turntable-rail.rail {
+  padding-block: 0.5rem 0.75rem;
+}
+
+.turntable-plate {
+  aspect-ratio: 8 / 9;
+}
+
+.turntable-plate img {
+  background: none;
+  object-fit: cover;
+}
+
+.turntable-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.turntable-hint .is-back {
+  rotate: 180deg;
+}
+
+/* ---------- 6. « Le gâteau qui se monte » (site/CakeBuild.js): the scene of the bordeaux band ---------- */
+
+/* Clipped at the top and on the sides, not under: the chocolate runs over the next section. No scroll box, so the scene
+   can stay in view while the band goes by. */
+.cake-band {
+  z-index: 1;
+  overflow: visible;
+  clip-path: inset(0 0 -3.25rem 0);
+}
+
+/* Room for the drips. */
+.home .cake-band + .wrap > .visit-block {
+  margin-block-start: calc(var(--section-gap) + 1.75rem);
+}
+
+.cake-band::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(100% - 1px);
+  inset-inline: 0;
+  block-size: 3rem;
+  background: var(--paper-dark-rose);
+  -webkit-mask: var(--drips) 0 0 / 240px 48px repeat-x;
+  mask: var(--drips) 0 0 / 240px 48px repeat-x;
+  transform-origin: 50% 0;
+}
+
+.cake-scene {
+  grid-area: scene;
+  position: relative;
+  justify-self: center;
+  inline-size: 100%;
+  max-inline-size: 22rem;
+}
+
+.cake-build {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 40svh;
+  overflow: visible;
+}
+
+.cake-build g {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+.cake-build .cb-flame {
+  transform-origin: 50% 90%;
+}
+
+/* The real one, pinned beside the drawing. */
+.cake-scene .cake-band-photo {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 6rem;
+  block-size: auto;
+  min-block-size: 0;
+  aspect-ratio: 1;
+  border: 5px solid var(--paper-raised);
+  border-radius: 14px;
+  rotate: 7deg;
+  box-shadow: 0 18px 30px -16px rgb(0 0 0 / 0.55);
+}
+
+.cake-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.cake-steps li {
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  text-align: center;
+}
+
+.step-num {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  z-index: 1;
+}
+
+/* A thread of cream from one step to the next. */
+.cake-steps li + li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(1.25rem - 1px);
+  inset-inline: calc(-50% + 1rem) calc(50% + 1rem);
+  block-size: 2px;
+  border-radius: 2px;
+  background: var(--rose);
+  transform-origin: 0 50%;
+}
+
+.step-text strong {
+  display: block;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 100;
+  font-size: 1.0625rem;
+  font-weight: 520;
+  line-height: 1.15;
+}
+
+.step-text span {
+  display: block;
+  margin-block-start: 0.2rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--ink-on-dark-soft);
+}
+
+@media (max-width: 47.99rem) {
+  .cake-band-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'head' 'scene' 'steps' 'cta';
+    gap: 0.875rem;
+  }
+
+  .cake-band h2 {
+    max-inline-size: none;
+  }
+
+  .cake-steps {
+    gap: 0.5rem;
+  }
+}
+
+/* ---------- 7. The week (site/WeekStrip.js): one bar per day, as tall as the day is long ---------- */
+
+.week {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+}
+
+.week-day {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+}
+
+.week-bar {
+  display: flex;
+  align-items: flex-end;
+  inline-size: 100%;
+  max-inline-size: 2.5rem;
+  block-size: 4.5rem;
+  border-radius: 0.75rem;
+  background: var(--paper-sunk);
+  overflow: hidden;
+}
+
+.week-fill {
+  inline-size: 100%;
+  block-size: calc(var(--open) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--dore), var(--caramel));
+  transform-origin: 50% 100%;
+}
+
+.week-day.is-closed .week-bar {
+  background: none;
+  border: 1.5px dashed var(--caramel);
+  opacity: 0.6;
+}
+
+.week-name {
+  display: grid;
+  place-items: center;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+
+html[data-today='Monday'] .week-day[data-days='Monday'],
+html[data-today='Tuesday'] .week-day[data-days='Tuesday'],
+html[data-today='Wednesday'] .week-day[data-days='Wednesday'],
+html[data-today='Thursday'] .week-day[data-days='Thursday'],
+html[data-today='Friday'] .week-day[data-days='Friday'],
+html[data-today='Saturday'] .week-day[data-days='Saturday'],
+html[data-today='Sunday'] .week-day[data-days='Sunday'] {
+  .week-fill {
+    background: linear-gradient(180deg, var(--rose), var(--rose-logo));
+  }
+
+  .week-name {
+    background: var(--ink);
+    color: var(--ink-on-dark);
+  }
+}
+
+/* ---------- 8. The Journal and the related pages: pictures ---------- */
+
+.home-journal .post-card.is-compact,
+.home-journal .post-cards.is-compact > li:only-child .post-card {
+  grid-template-columns: none;
+  grid-template-rows: auto 1fr;
+  min-block-size: 0;
+}
+
+.home-journal .post-card.is-compact .post-card-media {
+  aspect-ratio: 16 / 10;
+}
+
+.home-journal .post-card.is-compact .post-card-body {
+  align-content: start;
+  padding: 0.75rem 0.875rem 0.875rem;
+}
+
+.home-journal .post-card.is-compact .post-card-title {
+  font-size: 1.0625rem;
+}
+
+@media (max-width: 47.99rem) {
+  .home-journal .post-cards.rail {
+    --rail-item: min(72%, 17rem);
+    gap: 0.75rem;
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0.25rem var(--gutter) 0.75rem;
+  }
+}
+
+.related.related-line {
+  display: block;
+}
+
+.related-line ul.rail {
+  --rail-item: 7rem;
+  --rail-gap: 0.625rem;
+}
+
+@media (max-width: 47.99rem) {
+  .related-line ul.rail {
+    display: grid;
+    column-gap: var(--rail-gap);
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.625rem var(--gutter) 0.75rem;
+  }
+}
+
+.related-line h2,
+.journal-links h2 {
+  font-size: var(--step-1);
+}
+
+.related-line a {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.625rem;
+  padding-block: 0.375rem;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.related-disc {
+  display: grid;
+  place-items: center;
+  inline-size: 5.5rem;
+  block-size: 5.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--paper-caramel);
+  color: var(--ink-accent);
+  box-shadow:
+    0 0 0 4px var(--paper-raised),
+    0 0 0 5px var(--line),
+    var(--shadow-soft);
+  transition: scale var(--dur-2) var(--ease-whip);
+}
+
+.related-disc :is(.stock-photo, img) {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.related-line a:active .related-disc {
+  scale: 0.96;
+}
+
+.journal-links a {
+  gap: 0.875rem;
+  padding-block: 0.5rem;
+  color: var(--ink);
+  font-weight: 560;
+  text-decoration: none;
+}
+
+.journal-links-media {
+  flex: none;
+  inline-size: 3.75rem;
+  block-size: 3.75rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--paper-sunk);
+}
+
+.journal-links-media :is(.stock-photo, img) {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@media (hover: hover) {
+  .related-line a:hover .related-disc {
+    scale: 1.05;
+  }
+
+  .related-line a:hover .related-name,
+  .journal-links a:hover span:last-child {
+    text-decoration: underline;
+  }
+}
+
+/* A page's picture has a frame of its own: the photo moves inside it, the credit stays under it. */
+.page-hero.stock-figure {
+  box-shadow: none;
+}
+
+.page-hero > picture {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+/* ---------- 9. The footer on a phone: the hours and the guides one tap away ---------- */
+
+.footer-fold {
+  interpolate-size: allow-keywords;
+}
+
+.footer-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 3.5rem;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.footer-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.footer-fold > summary > .footer-title {
+  flex: 1 1 auto;
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 50;
+  font-weight: 500;
+}
+
+.footer-fold > summary > .icon {
+  flex: none;
+  color: var(--ink-on-dark-rose);
+}
+
+.footer-fold > summary > .fold-chevron {
+  color: var(--ink-on-dark-soft);
+}
+
+.footer-fold[open] > summary > .fold-chevron {
+  rotate: 180deg;
+}
+
+.footer-fold::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition:
+    block-size var(--dur-2) var(--ease-soft),
+    content-visibility var(--dur-2) allow-discrete;
+}
+
+.footer-fold[open]::details-content {
+  block-size: auto;
+}
+
+@media (max-width: 59.99rem) {
+  .footer-fold {
+    border-block-start: 1px solid var(--line-dark);
+  }
+
+  .footer-explore .footer-fold {
+    border-block-end: 1px solid var(--line-dark);
+  }
+
+  .footer-fold[open] {
+    padding-block-end: 1rem;
+  }
+
+  /* The fold's own title says it: read, not shown twice. */
+  .footer-fold .hours-compact caption {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .footer-grid {
+    gap: 1.5rem;
+  }
+
+  .footer-hours + .footer-explore {
+    margin-block-start: -1.5rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .related-products ul.rail {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+}
+
+/* A card from 48rem: the picture, the name, the price. The first sentence comes over the picture under the mouse or the
+   keyboard; a touch screen reads it on the product's page, one tap away, as a phone does. */
+@media (min-width: 48rem) {
+  .product-card > .badge {
+    padding-inline: 0.7rem;
+    font-size: 0.8125rem;
+  }
+
+  .product-card-summary {
+    position: absolute;
+    z-index: 1;
+    inset-inline: calc(var(--card-inset) + 0.5rem);
+    /* The picture is as wide as the card's content box (100cqi) and 5/4 as tall (3/4 in a wide card, below). */
+    inset-block-start: calc(var(--card-inset) + 125cqi - 0.5rem);
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.875rem;
+    background: var(--paper-dark);
+    color: var(--ink-on-dark);
+    font-size: 0.875rem;
+    display: block;
+    overflow: visible;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(calc(-100% + 0.75rem));
+    transition:
+      opacity var(--dur-2) var(--ease-soft),
+      transform var(--dur-2) var(--ease-whip);
+  }
+
+  @container card (min-width: 18rem) {
+    .product-card-summary {
+      inset-block-start: calc(var(--card-inset) + 75cqi - 0.5rem);
+    }
+  }
+
+  .product-card:focus-within .product-card-summary {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+
+  @media (hover: hover) {
+    .product-card:hover .product-card-summary {
+      opacity: 1;
+      transform: translateY(-100%);
+    }
+  }
+}
+
+/* The home's questions two by two. */
+@media (min-width: 60rem) {
+  .home .faq {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.75rem 1rem;
+    max-inline-size: none;
+  }
+
+  .home .faq h2 {
+    grid-column: 1 / -1;
+  }
+
+  .home .faq details {
+    margin: 0;
+  }
+}
+
+/* The smallest phones: the price note of the buy bar on two lines, never under the button. */
+@media (max-width: 22.49rem) {
+  .buybar-price {
+    flex: 1 1 0;
+  }
+
+  .buybar-price .price-amount {
+    font-size: 1.25rem;
+  }
+
+  .buybar-price .price-tax {
+    font-size: 0.6875rem;
+    line-height: 1.15;
+    white-space: normal;
+  }
+
+  .buybar-add {
+    padding-inline: 1rem 1.15rem;
+  }
+}
+
+/* A computer has the room: everything open, the titles plain (a summary without a box takes no focus). A browser without
+   ::details-content keeps the real disclosure, which works. */
+@media (min-width: 60rem) {
+  @supports selector(::details-content) {
+    .footer-fold::details-content,
+    .footer-fold[open]::details-content {
+      display: block;
+      content-visibility: visible;
+      block-size: auto;
+      overflow: visible;
+    }
+
+    .footer-fold > summary {
+      display: contents;
+    }
+
+    .footer-fold > summary > .icon,
+    .footer-hours .footer-fold > summary > .footer-title {
+      display: none;
+    }
+
+    .footer-explore .footer-fold > summary > .footer-title {
+      margin-block: 0 var(--space-2);
+    }
+  }
+}
+
+/* ---------- 10. A product: lace under the cake, sizes one can see (site/SizeCake.js) ---------- */
+
+/* The shop's cakes are cut out: each stands on its paper lace. */
+.card-media.has-photo:not(.is-illustration) {
+  background: var(--family-paper, var(--paper-sunk)) url('/brand/doily.svg') 50% 50% / 94% auto no-repeat;
+}
+
+.product-media.has-photo:not(.is-illustration)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  inline-size: 94%;
+  aspect-ratio: 1;
+  background: url('/brand/doily.svg') center / contain no-repeat;
+}
+
+/* No square of its own behind a cut-out picture: it would hide the lace. */
+:is(.card-media, .product-media).has-photo:not(.is-illustration) img,
+.related-products .related-disc > img {
+  background: none;
+}
+
+/* The picture follows the size chosen (LivePrice.js sets --pick): a cake for 6 is smaller than a cake for 12. */
+.product-media.has-photo:not(.is-illustration) img {
+  transform: scale(var(--pick, 1));
+  transform-origin: 50% 62%;
+  transition: transform var(--dur-3) var(--ease-whip);
+}
+
+.size-cake {
+  display: block;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+}
+
+.sc-biscuit {
+  fill: var(--caramel);
+}
+
+.sc-glaze {
+  fill: var(--paper-blush);
+}
+
+.sc-cream {
+  fill: none;
+  stroke: var(--paper-raised);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+
+.sc-cut {
+  fill: none;
+  stroke: var(--caramel);
+  stroke-width: 0.9;
+}
+
+.sc-berry {
+  fill: none;
+  stroke: var(--ink-link);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.size-choice {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.product-add .size-choice {
+  display: block;
+}
+
+.size-choice legend {
+  padding: 0;
+  margin-block-end: 0.5rem;
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+
+.size-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.375rem, 1fr));
+  gap: 0.5rem;
+}
+
+.product-add .size-option {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.1875rem;
+  padding: 0.5rem 0.25rem 0.625rem;
+  border-radius: 1rem;
+  background: var(--paper);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The radio button is the whole card: its border is the choice. */
+.size-option input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  margin: 0;
+  border: 1px solid var(--control-border);
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-soft);
+}
+
+.size-option input:checked {
+  border: 3px solid var(--ink);
+  background: var(--paper-blush);
+}
+
+.size-option input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.size-option > :not(input) {
+  position: relative;
+  pointer-events: none;
+}
+
+.size-option input:checked ~ .size-cake {
+  animation: cv-chosen 0.5s var(--ease-whip);
+}
+
+.size-name b {
+  display: block;
+  font-family: var(--font-display);
+  font-variation-settings: 'SOFT' 50;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.size-servings,
+.size-price {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.size-price {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 22.49rem) {
+  .size-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) {
+  .size-option:hover .size-cake {
+    rotate: 12deg;
+    transition: rotate var(--dur-2) var(--ease-whip);
+  }
+}
+
+/* The table of sizes on a phone: one line per size, its drawing first. */
+@media (max-width: 47.99rem) {
+  table.sizes:not(.sizes-products, .price-table) tbody {
+    gap: 0;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-soft);
+    overflow: hidden;
+  }
+
+  table.sizes:not(.sizes-products, .price-table) tbody tr {
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0;
+    padding: 0.75rem 1rem 0.75rem 4.5rem;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  table.sizes:not(.sizes-products, .price-table) tbody tr + tr {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .sizes-head > .size-cake {
+    position: absolute;
+    inset-block-start: calc(50% - 1.375rem);
+    inset-inline-start: 0.875rem;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+  }
+
+  table.sizes:not(.sizes-products, .price-table) .sizes-head {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+
+  table.sizes:not(.sizes-products, .price-table) .sizes-price-cell {
+    grid-area: 1 / 3 / 4 / 4;
+    align-self: center;
+    padding-inline-start: 1rem;
+  }
+
+  table.sizes:not(.sizes-products, .price-table) .sizes-detail,
+  table.sizes:not(.sizes-products, .price-table) .sizes-detail:first-of-type {
+    display: block;
+    grid-column: 1 / 3;
+    grid-row: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 0.875rem;
+    text-align: start;
+    white-space: normal;
+    color: var(--ink-soft);
+  }
+
+  table.sizes:not(.sizes-products, .price-table) .sizes-detail::before {
+    content: none;
+  }
+
+  table.sizes:not(.sizes-products, .price-table) [data-unit]::after {
+    content: ' ' attr(data-unit);
+    content: ' ' attr(data-unit) / '';
+  }
+
+  /* « 6 personnes » says its servings: the cell is read, not shown twice. */
+  table.sizes:not(.sizes-products, .price-table) :is(.sizes-none, .sizes-said) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.product-sizes .fold {
+  margin: 0;
+}
+
+.product-sizes .fold-summary h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+}
+
+.product-sizes .fold > .table-scroll {
+  margin-block-start: 0.75rem;
+}
+
+/* « À goûter aussi »: the shop's cakes on their lace. */
+.related-products .related-disc {
+  background: var(--paper-sunk) url('/brand/doily.svg') center / 100% no-repeat;
+}
+
+.related-products .related-disc img {
+  object-fit: contain;
+}
+
+.related-products .related-disc .stock-photo img {
+  object-fit: cover;
+}
+
+/* ---------- 11. From 48rem ---------- */
+
+@media (min-width: 48rem) {
+  .answer[data-clamp] {
+    --clamp-height: 3lh;
+  }
+
+  .qa[data-clamp]:not(.fold-row) {
+    --clamp-height: calc(2lh * 1.04);
+  }
+
+  .home-questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.75rem 1rem;
+  }
+
+  .home .home-questions .qa.fold-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+  }
+
+  .home .home-questions .qa.fold-row > h2 {
+    grid-area: 1 / 1;
+    position: static;
+    align-self: center;
+    font-size: 1.125rem;
+  }
+
+  .home .home-questions .qa.fold-row > .clamp-body {
+    grid-area: 2 / 1;
+  }
+
+  .home .home-questions .qa.fold-row > .read-more {
+    grid-area: 1 / 1;
+  }
+
+  .fold-row > h2 {
+    min-block-size: 4.25rem;
+    padding-inline-start: 1rem;
+  }
+
+  .fold-row > .clamp-body {
+    padding-inline: 1.25rem;
+  }
+
+  /* The first line of a long question stays level with its drawing. */
+  .qa:not(.fold-row) h2 > .qa-icon {
+    align-self: start;
+  }
+
+  .turntable-head {
+    align-items: baseline;
+  }
+
+  .related-line ul.rail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-block-start: var(--space-2);
+  }
+
+  .related-line li {
+    inline-size: 9rem;
+  }
+
+  /* Eight products: two rows of four, or one row where there is room. */
+  .related-products ul.rail {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    inline-size: 100%;
+  }
+
+  .related-products li {
+    inline-size: auto;
+  }
+
+  .related-disc {
+    inline-size: 7rem;
+    block-size: 7rem;
+  }
+
+  .home-journal .post-cards.is-compact {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .journal-links ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 0.5rem 1.5rem;
+    max-inline-size: none;
+  }
+
+  .journal-links li + li {
+    border: 0;
+  }
+
+  .cake-band-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-areas:
+      'head scene'
+      'steps scene'
+      'cta scene';
+    align-items: center;
+  }
+
+  .cake-build {
+    max-block-size: 34rem;
+  }
+
+  .cake-scene {
+    max-inline-size: 26rem;
+  }
+
+  .cake-scene .cake-band-photo {
+    inline-size: 8rem;
+  }
+
+  .step-text strong {
+    font-size: var(--step-1);
+  }
+
+  .sizes-head > .size-cake {
+    display: inline-block;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin-inline-end: 0.75rem;
+    vertical-align: middle;
+  }
+
+  .step-text span {
+    font-size: 0.9375rem;
+  }
+
+  .cake-steps {
+    gap: 1rem;
+  }
+}
+
+/* ---------- 12. Scroll effects (with those of motion.css, section 5) ----------
+   The same rules: translate, scale and rotate (transform on a photo that already lands), driven by the scroll itself, on
+   the compositor where the browser can. What carries words only moves; it never fades. */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* The counter slides along as the page goes by, each pastry sways a little on its way. */
+    .counter {
+      view-timeline: --counter block;
+    }
+
+    .counter-track {
+      animation: cv-parade linear both;
+      animation-timeline: --counter;
+    }
+
+    .counter-piece {
+      animation: cv-nod linear both;
+      animation-timeline: --counter;
+    }
+
+    .counter-piece:nth-child(even) {
+      animation-direction: reverse;
+    }
+
+    /* The cream is piped as the title comes in; the drawings roll to their place. */
+    :is(.section-title, .home-head, .faq h2)::before {
+      animation: cv-cream linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 42%;
+    }
+
+    .qa-icon {
+      animation: cv-roll linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 26%;
+    }
+
+    .faq details {
+      animation: cv-from-side linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    .faq details:nth-of-type(even) {
+      --side: 16px;
+    }
+
+    /* The dome lifts. */
+    .cloche-dome {
+      animation: cv-lift linear both;
+      animation-timeline: view();
+      animation-range: cover 28% cover 52%;
+    }
+
+    /* Photos slide behind their frame, like a window one walks past. */
+    .service-bg img,
+    .page-hero > picture img {
+      animation: cv-window linear both;
+      animation-timeline: view();
+    }
+
+    /* The lace under the cake turns as the page goes by. */
+    .product-media.has-photo:not(.is-illustration)::before {
+      animation: cv-turn-lace linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 110vh;
+    }
+
+    .home-journal .post-card-media img {
+      animation:
+        cv-land linear both,
+        cv-window linear both;
+      animation-timeline: view(), view();
+      animation-range:
+        entry 0% cover 38%,
+        cover 0% cover 100%;
+    }
+
+    /* The week goes up day by day. */
+    .week {
+      view-timeline: --week block;
+    }
+
+    .week-fill {
+      animation: cv-grow linear both;
+      animation-timeline: --week;
+      animation-range: entry calc(20% + var(--i) * 12%) cover calc(26% + var(--i) * 3%);
+    }
+
+    /* Round pictures roll in. */
+    .related-disc {
+      animation: cv-coin linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+
+    .journal-links-media {
+      animation: cv-coin linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+
+    /* The vanilla flower of a page's head turns with the page, the footer's chocolate wave rolls. */
+    .page-head-ornament {
+      animation: cv-flower linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 90vh;
+    }
+
+    .site-footer {
+      overflow-x: clip;
+    }
+
+    .footer-edge {
+      animation: cv-wave linear both;
+      animation-timeline: view();
+    }
+
+    /* A cherry rolls along the ribbon under the header (motion.css, cv-read) as the page is read. */
+    .site-header::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset-block-end: -5px;
+      inset-inline-start: -14px;
+      inline-size: 14px;
+      block-size: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 34% 30%, #fff 0 12%, transparent 14%), var(--ink-link);
+      pointer-events: none;
+      animation: cv-cherry linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    /* Le gâteau qui se monte: the band is taller than the screen, its content stays in view and the cake goes up while
+       the band goes by. Each piece has its moment (--a → --b, CakeBuild.js). On a low screen nothing waits: the cake
+       goes up while it crosses the screen. */
+    .cake-band {
+      view-timeline: --story block;
+    }
+
+    .cake-scene {
+      view-timeline: --scene block;
+    }
+
+    .cb-fall,
+    .cb-drip,
+    .cb-flame,
+    .cake-scene .cake-band-photo {
+      animation: cv-set linear both;
+      animation-timeline: --scene;
+      animation-range: cover calc(12% + var(--a) * 48%) cover calc(12% + var(--b) * 48%);
+    }
+
+    .cb-drip {
+      animation-name: cv-drip;
+    }
+
+    .cb-flame {
+      animation-name: cv-light;
+    }
+
+    .cake-scene .cake-band-photo {
+      --a: 0.88;
+      --b: 1;
+      animation-name: cv-polaroid;
+    }
+
+    .cake-steps li + li::before {
+      animation: cv-thread linear both;
+      animation-timeline: --story;
+      animation-range: contain calc(var(--step) * 33% - 20%) contain calc(var(--step) * 33%);
+    }
+
+    @media (min-height: 700px) {
+      .cake-band {
+        min-block-size: 175svh;
+      }
+
+      .cake-band-grid {
+        position: sticky;
+        inset-block-start: calc(var(--header-height) + 0.75rem);
+      }
+
+      .cb-fall,
+      .cb-drip,
+      .cb-flame,
+      .cake-scene .cake-band-photo {
+        animation-timeline: --story;
+        animation-range: contain calc(var(--a) * 100%) contain calc(var(--b) * 100%);
+      }
+    }
+
+    .cake-band::after {
+      animation: cv-run linear both;
+      animation-timeline: --story;
+      animation-range: exit 0% exit 38%;
+    }
+
+    /* Swipe rails: the cards are dealt as the section comes in, then the one in the middle is the biggest. */
+    @media (max-width: 47.99rem) {
+      .start {
+        view-timeline: --start block;
+      }
+
+      html.motion-ready .category-cards.rail > li[data-reveal] {
+        animation:
+          cv-rail linear both,
+          cv-deal linear both;
+        animation-timeline: view(inline), --start;
+        animation-range:
+          normal,
+          entry calc(var(--i, 0) * 10%) cover calc(34% + var(--i, 0) * 6%);
+      }
+    }
+
+    /* « Lire la suite » unfolds (opening only: the measure of FoldScript.js reads the closed box at once). */
+    @supports (interpolate-size: allow-keywords) {
+      html.js [data-clamp][data-open]:has(> .read-more[aria-expanded='true']) > .clamp-body {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        animation: cv-unfold var(--dur-3) var(--ease-whip);
+      }
+    }
+  }
+}
+
+@keyframes cv-turn-lace {
+  to {
+    rotate: 90deg;
+  }
+}
+
+@keyframes cv-parade {
+  to {
+    translate: calc(100vw - 100%) 0;
+  }
+}
+
+@keyframes cv-nod {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  20% {
+    rotate: 5deg;
+  }
+  40% {
+    rotate: -5deg;
+  }
+  60% {
+    rotate: 5deg;
+  }
+  80% {
+    rotate: -5deg;
+  }
+}
+
+@keyframes cv-cream {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes cv-roll {
+  from {
+    rotate: -160deg;
+    scale: 0.5;
+  }
+}
+
+@keyframes cv-from-side {
+  from {
+    translate: var(--side, -16px) 0;
+  }
+}
+
+@keyframes cv-lift {
+  to {
+    translate: 6px -14px;
+    rotate: 26deg;
+  }
+}
+
+@keyframes cv-window {
+  from {
+    transform: translateY(-6%) scale(1.14);
+  }
+  to {
+    transform: translateY(6%) scale(1.14);
+  }
+}
+
+@keyframes cv-grow {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes cv-coin {
+  from {
+    scale: 0.6;
+    rotate: -40deg;
+  }
+}
+
+@keyframes cv-flower {
+  to {
+    rotate: 38deg;
+  }
+}
+
+@keyframes cv-wave {
+  from {
+    transform: translateX(-7%) scaleX(1.16);
+  }
+  to {
+    transform: translateX(7%) scaleX(1.16);
+  }
+}
+
+@keyframes cv-cherry {
+  to {
+    translate: 100vw 0;
+    rotate: 1080deg;
+  }
+}
+
+@keyframes cv-set {
+  0% {
+    translate: 0 -110px;
+    scale: 0.9 1.06;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  78% {
+    translate: 0 0;
+    scale: 1.05 0.9;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1 1;
+  }
+}
+
+@keyframes cv-drip {
+  0% {
+    scale: 1 0;
+  }
+}
+
+@keyframes cv-light {
+  0% {
+    scale: 0;
+  }
+  70% {
+    scale: 1.25;
+  }
+}
+
+@keyframes cv-polaroid {
+  0% {
+    scale: 0;
+    rotate: -40deg;
+  }
+  70% {
+    scale: 1.12;
+  }
+}
+
+@keyframes cv-thread {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes cv-run {
+  from {
+    scale: 1 0.12;
+  }
+}
+
+@keyframes cv-deal {
+  from {
+    translate: 60vw 0;
+    rotate: 9deg;
+  }
+}
+
+@keyframes cv-unfold {
+  from {
+    block-size: var(--clamp-height, 3lh);
+    padding-block: 0;
+  }
+  to {
+    block-size: auto;
+  }
+}
+
+@keyframes cv-chosen {
+  40% {
+    scale: 1.16;
+    rotate: 20deg;
+  }
+}

@@ -16,7 +16,8 @@
   max-inline-size: var(--measure);
 }
 
-/* The answer block (first paragraph of the page), never folded: on phones a light lead on a thin caramel rule, 15 px so
+/* The answer block (first paragraph of the page), folded after two lines under « Lire la suite » except on legal pages
+   and Journal posts (Contract.js, visual.css): on phones a light lead on a thin caramel rule, 15 px so
    that its 40 to 60 words take six or seven lines, not ten; from 48rem the raised card with its thick caramel edge. */
 
 .answer {

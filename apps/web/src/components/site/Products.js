@@ -8,7 +8,8 @@ import { Fact } from './Fact'
 import { Icon } from './Icon'
 import { StockPhoto } from './StockPhoto'
 import { productPhotoKey } from '@/lib/photos'
-import { sizeText, portionsText, priceText, perPortionText, fromPriceCents, leadTimeText, offerBadge, onMenu, seasonLine, atCounter, servings, servingsCount, firstSentence } from './offer'
+import { sizeText, portionsText, priceText, perPortionText, fromPriceCents, leadTimeText, offerBadge, onMenu, seasonLine, atCounter, servings, servingsCount, mostServings, firstSentence } from './offer'
+import { SizeCake } from './SizeCake'
 import { catalogueCopy } from '../catalogue/copy'
 import { AddPlus, pricedVariants } from '../catalogue/AddToBox'
 import { Fold } from '../catalogue/Fold'
@@ -226,9 +227,9 @@ export async function ProductGrid({ products: all, locale, showPlanned, level, l
 }
 
 // Sizes table (08 P2): the quotable fact. Price per serving only when both numbers exist.
-// On a phone (catalogue.css) one product's sizes become small cards: the first cell is the title, the price sits
-// beside it and the other cells show their column name (data-label). Several products (showProduct: calculator)
-// become one compact row per size, the numbers followed by their unit (data-unit, shown for the eye only).
+// One product: each size starts with its drawing (SizeCake.js). On a phone (visual.css) a size is one line, its price at the
+// end, its servings and the price of one under it in small type. Several products (showProduct: calculator) become one
+// compact row per size too (catalogue.css). The numbers are followed by their unit (data-unit, shown for the eye only).
 // The explicit table roles keep it a table for screen readers once the stylesheet changes how the rows are displayed.
 // The caption is the one line about the prices (PriceNote's words), never a note on each row, and never the heading
 // again: the section's h2 already asks « Quels formats et à quel prix? ».
@@ -241,7 +242,8 @@ export function SizesTable({ variants = [], locale, showProduct, rows, product: 
   const counts = ({ variant, product }) => servingsCount(variant, product)
   const anyPortions = list.some(counts)
   const anyPerPortion = list.some((row) => counts(row) && perPortionText(row.variant, locale))
-  const portionsUnit = (n) => (showProduct && n ? (n === '1' ? k.portionUnit : s.portions) : undefined)
+  const portionsUnit = (n) => (n ? (n === '1' ? k.portionUnit : s.portions) : undefined)
+  const most = mostServings(variants)
   // Focusable scroll region: a keyboard user can scroll a wide table on a phone (WCAG 2.1.1).
   return (
     <div className="table-scroll sizes-scroll" role="region" aria-label={o.pricesCaption} tabIndex={0}>
@@ -278,6 +280,8 @@ export function SizesTable({ variants = [], locale, showProduct, rows, product: 
             const counted = servingsCount(variant, product)
             const portions = counted ? portionsText(variant, locale) : null
             const perPortion = counted ? perPortionText(variant, locale) : null
+            // « 6 personnes » already says 6 portions (a phone's row shows it once).
+            const said = Boolean(portions) && new RegExp(`^${portions}\\s+(personne|people|guest|persona)`, 'i').test(variant.label || '')
             return (
               <tr key={`${product?.id || ''}-${variant.id || i}`} role="row">
                 {showProduct && (
@@ -286,10 +290,11 @@ export function SizesTable({ variants = [], locale, showProduct, rows, product: 
                   </td>
                 )}
                 <th scope="row" role="rowheader" className={showProduct ? 'sizes-detail' : 'sizes-head'} data-label={o.size}>
+                  {!showProduct && counted && <SizeCake variant={variant} most={most} />}
                   {sizeText(variant, locale) || <Fact value={null} label="nom du format" />}
                 </th>
                 {anyPortions && (
-                  <td role="cell" className="sizes-detail" data-label={o.portions} data-unit={portionsUnit(portions)}>
+                  <td role="cell" className={said ? 'sizes-detail sizes-said' : 'sizes-detail'} data-label={o.portions} data-unit={portionsUnit(portions)}>
                     {portions || (!counted || product?.priceOnRequest ? '—' : <Fact value={null} label="portions" />)}
                   </td>
                 )}
@@ -303,7 +308,7 @@ export function SizesTable({ variants = [], locale, showProduct, rows, product: 
                   )}
                 </td>
                 {anyPerPortion && (
-                  <td role="cell" className={perPortion ? 'sizes-num sizes-detail' : 'sizes-num sizes-detail sizes-none'} data-label={o.perPortion} data-unit={showProduct && perPortion ? o.each.replace(/ /g, ' ') : undefined}>
+                  <td role="cell" className={perPortion ? 'sizes-num sizes-detail' : 'sizes-num sizes-detail sizes-none'} data-label={o.perPortion} data-unit={perPortion ? o.each.replace(/ /g, ' ') : undefined}>
                     {perPortion || '—'}
                   </td>
                 )}

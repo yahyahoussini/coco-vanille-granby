@@ -10,6 +10,7 @@ import '@/styles/journal.css'
 import '@/styles/home.css'
 import '@/styles/catalogue.css'
 import '@/styles/motion.css'
+import '@/styles/visual.css'
 
 // Icons: the round logo (public/brand), one favicon link for Google and the tabs (audit: favicon link).
 export const metadata = {

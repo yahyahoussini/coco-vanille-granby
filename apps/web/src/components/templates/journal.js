@@ -23,8 +23,8 @@ export const ownHeroOf = (post) => (post?.hero && typeof post.hero === 'object' 
 const photoKeyOf = (post) => (photoKnown(post?.photo) ? post.photo : 'hero')
 
 // One post in a list: its picture, category, title (the post's own h1, never « Lire la suite »), description and date.
-// `compact` (the home page): a row with a small picture and the first words of the description; the whole row links
-// to the post, where the rest is. Same HTML on every screen, journal.css lays it out.
+// `compact` (the home page, « À lire dans le journal »): a picture and the title; the whole card links to the post, where
+// the rest is. Same HTML on every screen, journal.css lays it out.
 export function PostCard({ post, locale, compact = false }) {
   const href = postPath(post, locale)
   if (!href) return null
@@ -47,7 +47,7 @@ export function PostCard({ post, locale, compact = false }) {
               <Unbroken text={post.h1} />
             </Link>
           </Heading>
-          {post.description && <p className="post-card-text">{post.description}</p>}
+          {!compact && post.description && <p className="post-card-text">{post.description}</p>}
           <time className="post-card-date" dateTime={isoWithOffset(post.publishedAt)}>
             {longDate(post.publishedAt, locale)}
           </time>

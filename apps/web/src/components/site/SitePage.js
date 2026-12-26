@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import { PAGES, resolvePath, pathFor, isIndexable, SITE_ORIGIN, LOCALES, HTML_LANG, localeEnabled, pageByKey } from '@/lib/routes'
-import { getBusiness, getShop, getPageDoc, getProductBySlugs, getOfferStates, getServed, getServedPosts, getPostBySlug, payloadClient } from '@/lib/data'
+import { getBusiness, getShop, getPageDoc, getProducts, getProductBySlugs, getOfferStates, getServed, getServedPosts, getPostBySlug, payloadClient } from '@/lib/data'
 import { containsMarker, publishGuard } from '@/lib/facts'
 import { readyCopy, servedAlternates, productServed, productReady } from '@/lib/publish'
 import { journalRoute, paginate, postAlternates, isoWithOffset, dateModifiedOf, CATEGORY_LABELS, PAGE_SIZE } from '@/lib/journal'
@@ -18,7 +18,8 @@ import { ogPath } from './og-path'
 import { closureNotice } from '@/lib/studio/closure'
 import { Q } from '@/lib/ordering/paths'
 import { upcomingSpecialDays } from './hours'
-import { RelatedPages } from './Related'
+import { RelatedPages, RelatedProducts } from './Related'
+import { nextProducts } from './offer'
 import { JournalLinks } from './JournalLinks'
 import { ownHeroOf } from '../templates/journal'
 import { notFoundMetadata } from './NotFoundPage'
@@ -245,6 +246,7 @@ export async function SitePage({ locale, segments = [], query }) {
       ? blogPostingNode({ url, post, locale, business, published, modified, section: CATEGORY_LABELS[locale]?.[post.category], ownImageUrl: ownHeroOf(post) ? mediaUrl(post.hero, 'hero') : null })
       : null,
   ]
+  const siblings = hit.kind === 'product' ? nextProducts(hit.product, await getProducts({ locale, productionCategory: hit.product.productionCategory })) : []
   const extra = Template.schema ? await Template.schema({ ...props, url }) : []
   // « À lire dans le journal » under a page that posts are about (not the home page, the index, legal or utility pages).
   const journalLinks = hit.kind === 'page' && !['home', 'journal'].includes(hit.page.key) && hit.page.template !== 'legal' && hit.page.status !== 'utility'
@@ -268,6 +270,7 @@ export async function SitePage({ locale, segments = [], query }) {
         </div>
         <Template {...props} />
         {hit.kind !== 'post' && <RelatedPages pageKey={pageKey} locale={locale} served={served[locale]} />}
+        {siblings.length > 0 && <RelatedProducts products={siblings} locale={locale} />}
         {journalLinks && <JournalLinks pageKey={pageKey} locale={locale} posts={posts[locale] || []} />}
       </main>
       <Footer business={business} shop={shop} locale={locale} served={served} chat={chat} />

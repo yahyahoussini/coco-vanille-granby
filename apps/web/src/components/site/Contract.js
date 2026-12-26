@@ -3,6 +3,7 @@ import { t, longDate, signature } from '@/lib/i18n'
 import { Fold } from '../catalogue/Fold'
 import { Icon } from './Icon'
 import { ReadMore } from './ReadMore'
+import { questionIcon } from './question-icon'
 
 // The page contract blocks (v1 §7; rank-first references/02-page-contract.md).
 
@@ -48,19 +49,37 @@ export function Typeset({ text }) {
   return parts.map((part, i) => (i % 2 ? <span key={i} className="nowrap">{part}</span> : part))
 }
 
-// 40–60 words: brand + service + place + one dated number.
-export function AnswerBlock({ text }) {
+// 40–60 words: brand + service + place + one dated number. `fold`: its first two lines, the rest under « Lire la
+// suite » (the owner's « less words, more visual, until the reader wants to read », 2026-12-26); it stays the first
+// paragraph of <main>, whole in the HTML. A Journal post, a legal page and an allergy page pass no `fold`: they are read.
+export function AnswerBlock({ text, fold = false, locale }) {
   if (!text) return null
+  if (!fold || wordCount([text]) < FOLD_MIN_WORDS) {
+    return (
+      <p className="answer">
+        <Typeset text={text} />
+      </p>
+    )
+  }
   return (
-    <p className="answer">
-      <Typeset text={text} />
-    </p>
+    <div className="answer" data-clamp="">
+      <p className="clamp-body">
+        <Typeset text={text} />
+      </p>
+      <ReadMore locale={locale} />
+    </div>
   )
 }
 
+// The round drawing beside a question, chosen by its subject (question-icon.js): decoration, the words say it all.
+const QuestionIcon = ({ text }) => (
+  <span className="qa-icon" aria-hidden="true">
+    <Icon name={questionIcon(text)} size={20} />
+  </span>
+)
+
 // Five dated facts, brand named in each line (v1 §7): extractable as they stand.
-// `fold`: the title stays in view, the list folds after its first lines. The home does not ask for it: it folds its
-// whole card itself (home.js .intro-facts), and a clamp never goes inside a clamp.
+// `fold`: the title stays in view as one row (icon, title, chevron: visual.css .fold-row), the list one tap away.
 export function KeyFacts({ items, locale, title, fold = false }) {
   const list = (items || []).filter(Boolean)
   if (!list.length) return null
@@ -72,12 +91,19 @@ export function KeyFacts({ items, locale, title, fold = false }) {
     </ul>
   )
   return (
-    <aside className="key-facts" aria-labelledby="key-facts-title" data-clamp={fold ? '' : undefined}>
-      <h2 id="key-facts-title">{title || t(locale).keyFacts}</h2>
+    <aside className={fold ? 'key-facts fold-row' : 'key-facts'} aria-labelledby="key-facts-title" data-clamp={fold ? '' : undefined}>
+      <h2 id="key-facts-title">
+        {fold && (
+          <span className="qa-icon" aria-hidden="true">
+            <Icon name="heart" size={20} />
+          </span>
+        )}
+        {fold ? <span>{title || t(locale).keyFacts}</span> : title || t(locale).keyFacts}
+      </h2>
       {fold ? (
         <>
           <div className="clamp-body">{facts}</div>
-          <ReadMore locale={locale} />
+          <ReadMore locale={locale} describedBy="key-facts-title" />
         </>
       ) : (
         facts
@@ -96,7 +122,8 @@ const wordCount = (texts) => texts.filter(Boolean).join(' ').split(/\s+/).filter
 // A section shows its h2 and its first lines, the rest under « Lire la suite », at every width. The text stays in the
 // HTML and stays rendered, in the same order. A slot stays out of the fold, fully in view. Without JavaScript, and on
 // paper, nothing folds; legal pages (`folds` false) never fold: a clipped clause would read as a hidden condition.
-export function Sections({ sections, slot, locale, folds = true }) {
+// `rows` (the home): each question is one row with its drawing and a chevron, the whole answer one tap away.
+export function Sections({ sections, slot, locale, folds = true, rows = false }) {
   const list = sections || []
   const at = slot ? Math.min(slot.after ?? 0, list.length - 1) : -1
   if (slot && !list.length) return slot.node
@@ -125,15 +152,21 @@ export function Sections({ sections, slot, locale, folds = true }) {
       </>
     )
     const fold = folds && wordCount([s.answer, ...paragraphs, ...items.map((li) => li.item)]) >= FOLD_MIN_WORDS
+    const row = rows && fold
+    const id = row ? `question-${i + 1}` : undefined
     return (
-      <section key={i} className="qa" data-clamp={fold ? '' : undefined}>
-        <h2>
-          <Unbroken text={s.heading} />
+      <section key={i} className={row ? 'qa fold-row' : 'qa'} data-clamp={fold ? '' : undefined}>
+        <h2 id={id}>
+          {folds && <QuestionIcon text={s.heading} />}
+          {/* One flex item beside the drawing: the nowrap spans of Unbroken would each become one. */}
+          <span>
+            <Unbroken text={s.heading} />
+          </span>
         </h2>
         {fold ? (
           <>
             <div className="clamp-body">{text}</div>
-            <ReadMore locale={locale} />
+            <ReadMore locale={locale} describedBy={id} />
           </>
         ) : (
           text
@@ -154,6 +187,7 @@ export function Faq({ items, locale }) {
         <details key={i}>
           {/* One flex item: the nowrap spans of Unbroken would each become a column of the row. */}
           <summary>
+            <QuestionIcon text={f.question} />
             <span>
               <Unbroken text={f.question} />
             </span>

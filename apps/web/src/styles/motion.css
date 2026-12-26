@@ -224,7 +224,8 @@ html.cv-enter body::after {
    (animation-timeline: view(inline); Chrome 115, Safari 26, Firefox 159). Older browsers keep a plain swipe rail. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .turntable-item {
+    /* Two classes: the display is a .rail too, and the rail's own effect (section 5, .rail > li) must not replace its turn. */
+    .turntable-rail > .turntable-item {
       animation: cv-turn linear both;
       animation-timeline: view(inline);
     }
@@ -233,15 +234,12 @@ html.cv-enter body::after {
 @keyframes cv-turn {
   0% {
     transform: rotateY(48deg) translateZ(-160px) scale(0.82);
-    opacity: 0.45;
   }
   50% {
     transform: none;
-    opacity: 1;
   }
   100% {
     transform: rotateY(-48deg) translateZ(-160px) scale(0.82);
-    opacity: 0.45;
   }
 }
 
@@ -1353,7 +1351,7 @@ html.cv-enter body::after {
   html.cv-enter body::after {
     display: none;
   }
-  .turntable-item,
+  .turntable-rail > .turntable-item,
   .flavour,
   .flavour-bob,
   .hero h1,

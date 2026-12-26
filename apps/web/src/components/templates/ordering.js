@@ -43,7 +43,7 @@ async function OrderTemplate({ locale, business, shop, doc }) {
   return (
     <article className="wrap page ordering order">
       <h1><Unbroken text={doc?.h1 || orderingCopy(locale).request.title} /></h1>
-      <AnswerBlock text={doc?.answer} />
+      <AnswerBlock text={doc?.answer} fold locale={locale} />
       {/* The two reasons to be on this page, one tap from the top: both lists are long. */}
       <p className="order-jump">
         {enabled && (

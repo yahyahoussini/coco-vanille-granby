@@ -8,6 +8,13 @@ const positive = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0
 // Guests a size can feed: the top of the owner's range (« 12 à 16 portions » feeds 16), or the single number given.
 export const servings = (v = {}) => (positive(v.portionsMax) ? v.portionsMax : positive(v.portionsMin) ? v.portionsMin : null)
 
+// How big a size is drawn (SizeCake.js), beside the biggest one: its surface follows its servings. 1, down to 0.5.
+export const mostServings = (variants = []) => Math.max(0, ...variants.map((v) => servings(v) || 0))
+export function sizeScale(v, most) {
+  const n = servings(v)
+  return n && most ? Math.min(1, Math.max(0.5, Math.sqrt(n / most))) : 1
+}
+
 export function portionsText(v = {}, locale = 'fr') {
   const min = positive(v.portionsMin) ? v.portionsMin : null
   const max = positive(v.portionsMax) ? v.portionsMax : null
@@ -56,6 +63,13 @@ export function perPortionText(v = {}, locale = 'fr') {
 export function firstSentence(text = '') {
   const match = /^.*?\.(?=\s+\p{Lu})/su.exec(text)
   return match ? match[0] : text
+}
+
+// The products that follow this one in its family's list, then the first ones: every product is reached from its neighbours,
+// not only from the list.
+export function nextProducts(product, list = [], n = 8) {
+  const at = list.findIndex((p) => p.id === product?.id)
+  return (at < 0 ? list : [...list.slice(at + 1), ...list.slice(0, at)]).slice(0, n)
 }
 
 export function fromPriceCents(product = {}) {

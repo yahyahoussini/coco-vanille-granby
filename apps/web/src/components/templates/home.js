@@ -7,7 +7,6 @@ import { OpenNow } from '../site/OpenNow'
 import { AnswerBlock, KeyFacts, Sections, Faq, ConversionBand, MetaLine, Unbroken } from '../site/Contract'
 import { ProductGrid, Photo } from '../site/Products'
 import { seasonLine } from '../site/offer'
-import { ReadMore } from '../site/ReadMore'
 import { hoursSummary, pillSchedule } from '../site/hours'
 import { vitrinePhotoOf } from '@/lib/studio/vitrine'
 import { localParts } from '@/lib/studio/time'
@@ -20,13 +19,19 @@ import { categoryHref, pageHref, orderAction, googleMapsUrl, mapsAction, phoneAc
 import { PostCard } from './journal'
 import { HeroBlobs, HeroFlavours } from '../site/HeroFlavours'
 import { CakeTurntable } from '../site/CakeTurntable'
+import { Counter } from '../site/Counter'
+import { CakeBuild } from '../site/CakeBuild'
+import { WeekStrip } from '../site/WeekStrip'
+import { Cloche } from '../site/Cloche'
 
 // The picture behind each card of « Ce que vous trouverez chez nous », by the card's icon (lib/i18n.js home.services).
 const SERVICE_PHOTO = { croissant: 'viennoiseries', cake: 'gateaux', coffee: 'cafe', palette: 'peinture' }
 
-// The home page template (registry key « home »): the logo stage, answer, « en bref », services, vitrine du jour,
-// categories, cakes, hours and visit, the newest Journal posts, Q&A, FAQ. Styles: src/styles/home.css (the post cards:
-// journal.css). Every word stays in the HTML in reading order; what a phone folds has a visible control.
+// The home page template (registry key « home »): the logo stage, the counter of drawn pastries, answer, « en bref »,
+// services, vitrine du jour, categories, the turning display, the cake that builds itself, hours and visit, the newest
+// Journal posts, Q&A, FAQ. Pictures first, the words one tap away (the owner, 2026-12-26). Styles: src/styles/home.css and
+// visual.css (the post cards: journal.css). Every word stays in the HTML in reading order; what a phone folds has a
+// visible control.
 
 // The short link beside a section title (UI words only, no business fact).
 const HEAD_LINK = { fr: 'Voir la carte', en: 'See the menu', es: 'Ver la carta' }
@@ -225,12 +230,13 @@ export async function HomeTemplate(props) {
           </div>
         </div>
       </header>
+      <Counter />
 
       <div className="wrap">
         <section className="home-intro" aria-label={h.brief}>
           {/* The answer never waits for a scroll: no data-reveal here, it is never at opacity 0. */}
           <div className="intro-answer">
-            <AnswerBlock text={doc?.answer} />
+            <AnswerBlock text={doc?.answer} fold locale={locale} />
             {rating && (
               <p className="rating-strip" data-fact="google.rating">
                 <span className="rating-star" aria-hidden="true">★ </span>
@@ -244,14 +250,8 @@ export async function HomeTemplate(props) {
               </p>
             )}
           </div>
-          {/* The title and two lines at every width, then « Lire la suite »; every fact stays in the HTML (and shows without
-              JS). The card folds here, not in KeyFacts: a clamp never goes inside a clamp. */}
-          <div className="intro-facts" data-clamp="">
-            <div className="clamp-body">
-              <KeyFacts items={briefItems(props)} locale={locale} title={h.brief} />
-            </div>
-            <ReadMore locale={locale} />
-          </div>
+          {/* One row, its facts one tap away; every fact stays in the HTML (and shows without JS). */}
+          <KeyFacts items={briefItems(props)} locale={locale} title={h.brief} fold />
         </section>
 
         <section className="services" aria-labelledby="home-services">
@@ -305,16 +305,29 @@ export async function HomeTemplate(props) {
               </p>
             )
           ) : (
-            // No vitrine today: one line and its link. A stock photo here read as an unfinished page.
-            <p className="vitrine-empty">
-              {h.vitrineEmptyLine}{' '}
+            // No vitrine today: a drawn dome, one line and its link. A stock photo here read as an unfinished page.
+            <div className="vitrine-empty card">
+              <Cloche />
+              <p>
+                {business?.phone ? (
+                  <>
+                    {h.vitrineAsk}{' '}
+                    <a href={`tel:${business.phone}`} data-event="phone_click" className="nowrap">
+                      {business.phoneDisplay || business.phone}
+                    </a>
+                    .
+                  </>
+                ) : (
+                  h.vitrineEmpty
+                )}
+              </p>
               {menuHref && (
                 <Link href={menuHref} className="link-arrow">
                   {h.seeMenu}
                   <Icon name="arrow" size={18} />
                 </Link>
               )}
-            </p>
+            </div>
           )}
         </section>
 
@@ -359,8 +372,9 @@ export async function HomeTemplate(props) {
       {request && (
         <section className="cake-band" aria-labelledby="home-cakes">
           <Ornament name="palm" className="cake-band-palm" />
-          {/* Read in order: the title, the three steps, the action, then the photo. The photo sits beside the title on
-              phones and beside the whole band from 48rem; from 60rem the steps make one numbered row (home.css). */}
+          {/* Read in order: the title, the three steps, the action, then the pictures. On screen the drawn cake stands in the
+              middle and goes up as the page scrolls, step by step; the real photo is pinned beside it at the end
+              (visual.css « Le gâteau qui se monte »). */}
           <div className="wrap cake-band-grid">
             <div className="cake-band-head" data-reveal="">
               <span className="eyebrow">{h.cakeEyebrow}</span>
@@ -368,9 +382,13 @@ export async function HomeTemplate(props) {
             </div>
             <ol className="cake-steps" data-reveal-stagger="">
               {h.cakeSteps.map((step, i) => (
-                <li key={step} data-reveal="">
-                  <span className="step-num" aria-hidden="true">{i + 1}</span>
-                  <span>{frenchSpaces(step)}</span>
+                <li key={step.title} data-reveal="" style={{ '--step': i }}>
+                  <span className="step-num" aria-hidden="true">
+                    <Icon name={step.icon} size={20} />
+                  </span>
+                  <span className="step-text">
+                    <strong>{step.title}</strong> <span>{frenchSpaces(step.text)}</span>
+                  </span>
                 </li>
               ))}
             </ol>
@@ -381,7 +399,10 @@ export async function HomeTemplate(props) {
                 <Icon name="arrow" size={20} className="icon-arrow" />
               </a>
             </div>
-            {PHOTOS['gateau-fete'] && <StockPhoto name="gateau-fete" locale={locale} className="cake-band-photo" sizes="(min-width: 60rem) 22rem, (min-width: 48rem) 15rem, 7rem" />}
+            <div className="cake-scene">
+              <CakeBuild />
+              {PHOTOS['gateau-fete'] && <StockPhoto name="gateau-fete" locale={locale} className="cake-band-photo" sizes="(min-width: 60rem) 12rem, 7rem" />}
+            </div>
           </div>
         </section>
       )}
@@ -393,7 +414,8 @@ export async function HomeTemplate(props) {
               <h2 id="home-hours">{h.hoursQuestion}</h2>
               <OpenNow schedule={pillSchedule(shop)} locale={locale} labels={openLabels} />
             </div>
-            <HoursTable shop={shop} locale={locale} />
+            <WeekStrip shop={shop} locale={locale} />
+            <HoursTable shop={shop} locale={locale} compact />
           </div>
           <div className="visit-where card" data-reveal="">
             <span className="icon-badge">
@@ -430,7 +452,7 @@ export async function HomeTemplate(props) {
             <div className="home-head">
               <h2 id="home-journal" className="section-title">{s.journal.latest}</h2>
             </div>
-            <ol className="post-cards is-compact">
+            <ol className="post-cards is-compact rail">
               {latest.map((post) => (
                 <PostCard key={post.id} post={post} locale={locale} compact />
               ))}
@@ -443,7 +465,9 @@ export async function HomeTemplate(props) {
             </p>
           </section>
         )}
-        <Sections sections={doc?.sections} locale={locale} />
+        <div className="home-questions">
+          <Sections sections={doc?.sections} locale={locale} rows />
+        </div>
         <Faq items={doc?.faq} locale={locale} />
         {/* With « Commander » on the first screen and in the tab bar, a closing band only repeats it. Ordering off: the
             hero has no action, so this band is where the page still offers one. */}
